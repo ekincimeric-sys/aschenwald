@@ -621,6 +621,24 @@ ASHFALL_5LAYER_34_KITS: List[Tuple[str, str, str, str, str]] = [
     ("drakonisch", "vampirfledermaus", "kit34_drakonisch_vampirfledermaus_", "standard", "biped_34"),
     ("drakonisch", "schattenrabe", "kit34_drakonisch_schattenrabe_", "standard", "biped_34"),
     ("drakonisch", "knochengeier", "kit34_drakonisch_knochengeier_", "standard", "biped_34"),
+    # --- 7. Biohacked (8/8) ---
+    ("biohacked", "seuchentanktraeger", "kit34_biohacked_seuchentanktraeger_", "standard", "biped_34"),
+    ("biohacked", "elektrohirnexperiment", "kit34_biohacked_elektrohirnexperiment_", "standard", "hover_rings_smoke_34"),
+    ("biohacked", "vielaugenhomunkulus", "kit34_biohacked_vielaugenhomunkulus_", "standard", "biped_34"),
+    ("biohacked", "aetzgiftmutant", "kit34_biohacked_aetzgiftmutant_", "standard", "tentacle_mantle_34"),
+    ("biohacked", "fleischamalgam", "kit34_biohacked_fleischamalgam_", "standard", "biped_34"),
+    ("biohacked", "saeurebluthybride", "kit34_biohacked_saeurebluthybride_", "standard", "biped_34"),
+    ("biohacked", "knochenklingensubjekt", "kit34_biohacked_knochenklingensubjekt_", "standard", "biped_34"),
+    ("biohacked", "stimmberserker", "kit34_biohacked_stimmberserker_", "standard", "biped_34"),
+    # --- 8. Untot (8/8) ---
+    ("untot", "vampirfuerst", "kit34_untot_vampirfuerst_", "standard", "biped_34"),
+    ("untot", "gruftklingenritter", "kit34_untot_gruftklingenritter_", "standard", "biped_34"),
+    ("untot", "bansheegeist", "kit34_untot_bansheegeist_", "standard", "hover_rings_smoke_34"),
+    ("untot", "phylakteriumlich", "kit34_untot_phylakteriumlich_", "standard", "hover_rings_smoke_34"),
+    ("untot", "mumienpriester", "kit34_untot_mumienpriester_", "standard", "biped_34"),
+    ("untot", "henkerwiedergaenger", "kit34_untot_henkerwiedergaenger_", "standard", "biped_34"),
+    ("untot", "knochenkoloss", "kit34_untot_knochenkoloss_", "standard", "biped_34"),
+    ("untot", "seuchenghul", "kit34_untot_seuchenghul_", "standard", "biped_34"),
 ]
 
 
