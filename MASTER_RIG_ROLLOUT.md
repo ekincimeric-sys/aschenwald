@@ -16,6 +16,7 @@
 | **Schritt 3 (Neu-Etappe A)** | `Natürlich`, `Pflanzlich`, `Mechanisch`, `Insekt` (32 Kits = 160 Layer) generiert, geschnitten, kalibriert & live gepusht | ✅ **Live (32/32)** |
 | **Schritt 4 (Neu-Etappe B)** | `Aquatisch`, `Drakonisch`, `Biohacked`, `Untot` (32 Kits = 160 Layer) generiert, geschnitten, kalibriert & live gepusht | ✅ **Live (32/32)** |
 | **Schritt 5 (Neu-Etappe C)** | `Himmlisch` & `Dämonisch` (16 Kits = 80 Layer) generiert, geschnitten, kalibriert & live gepusht | ✅ **Live (16/16)** |
+| **Schritt 6 (Universal-Rig v4.2)** | Dynamisches Socket-to-Socket-Docking, Steckzapfen-Bereinigung, Cranium-Kopfgrößen-Normierung & Becken-Verschluss über alle 80 Arten & Kreuz-Kombinationen | ✅ **Live (80/80)** |
 
 ---
 
