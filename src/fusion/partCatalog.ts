@@ -5,7 +5,13 @@ import {
   PassiveCoreDef,
   PassiveEffectType,
   RaceId,
-} from './gameData';
+} from '../shared/gameData';
+import { getBundledPartManifestEntry } from './gameAssetsLoader';
+import {
+  ActiveRaceSetBonus,
+  computeRaceSetBonuses,
+  StatKey,
+} from './statCalculator';
 
 export type BodyZoneId = 'head' | 'torso' | 'arms' | 'legs';
 
@@ -2439,9 +2445,16 @@ export interface ForgedChimeraPreview {
   pureArchetypeId?: string;
   synergyBonusPct: number;
   synergyLabel: string;
+  raceSetBonuses: ActiveRaceSetBonus[];
+  raceCounts: Partial<Record<RaceId, number>>;
+  totalBonusPct: Record<StatKey, number>;
   primaryRace: RaceId;
   secondaryRace?: RaceId;
   stars: 3 | 4 | 5;
+  baseHp: number;
+  baseAtk: number;
+  baseDef: number;
+  baseSpd: number;
   hp: number;
   atk: number;
   def: number;
@@ -2517,6 +2530,17 @@ export function computeForgedPreviewFromEquippedParts(
   const armsArch = UR_CHARACTERS_BY_ID.get(armsDef.archetypeId)!;
   const legsArch = UR_CHARACTERS_BY_ID.get(legsDef.archetypeId)!;
 
+  // Read canonical races & base stars from spielstand-daten.json manifest when loaded
+  const headManifest = getBundledPartManifestEntry(headDef.partId);
+  const torsoManifest = getBundledPartManifestEntry(torsoDef.partId);
+  const armsManifest = getBundledPartManifestEntry(armsDef.partId);
+  const legsManifest = getBundledPartManifestEntry(legsDef.partId);
+
+  const headRace = headManifest?.normalizedRace ?? headDef.race;
+  const torsoRace = torsoManifest?.normalizedRace ?? torsoDef.race;
+  const armsRace = armsManifest?.normalizedRace ?? armsDef.race;
+  const legsRace = legsManifest?.normalizedRace ?? legsDef.race;
+
   const headOwn = ownedParts[headDef.partId];
   const torsoOwn = ownedParts[torsoDef.partId];
   const armsOwn = ownedParts[armsDef.partId];
@@ -2532,16 +2556,16 @@ export function computeForgedPreviewFromEquippedParts(
   const partStars: Record<BodyZoneId, 3 | 4 | 5> = {
     head:
       headOwn?.stars ??
-      computePromotedStars(headDef.baseStars, partLevels.head),
+      computePromotedStars(headManifest?.stars ?? headDef.baseStars, partLevels.head),
     torso:
       torsoOwn?.stars ??
-      computePromotedStars(torsoDef.baseStars, partLevels.torso),
+      computePromotedStars(torsoManifest?.stars ?? torsoDef.baseStars, partLevels.torso),
     arms:
       armsOwn?.stars ??
-      computePromotedStars(armsDef.baseStars, partLevels.arms),
+      computePromotedStars(armsManifest?.stars ?? armsDef.baseStars, partLevels.arms),
     legs:
       legsOwn?.stars ??
-      computePromotedStars(legsDef.baseStars, partLevels.legs),
+      computePromotedStars(legsManifest?.stars ?? legsDef.baseStars, partLevels.legs),
   };
 
   const starMult = (s: 3 | 4 | 5) => (s === 5 ? 1.38 : s === 4 ? 1.18 : 1.0);
@@ -2581,22 +2605,26 @@ export function computeForgedPreviewFromEquippedParts(
       legsDef.archetypeId,
     ])
   );
-  const distinctRaces = Array.from(
-    new Set([torsoDef.race, headDef.race, armsDef.race, legsDef.race])
-  );
+  const equippedRaces: RaceId[] = [headRace, torsoRace, armsRace, legsRace];
+  const distinctRaces = Array.from(new Set(equippedRaces));
 
-  // REINFORM BONUS: All 4 slots belong to the exact same Ur-Charakter!
+  // REINFORM BONUS: All 4 slots belong to the exact same Ur-Charakter
   const isPureblood = uniqueArchetypes.length === 1;
-  const synergyBonusPct = isPureblood ? 15 : 10;
-  const synergyMult = 1 + synergyBonusPct / 100;
-  const synergyLabel = isPureblood
-    ? 'REINFORM (+15 % Alle Werte)'
-    : 'Chimäre +10 %';
 
-  const hp = Math.round(rawHp * synergyMult);
-  const def = Math.round(rawDef * synergyMult);
-  const atk = Math.round(rawAtk * synergyMult);
-  const spd = Math.round(rawSpd * synergyMult);
+  // RASSEN-SET-BONI (2, 3 oder 4 Teile derselben Rasse + 2+2 Doppel-Set + Reinform)
+  const raceSet = computeRaceSetBonuses(equippedRaces, isPureblood);
+
+  const baseHp = Math.round(rawHp);
+  const baseDef = Math.round(rawDef);
+  const baseAtk = Math.round(rawAtk);
+  const baseSpd = Math.round(rawSpd);
+
+  const hp = Math.round(rawHp * (1 + raceSet.totalPctByStat.hp / 100));
+  const def = Math.round(rawDef * (1 + raceSet.totalPctByStat.def / 100));
+  const atk = Math.round(rawAtk * (1 + raceSet.totalPctByStat.atk / 100));
+  const spd = Math.round(rawSpd * (1 + raceSet.totalPctByStat.spd / 100));
+
+  const atkSynergyMult = 1 + raceSet.totalPctByStat.atk / 100;
 
   const critChance = Math.max(
     8,
@@ -2614,7 +2642,7 @@ export function computeForgedPreviewFromEquippedParts(
   const headDamage = Math.round(
     headArch.stats.headPower *
       headScale *
-      synergyMult *
+      atkSynergyMult *
       (1 + headCritBonusPct / 200)
   );
   const attack1: AttackDef = {
@@ -2626,7 +2654,7 @@ export function computeForgedPreviewFromEquippedParts(
   };
 
   const armsDamage = Math.round(
-    armsArch.stats.armsPower * armsScale * synergyMult
+    armsArch.stats.armsPower * armsScale * atkSynergyMult
   );
   const attack2: AttackDef = {
     name: armsDef.skillOrPassive,
@@ -2653,7 +2681,8 @@ export function computeForgedPreviewFromEquippedParts(
     )
   ) as 3 | 4 | 5;
 
-  const primaryRace = torsoDef.race;
+  // Primary race prefers the dominant active set race (if >=2), otherwise torso race
+  const primaryRace = raceSet.activeSets[0]?.race ?? torsoRace;
   const secondaryRace = distinctRaces.find((r) => r !== primaryRace);
   const name = buildChimeraDisplayName(headDef, torsoDef, armsDef, legsDef);
   const comboKey = buildChimeraComboKey({
@@ -2669,11 +2698,18 @@ export function computeForgedPreviewFromEquippedParts(
     comboKey,
     isPureblood,
     pureArchetypeId: isPureblood ? headDef.archetypeId : undefined,
-    synergyBonusPct,
-    synergyLabel,
+    synergyBonusPct: raceSet.headlineBonusPct,
+    synergyLabel: raceSet.synergyLabel,
+    raceSetBonuses: raceSet.activeSets,
+    raceCounts: raceSet.raceCounts,
+    totalBonusPct: raceSet.totalPctByStat,
     primaryRace,
     secondaryRace,
     stars: avgStars,
+    baseHp,
+    baseAtk,
+    baseDef,
+    baseSpd,
     hp,
     atk,
     def,
@@ -2721,12 +2757,12 @@ export function createUrCodexSpecimen(
     },
     imageUrl,
     accentType: 'amber',
-    fieldTraits: ['REINFORM (+15 % Alle Werte)', `${arch.baseStars}★ Ur-Kodex`],
+    fieldTraits: [preview.synergyLabel, `${arch.baseStars}★ Ur-Kodex`],
     canBreakGate: arch.baseStars >= 4,
     attack1: preview.attack1,
     attack2: preview.attack2,
     isAiForged: Boolean(imageUrl),
-    aiModel: imageUrl ? 'gemini-nano-banana-3' : undefined,
+    aiModel: imageUrl ? 'local-2d-layer-fusion' : undefined,
     forgedPartIds: parts,
     forgedPartLevels: { head: 0, torso: 0, arms: 0, legs: 0 },
     anatomyNotes: [
@@ -2787,10 +2823,10 @@ export function createForgedChimeraSpecimen(params: {
     primaryRace: preview.primaryRace,
     secondaryRace: preview.secondaryRace,
     dnaLabel: preview.isPureblood
-      ? `REINFORM (+15 % Alle Werte) · ${preview.primaryRace}`
+      ? preview.synergyLabel
       : preview.secondaryRace
-        ? `Chimäre · ${preview.primaryRace} × ${preview.secondaryRace} (+10 %)`
-        : `Schmiede-Bund · ${preview.primaryRace} (+10 %)`,
+        ? `Chimäre · ${preview.primaryRace} × ${preview.secondaryRace} · ${preview.synergyLabel}`
+        : preview.synergyLabel,
     generation: preview.isPureblood ? 0 : 1,
     stars: preview.stars,
     awakening: Math.min(5, Math.floor(maxLv / 2)),
@@ -2813,13 +2849,13 @@ export function createForgedChimeraSpecimen(params: {
     fieldTraits: [
       preview.synergyLabel,
       `${preview.stars}★ Schmiede`,
-      'KI-Unikat',
+      '2D-Fusion',
     ],
     canBreakGate: true,
     attack1: preview.attack1,
     attack2: preview.attack2,
     isAiForged: true,
-    aiModel: 'gemini-nano-banana-3',
+    aiModel: 'local-2d-layer-fusion',
     aiGeneratedAt: generatedAt ?? Date.now(),
     forgedPartIds: canonicalEquipped,
     forgedPartLevels: { ...preview.partLevels },

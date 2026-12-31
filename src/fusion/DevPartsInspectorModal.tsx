@@ -8,7 +8,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { BASE_PART_CATALOG, ZONE_SHORT_LABELS } from '../partCatalog';
+import { BASE_PART_CATALOG, ZONE_SHORT_LABELS } from './partCatalog';
 import {
   applyAutoCutoutToAllLoadedPartsInIndexedDB,
   buildSlimArchiveStateForZipExport,
@@ -17,14 +17,14 @@ import {
   getAllLoadedPartImageEntries,
   importFullArchiveFromJsonFile,
   isLocalOfflineFusionActive,
-} from '../forgeArchiveStore';
+} from './forgeArchiveStore';
 import {
   autoCutoutPartToPngBlobAndUrl,
   exportPartsAndSlimJsonAsZip,
   inspectSinglePartTransparency,
   PartAlphaInspectionResult,
   quickCheckHasAlpha,
-} from '../localFusionAndInspectorUtils';
+} from './localFusionAndInspectorUtils';
 
 export interface DevPartsInspectorModalProps {
   archiveState: FullArchiveState;

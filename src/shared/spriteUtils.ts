@@ -6,8 +6,8 @@ import {
 import {
   getCachedChimeraImageUrl,
   getCachedCreatureImageUrl,
-} from './forgeArchiveStore';
-import { buildChimeraComboKey } from './partCatalog';
+} from '../fusion/forgeArchiveStore';
+import { buildChimeraComboKey } from '../fusion/partCatalog';
 
 // Automatic HTML5-Canvas White Background Chroma-Keying, Ground-Shadow Eraser &
 // Awakened 5-Layer Kreaturen-Schmiede Sprite Resolver (100% Local, 0 Runtime APIs)

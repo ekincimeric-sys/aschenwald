@@ -21,8 +21,8 @@ import {
   TRAINER_CLASSES,
   TrainerClassId,
   WORLD_IMAGES,
-} from '../gameData';
-import { CutoutSprite, HealthMeterSvg } from './MonsterPortrait';
+} from '../shared/gameData';
+import { CutoutSprite, HealthMeterSvg } from '../shared/MonsterPortrait';
 
 interface CombatUnitState {
   specimen: CreatureSpecimen;

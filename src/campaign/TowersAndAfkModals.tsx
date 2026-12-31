@@ -22,8 +22,8 @@ import {
   RACE_LORE_CODEX,
   RaceId,
   WORLD_LORE_CHAPTERS,
-} from '../gameData';
-import { CutoutSprite } from './MonsterPortrait';
+} from '../shared/gameData';
+import { CutoutSprite } from '../shared/MonsterPortrait';
 
 // ============================================================================
 // 1. NORDPASS-RELAIS MAIN TOWER MODAL (STAGE 1..100+ & BOSS WAVES)

@@ -5,7 +5,7 @@ import {
   GameSaveData,
   normalizeLegacyRace,
   RaceId,
-} from './gameData';
+} from '../shared/gameData';
 import {
   ALL_BODY_ZONES,
   BASE_PART_CATALOG,
@@ -23,10 +23,13 @@ import {
   remapLegacyPartId,
   UR_CHARACTERS_BY_ID,
 } from './partCatalog';
+import { autoCutoutPartToPngBlobAndUrl } from './localFusionAndInspectorUtils';
 import {
-  autoCutoutPartToPngBlobAndUrl,
-  composeLocalChimeraFromLoadedParts,
-} from './localFusionAndInspectorUtils';
+  getBundledCreatureAssetUrl,
+  getBundledPartAssetUrl,
+  loadBundledSpielstandData,
+} from './gameAssetsLoader';
+import { composeLocalChimeraPng } from './localFusionRenderer';
 
 const ARCHIVE_DB_NAME = 'SchmiedeArchiveDB';
 const ARCHIVE_DB_VERSION = 1;
@@ -36,9 +39,6 @@ const STORE_PART_IMAGES = 'part_images';
 const STORE_CHIMERA_IMAGES = 'chimera_images';
 const STORE_CREATURE_IMAGES = 'creature_images';
 const PRIMARY_SAVE_KEY = 'primary_save';
-
-const PART_SPRITE_CANVAS_SIZE = 512;
-const CHIMERA_CANVAS_SIZE = 512;
 
 export interface FullArchiveState {
   version: 1;
@@ -92,20 +92,37 @@ interface BackupJsonSchema {
   creatureImages: Record<string, string>; // specimen.uid -> dataUrl
 }
 
-// Fast synchronous RAM mirrors populated during startup IndexedDB hydration
+// Fast synchronous RAM mirrors populated during startup hydration (IndexedDB + bundled public/assets/parts/)
 const partImageRamCache = new Map<string, string>();
 const chimeraImageRamCache = new Map<string, string>();
 const creatureImageRamCache = new Map<string, string>();
 
+function seedBundledPartUrlsIntoRamCache(): void {
+  for (const part of BASE_PART_CATALOG) {
+    if (!partImageRamCache.has(part.partId)) {
+      partImageRamCache.set(part.partId, getBundledPartAssetUrl(part.partId));
+    }
+  }
+}
+
 export function getCachedPartImageUrl(partId: string): string | null {
   const canonical = remapLegacyPartId(partId);
-  return partImageRamCache.get(canonical) ?? partImageRamCache.get(partId) ?? null;
+  const existing =
+    partImageRamCache.get(canonical) ?? partImageRamCache.get(partId);
+  if (existing) return existing;
+  if (BASE_PARTS_BY_ID.has(canonical)) {
+    const url = getBundledPartAssetUrl(canonical);
+    partImageRamCache.set(canonical, url);
+    return url;
+  }
+  return null;
 }
 
 export function getCachedPartCount(): {
   cachedCount: number;
   totalCatalogCount: number;
 } {
+  seedBundledPartUrlsIntoRamCache();
   let count = 0;
   for (const part of BASE_PART_CATALOG) {
     if (partImageRamCache.has(part.partId)) {
@@ -125,10 +142,10 @@ export function getCharacterCachedParts(
   if (!partIds) return null;
 
   const urls: Record<BodyZoneId, string | null> = {
-    head: partImageRamCache.get(partIds.head) ?? null,
-    torso: partImageRamCache.get(partIds.torso) ?? null,
-    arms: partImageRamCache.get(partIds.arms) ?? null,
-    legs: partImageRamCache.get(partIds.legs) ?? null,
+    head: getCachedPartImageUrl(partIds.head),
+    torso: getCachedPartImageUrl(partIds.torso),
+    arms: getCachedPartImageUrl(partIds.arms),
+    legs: getCachedPartImageUrl(partIds.legs),
   };
 
   let cachedCount = 0;
@@ -185,26 +202,26 @@ export function getCachedChimeraImageUrl(comboKey: string): string | null {
 }
 
 export function getCachedCreatureImageUrl(uid: string): string | null {
-  return creatureImageRamCache.get(uid) ?? null;
+  return creatureImageRamCache.get(uid) ?? getBundledCreatureAssetUrl(uid);
 }
 
 /**
- * Returns true as soon as body-part images are loaded into the local IndexedDB/RAM archive.
- * When active, Chimera fusion runs 100% locally on HTML5 Canvas with 0 Nano Banana API calls!
+ * Local 2D Canvas Fusion is permanently active (0 external API calls).
  */
 export function isLocalOfflineFusionActive(): boolean {
-  return partImageRamCache.size > 0;
+  return true;
 }
 
 export function getAllLoadedPartImageEntries(): Array<{
   partId: string;
   dataUrl: string;
 }> {
+  seedBundledPartUrlsIntoRamCache();
   const seen = new Set<string>();
   const ordered: Array<{ partId: string; dataUrl: string }> = [];
 
   for (const part of BASE_PART_CATALOG) {
-    const url = partImageRamCache.get(part.partId);
+    const url = getCachedPartImageUrl(part.partId);
     if (url) {
       ordered.push({ partId: part.partId, dataUrl: url });
       seen.add(part.partId);
@@ -368,26 +385,6 @@ function dataUrlToBlob(dataUrl: string): Blob {
     bytes[i] = binStr.charCodeAt(i);
   }
   return new Blob([bytes], { type: mimeType });
-}
-
-function loadImageFromUrl(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () =>
-      reject(new Error('Generiertes Bild konnte nicht dekodiert werden.'));
-    img.src = src;
-  });
-}
-
-function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error('Canvas-zu-PNG-Konvertierung fehlgeschlagen.'));
-    }, 'image/png');
-  });
 }
 
 async function readAllBlobEntriesFromStore(
@@ -668,7 +665,7 @@ async function tryMigrateLegacyAiCreaturesOnce(): Promise<FullArchiveState | nul
             ? normalizeLegacyRace(mon.secondaryRace)
             : undefined,
           isAiForged: true,
-          aiModel: mon.aiModel || 'gemini-nano-banana-3',
+          aiModel: mon.aiModel || 'local-2d-layer-fusion',
           imageUrl: dataUrl,
         });
       }
@@ -720,14 +717,18 @@ async function tryMigrateLegacyAiCreaturesOnce(): Promise<FullArchiveState | nul
 }
 
 /**
- * Startup Auto-Hydration:
- * 1. Opens `SchmiedeArchiveDB` and reads all cached part, chimera, and creature Blobs into RAM.
- * 2. Remaps any legacy 16-species part IDs seamlessly onto the 64-species / 256-part catalog without deleting anything.
- * 3. If `primary_save` exists, restores ONLY that saved state + all AI images (NEVER overwrites with dummy data!).
- * 4. If `primary_save` does not exist yet, migrates any real AI creatures or creates a clean fresh 15-scroll state.
+ * Startup Auto-Hydration (100% Lokal, 0 Live-API-Calls):
+ * 1. Lädt parallel `public/assets/spielstand-daten.json` sowie `SchmiedeArchiveDB`.
+ * 2. Bindet alle 256 transparenten PNGs aus `public/assets/parts/` & 23 Kreaturen aus
+ *    `public/assets/creatures/` sofort in den RAM-Cache ein.
+ * 3. Stellt gespeicherten IndexedDB-Stand wieder her oder initialisiert beim Erststart
+ *    direkt aus `public/assets/spielstand-daten.json`.
  */
 export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
-  const db = await openArchiveDB();
+  const [bundledDoc, db] = await Promise.all([
+    loadBundledSpielstandData(),
+    openArchiveDB(),
+  ]);
 
   const [savedRecord, partEntries, chimeraEntries, creatureEntries] =
     await Promise.all([
@@ -779,6 +780,19 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
     }),
   ]);
 
+  // Seed all 256 local PNGs from public/assets/parts/ & bundled creatures from public/assets/creatures/
+  seedBundledPartUrlsIntoRamCache();
+  if (bundledDoc?.creatureFiles) {
+    for (const uid of Object.keys(bundledDoc.creatureFiles)) {
+      if (!creatureImageRamCache.has(uid)) {
+        const bundledUrl = getBundledCreatureAssetUrl(uid);
+        if (bundledUrl) {
+          creatureImageRamCache.set(uid, bundledUrl);
+        }
+      }
+    }
+  }
+
   // Persist canonical aliases non-destructively so future lookups are direct
   if (partAliasesToPersist.length > 0 || chimeraAliasesToPersist.length > 0) {
     try {
@@ -793,12 +807,11 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
     }
   }
 
-  if (savedRecord) {
-    const ownedParts = normalizeOwnedPartsMap(savedRecord.ownedParts);
+  const normalizeArchiveRecord = (record: FullArchiveState): FullArchiveState => {
+    const ownedParts = normalizeOwnedPartsMap(record.ownedParts);
 
-    // Re-attach hydrated AI images onto saved roster specimens (ZERO static fallback!)
     const hydratedRoster: CreatureSpecimen[] = (
-      savedRecord.gameSave.roster ?? []
+      record.gameSave.roster ?? []
     ).map((mon) => {
       const remappedForgedPartIds = mon.forgedPartIds
         ? {
@@ -809,7 +822,10 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
           }
         : undefined;
 
-      const directUrl = creatureImageRamCache.get(mon.uid);
+      const directUrl =
+        creatureImageRamCache.get(mon.uid) ??
+        getBundledCreatureAssetUrl(mon.uid) ??
+        undefined;
       let comboUrl: string | undefined;
       if (!directUrl && remappedForgedPartIds) {
         const ck = buildChimeraComboKey(remappedForgedPartIds);
@@ -828,7 +844,6 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
       };
     });
 
-    // Ensure equippedByZone only points to owned unlocked parts that exist in catalog & cache
     const cleanEquipped: Record<BodyZoneId, string | null> = {
       head: null,
       torso: null,
@@ -837,13 +852,13 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
     };
 
     for (const z of ALL_BODY_ZONES) {
-      const rawEqId: string | null = savedRecord.equippedByZone?.[z] ?? null;
+      const rawEqId: string | null = record.equippedByZone?.[z] ?? null;
       const eqId: string | null = rawEqId ? remapLegacyPartId(rawEqId) : null;
       if (
         eqId &&
         ownedParts[eqId]?.unlocked &&
         BASE_PARTS_BY_ID.get(eqId)?.zone === z &&
-        partImageRamCache.has(eqId)
+        Boolean(getCachedPartImageUrl(eqId))
       ) {
         cleanEquipped[z] = eqId;
       } else {
@@ -851,16 +866,16 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
           (entry) =>
             entry.unlocked &&
             BASE_PARTS_BY_ID.get(entry.partId)?.zone === z &&
-            partImageRamCache.has(entry.partId)
+            Boolean(getCachedPartImageUrl(entry.partId))
         );
         cleanEquipped[z] = firstOwnedInZone?.partId ?? null;
       }
     }
 
-    const remappedWishlist = Array.isArray(savedRecord.wishlistPartIds)
+    const remappedWishlist = Array.isArray(record.wishlistPartIds)
       ? Array.from(
           new Set(
-            savedRecord.wishlistPartIds
+            record.wishlistPartIds
               .map((id) => remapLegacyPartId(id))
               .filter((id) => BASE_PARTS_BY_ID.has(id))
           )
@@ -873,9 +888,9 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
       version: 1,
       gameSave: {
         ...baseTemplate,
-        ...savedRecord.gameSave,
+        ...record.gameSave,
         factionStages: normalizeFactionStages(
-          savedRecord.gameSave.factionStages as
+          record.gameSave.factionStages as
             | Partial<Record<string, number>>
             | undefined
         ),
@@ -884,12 +899,25 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
       ownedParts,
       wishlistPartIds: remappedWishlist,
       equippedByZone: cleanEquipped,
-      selectedFactionRace: normalizeLegacyRace(savedRecord.selectedFactionRace),
-      updatedAt: savedRecord.updatedAt ?? Date.now(),
+      selectedFactionRace: normalizeLegacyRace(record.selectedFactionRace),
+      updatedAt: record.updatedAt ?? Date.now(),
     };
+  };
+
+  if (savedRecord) {
+    return normalizeArchiveRecord(savedRecord);
   }
 
-  // First boot on SchmiedeArchiveDB: migrate only real AI creatures (if any) or start clean with 15 scrolls
+  // First boot: hydrate from bundled public/assets/spielstand-daten.json if present
+  if (bundledDoc?.state?.gameSave) {
+    const hydratedBundled = normalizeArchiveRecord(
+      bundledDoc.state as FullArchiveState
+    );
+    await persistArchiveStateToIndexedDB(hydratedBundled);
+    return hydratedBundled;
+  }
+
+  // Fallback: migrate legacy creatures or start clean with 15 scrolls
   const migrated = await tryMigrateLegacyAiCreaturesOnce();
   const initialState = migrated ?? createCleanFreshArchiveState(15);
   await persistArchiveStateToIndexedDB(initialState);
@@ -902,114 +930,10 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
 }
 
 // ============================================================================
-// FULL-BLEED CONCEPT-ART TILE NORMALIZATION & SPRITE-SHEET SLICING (1x1, 2x2, 3x3)
+// UR-KODEX LOCAL ASSET RESOLVER (0 LIVE-API-CALLS — USES public/assets/parts/)
 // ============================================================================
 
-/**
- * Normalizes a sliced RPG concept-art tile onto a crisp full-bleed `targetSize x targetSize`
- * (512x512) dark ashen wasteland card canvas, preserving all painted lighting, cracked stone,
- * glowing embers, and smoky atmospheric vignette without white-background chroma-keying.
- */
-function normalizeConceptArtTileCanvas(
-  rawCanvas: HTMLCanvasElement,
-  targetSize: number
-): HTMLCanvasElement {
-  const w = Math.max(1, rawCanvas.width);
-  const h = Math.max(1, rawCanvas.height);
-
-  const out = document.createElement('canvas');
-  out.width = targetSize;
-  out.height = targetSize;
-  const outCtx = out.getContext('2d');
-  if (!outCtx) return out;
-
-  outCtx.fillStyle = '#110d0a';
-  outCtx.fillRect(0, 0, targetSize, targetSize);
-
-  const scale = Math.max(targetSize / w, targetSize / h);
-  const dw = Math.round(w * scale);
-  const dh = Math.round(h * scale);
-  const dx = Math.round((targetSize - dw) / 2);
-  const dy = Math.round((targetSize - dh) / 2);
-  outCtx.drawImage(rawCanvas, 0, 0, w, h, dx, dy, dw, dh);
-
-  return out;
-}
-
-async function sliceSpriteSheetCellsAndStore(
-  sheetDataUrl: string,
-  gridSize: 1 | 2 | 3,
-  parts: BasePartDefinition[]
-): Promise<Map<string, string>> {
-  const img = await loadImageFromUrl(sheetDataUrl);
-  const nw = Math.max(gridSize * 16, img.naturalWidth || 1024);
-  const nh = Math.max(gridSize * 16, img.naturalHeight || 1024);
-
-  const resultUrls = new Map<string, string>();
-
-  for (let idx = 0; idx < parts.length; idx++) {
-    const part = parts[idx];
-    const col = idx % gridSize;
-    const row = Math.floor(idx / gridSize);
-
-    // Exact cell boundaries (100% for 1x1, exact 50% horizontal / 50% vertical for 2x2, 33.33% for 3x3)
-    const rawX0 = Math.round((col * nw) / gridSize);
-    const rawX1 = Math.round(((col + 1) * nw) / gridSize);
-    const rawY0 = Math.round((row * nh) / gridSize);
-    const rawY1 = Math.round(((row + 1) * nh) / gridSize);
-
-    const cellW = Math.max(8, rawX1 - rawX0);
-    const cellH = Math.max(8, rawY1 - rawY0);
-
-    // 2% inner guard inset for multi-cell grids to prevent any neighbor edge seam
-    const insetX = gridSize > 1 ? Math.round(cellW * 0.02) : 0;
-    const insetY = gridSize > 1 ? Math.round(cellH * 0.02) : 0;
-    const sx = rawX0 + insetX;
-    const sy = rawY0 + insetY;
-    const sw = Math.max(8, cellW - insetX * 2);
-    const sh = Math.max(8, cellH - insetY * 2);
-
-    const cellCanvas = document.createElement('canvas');
-    cellCanvas.width = sw;
-    cellCanvas.height = sh;
-    const cCtx = cellCanvas.getContext('2d');
-    if (cCtx) {
-      cCtx.fillStyle = '#110d0a';
-      cCtx.fillRect(0, 0, sw, sh);
-      cCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-    }
-
-    const normalized = normalizeConceptArtTileCanvas(
-      cellCanvas,
-      PART_SPRITE_CANVAS_SIZE
-    );
-    cellCanvas.width = 1;
-    cellCanvas.height = 1;
-
-    const blob = await canvasToPngBlob(normalized);
-    const dataUrl = normalized.toDataURL('image/png');
-    normalized.width = 1;
-    normalized.height = 1;
-
-    // Immediately save to IndexedDB `part_images` ONLY (never unlocks player inventory!)
-    await putBlobInArchiveStore(STORE_PART_IMAGES, part.partId, blob);
-    partImageRamCache.set(part.partId, dataUrl);
-    resultUrls.set(part.partId, dataUrl);
-  }
-
-  return resultUrls;
-}
-
-// ============================================================================
-// UR-KODEX 1-CALL 2x2 CHARACTER ANATOMY GENERATOR (CACHE-ONLY!)
-// Stores 4x 512x512 alpha-keyed PNG parts into IndexedDB `part_images`,
-// NEVER unlocking or modifying `ownedParts` in the player's Schmiede inventory!
-// ============================================================================
-
-export async function generateUrCharacterAnatomySheet(
-  archetypeId: string,
-  forceRegenerate = false
-): Promise<{
+export async function resolveUrCharacterLocalParts(archetypeId: string): Promise<{
   archetypeId: string;
   fromCache: boolean;
   partUrls: Record<BodyZoneId, string>;
@@ -1020,134 +944,21 @@ export async function generateUrCharacterAnatomySheet(
     throw new Error(`Unbekannter Ur-Charakter „${archetypeId}“.`);
   }
 
-  if (!forceRegenerate) {
-    const existing = getCharacterCachedParts(archetypeId);
-    if (
-      existing?.allCached &&
-      existing.urls.head &&
-      existing.urls.torso &&
-      existing.urls.arms &&
-      existing.urls.legs
-    ) {
-      return {
-        archetypeId,
-        fromCache: true,
-        partUrls: {
-          head: existing.urls.head,
-          torso: existing.urls.torso,
-          arms: existing.urls.arms,
-          legs: existing.urls.legs,
-        },
-      };
-    }
-  }
+  const head = getCachedPartImageUrl(partIds.head);
+  const torso = getCachedPartImageUrl(partIds.torso);
+  const arms = getCachedPartImageUrl(partIds.arms);
+  const legs = getCachedPartImageUrl(partIds.legs);
 
-  const headDef = BASE_PARTS_BY_ID.get(partIds.head);
-  const torsoDef = BASE_PARTS_BY_ID.get(partIds.torso);
-  const armsDef = BASE_PARTS_BY_ID.get(partIds.arms);
-  const legsDef = BASE_PARTS_BY_ID.get(partIds.legs);
-
-  if (!headDef || !torsoDef || !armsDef || !legsDef) {
+  if (!head || !torso || !arms || !legs) {
     throw new Error(
-      `Körperteil-Definitionen für „${arch.archetypeName}“ unvollständig.`
-    );
-  }
-
-  let response: Response;
-  try {
-    response = await fetch('/api/forge/generate-character-sheet', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        archetypeId: arch.archetypeId,
-        archetypeName: arch.archetypeName,
-        race: arch.race,
-        stars: arch.baseStars,
-        materialIdentity: arch.materialIdentity,
-        parts: {
-          head: {
-            partId: headDef.partId,
-            visualPrompt: headDef.visualPrompt,
-          },
-          torso: {
-            partId: torsoDef.partId,
-            visualPrompt: torsoDef.visualPrompt,
-          },
-          arms: {
-            partId: armsDef.partId,
-            visualPrompt: armsDef.visualPrompt,
-          },
-          legs: {
-            partId: legsDef.partId,
-            visualPrompt: legsDef.visualPrompt,
-          },
-        },
-      }),
-    });
-  } catch (netErr) {
-    const raw =
-      netErr instanceof Error
-        ? `${netErr.name}: ${netErr.message}`
-        : String(netErr);
-    throw new Error(
-      `Netzwerkfehler bei /api/forge/generate-character-sheet (gemini-nano-banana-3): ${raw}`
-    );
-  }
-
-  const rawText = await response.text();
-  let payload: { imageDataUrl?: string; error?: string } = {};
-  try {
-    payload = JSON.parse(rawText) as typeof payload;
-  } catch {
-    payload = {
-      error: rawText
-        ? `Ungültige Server-Antwort (HTTP ${response.status}): ${rawText.slice(0, 400)}`
-        : `Leere Server-Antwort (HTTP ${response.status})`,
-    };
-  }
-
-  if (!response.ok || !payload.imageDataUrl) {
-    throw new Error(
-      payload.error ||
-        `[Modell: gemini-nano-banana-3 · HTTP ${response.status}] 2×2-Charakter-Generierung für „${arch.archetypeName}“ fehlgeschlagen.`
-    );
-  }
-
-  // Exact 2x2 Quadrant Order:
-  // (0,0) Top-Left = KOPF (head), (1,0) Top-Right = RUMPF (torso),
-  // (0,1) Bottom-Left = ARMPAAR (arms), (1,1) Bottom-Right = BEINPAAR (legs)
-  const orderedQuadrantParts: BasePartDefinition[] = [
-    headDef,
-    torsoDef,
-    armsDef,
-    legsDef,
-  ];
-  const slicedMap = await sliceSpriteSheetCellsAndStore(
-    payload.imageDataUrl,
-    2,
-    orderedQuadrantParts
-  );
-
-  const headUrl = slicedMap.get(headDef.partId);
-  const torsoUrl = slicedMap.get(torsoDef.partId);
-  const armsUrl = slicedMap.get(armsDef.partId);
-  const legsUrl = slicedMap.get(legsDef.partId);
-
-  if (!headUrl || !torsoUrl || !armsUrl || !legsUrl) {
-    throw new Error(
-      `2×2-Zuschnitt für „${arch.archetypeName}“ lieferte unvollständige Sprites.`
+      `Lokale PNG-Dateien für „${arch.archetypeName}“ wurden nicht gefunden.`
     );
   }
 
   return {
     archetypeId,
-    fromCache: false,
-    partUrls: {
-      head: headUrl,
-      torso: torsoUrl,
-      arms: armsUrl,
-      legs: legsUrl,
-    },
+    fromCache: true,
+    partUrls: { head, torso, arms, legs },
   };
 }
 
@@ -1517,15 +1328,17 @@ export interface ExecuteScrollPullOptions {
   onStatusUpdate?: (statusText: string) => void;
 }
 
-export async function executeScrollPullWithNanoBanana(
+export async function executeLocalScrollPull(
   options: ExecuteScrollPullOptions
 ): Promise<{
   nextState: FullArchiveState;
   cards: PulledPartRevealCard[];
   apiCallMade: boolean;
-  gridUsed: 0 | 1 | 2 | 3;
+  gridUsed: 0;
 }> {
   const { count, factionRace, currentState, onStatusUpdate } = options;
+
+  seedBundledPartUrlsIntoRamCache();
 
   const candidatePool = factionRace
     ? BASE_PART_CATALOG.filter((p) => p.race === factionRace)
@@ -1571,9 +1384,10 @@ export async function executeScrollPullWithNanoBanana(
     );
   }
 
+  onStatusUpdate?.('Ziehe Teile aus dem lokalen 256-Teile-Archiv…');
+
   const wishlistSet = new Set(currentState.wishlistPartIds);
   const rolledDefs: BasePartDefinition[] = [];
-  const uncachedMap = new Map<string, BasePartDefinition>();
   let hasFourStarPlus = false;
 
   for (let i = 0; i < count; i++) {
@@ -1586,23 +1400,12 @@ export async function executeScrollPullWithNanoBanana(
         (p) => !unlockedGlobalSet.has(p.partId)
       );
       if (missingInCandidatePool.length === 0) {
-        // Selected faction just reached 32/32 mid-multi-pull while global < 256: stop cleanly without duplicates!
         break;
       }
       allowedPool = missingInCandidatePool;
     } else {
       // All 256/256 base parts are owned! Duplicate pulls for +1/+2 upgrades & star promotions are now active.
       allowedPool = candidatePool;
-    }
-
-    // Prefer already-cached parts on the 10th slot ONLY if it still satisfies the strict Knockout-Pool (`allowedPool`)!
-    if (uncachedMap.size >= 9) {
-      const cachedInAllowed = allowedPool.filter((p) =>
-        partImageRamCache.has(p.partId)
-      );
-      if (cachedInAllowed.length > 0) {
-        allowedPool = cachedInAllowed;
-      }
     }
 
     const isLastOfTen = count === 10 && i === 9;
@@ -1615,105 +1418,14 @@ export async function executeScrollPullWithNanoBanana(
 
     const chosen = pickWeightedPart(allowedPool, wishlistSet, runningZoneCounts);
     rolledDefs.push(chosen);
-    unlockedGlobalSet.add(chosen.partId); // Knock out immediately for subsequent cards in this pull!
+    unlockedGlobalSet.add(chosen.partId);
     runningZoneCounts[chosen.zone] += 1;
     if (chosen.baseStars >= 4) {
       hasFourStarPlus = true;
     }
-    if (!partImageRamCache.has(chosen.partId)) {
-      uncachedMap.set(chosen.partId, chosen);
-    }
   }
 
   const scrollsSpent = rolledDefs.length;
-  const missingParts = Array.from(uncachedMap.values());
-  let apiCallMade = false;
-  let gridUsed: 0 | 1 | 2 | 3 = 0;
-
-  if (missingParts.length > 0) {
-    apiCallMade = true;
-    // Process in sequential chunks of at most 9 parts (3x3 max per sprite sheet) so even 10 uncached new parts work 100% duplicate-free!
-    const chunks: BasePartDefinition[][] = [];
-    for (let offset = 0; offset < missingParts.length; offset += 9) {
-      chunks.push(missingParts.slice(offset, offset + 9));
-    }
-
-    for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
-      const batch = chunks[cIdx];
-      const batchGrid: 1 | 2 | 3 =
-        batch.length === 1 ? 1 : batch.length <= 4 ? 2 : 3;
-      if (cIdx === 0) {
-        gridUsed = batchGrid;
-      }
-
-      if (onStatusUpdate) {
-        const chunkSuffix =
-          chunks.length > 1 ? ` (Schritt ${cIdx + 1}/${chunks.length})` : '';
-        if (batchGrid === 1) {
-          onStatusUpdate(
-            `Nano Banana 3 zeichnet neues Einzelteil (${batch[0].partName})${chunkSuffix}…`
-          );
-        } else {
-          onStatusUpdate(
-            `Nano Banana 3 zeichnet ${batch.length} neue Körperteile in ${batchGrid}×${batchGrid}-Sprite-Sheet${chunkSuffix}…`
-          );
-        }
-      }
-
-      let response: Response;
-      try {
-        response = await fetch('/api/forge/generate-part-sprites', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            gridSize: batchGrid,
-            parts: batch.map((p, idx) => ({
-              cellIndex: idx,
-              partId: p.partId,
-              archetypeId: p.archetypeId,
-              race: p.race,
-              zone: p.zone,
-              stars: p.baseStars,
-              visualPrompt: p.visualPrompt,
-            })),
-          }),
-        });
-      } catch (netErr) {
-        const raw =
-          netErr instanceof Error
-            ? `${netErr.name}: ${netErr.message}`
-            : String(netErr);
-        throw new Error(
-          `Netzwerkfehler bei /api/forge/generate-part-sprites (gemini-nano-banana-3): ${raw}`
-        );
-      }
-
-      const rawText = await response.text();
-      let payload: { imageDataUrl?: string; error?: string } = {};
-      try {
-        payload = JSON.parse(rawText) as typeof payload;
-      } catch {
-        payload = {
-          error: rawText
-            ? `Ungültige Server-Antwort (HTTP ${response.status}): ${rawText.slice(0, 400)}`
-            : `Leere Server-Antwort (HTTP ${response.status})`,
-        };
-      }
-
-      if (!response.ok || !payload.imageDataUrl) {
-        throw new Error(
-          payload.error ||
-            `[Modell: gemini-nano-banana-3 · HTTP ${response.status}] Einzelteil-Generierung fehlgeschlagen.`
-        );
-      }
-
-      await sliceSpriteSheetCellsAndStore(
-        payload.imageDataUrl,
-        batchGrid,
-        batch
-      );
-    }
-  }
 
   // Exclusively unlock & upgrade parts via Schriftrollen pulls
   const nextOwnedParts: OwnedPartsMap = { ...currentState.ownedParts };
@@ -1721,7 +1433,6 @@ export async function executeScrollPullWithNanoBanana(
     ...currentState.equippedByZone,
   };
   const cards: PulledPartRevealCard[] = [];
-  const newlyGeneratedIds = new Set(missingParts.map((m) => m.partId));
 
   rolledDefs.forEach((def, idx) => {
     const prev = nextOwnedParts[def.partId];
@@ -1737,7 +1448,7 @@ export async function executeScrollPullWithNanoBanana(
       copies: nextCopies,
       stars: nextStars,
       level: nextLevel,
-      isAiGenerated: true,
+      isAiGenerated: false,
       updatedAt: Date.now(),
     };
 
@@ -1745,10 +1456,10 @@ export async function executeScrollPullWithNanoBanana(
       nextEquipped[def.zone] = def.partId;
     }
 
-    const imgUrl = partImageRamCache.get(def.partId);
+    const imgUrl = getCachedPartImageUrl(def.partId);
     if (!imgUrl) {
       throw new Error(
-        `Bild für gezogenes Teil „${def.partId}“ fehlt nach der Verarbeitung im Cache.`
+        `Lokale PNG-Datei für gezogenes Teil „${def.partId}“ nicht gefunden.`
       );
     }
 
@@ -1764,7 +1475,7 @@ export async function executeScrollPullWithNanoBanana(
       starPromoted: !isNew && nextStars > prevStars,
       level: nextLevel,
       isNew,
-      wasCachedBeforePull: !newlyGeneratedIds.has(def.partId),
+      wasCachedBeforePull: true,
       wishlisted: wishlistSet.has(def.partId),
       imageUrl: imgUrl,
     });
@@ -1788,13 +1499,14 @@ export async function executeScrollPullWithNanoBanana(
   return {
     nextState,
     cards,
-    apiCallMade,
-    gridUsed,
+    apiCallMade: false,
+    gridUsed: 0,
   };
 }
 
 // ============================================================================
-// MULTI-IMAGE CHIMERA FUSION (`${kopfId}_${rumpfId}_${armeId}_${beineId}`)
+// 100% LOCAL 2D LAYER CHIMERA FUSION (`${kopfId}_${rumpfId}_${armeId}_${beineId}`)
+// Zero live API calls — composites 4 transparent PNGs from `public/assets/parts/`
 // ============================================================================
 
 export interface FuseChimeraOptions {
@@ -1804,27 +1516,23 @@ export interface FuseChimeraOptions {
   partStars: Record<BodyZoneId, 3 | 4 | 5>;
   creatureName: string;
   synergyLabel: string;
+  primaryRace?: RaceId;
+  hasHighSetBonus?: boolean;
   spd: number;
   critChance: number;
   forceRegenerate?: boolean;
 }
 
-export async function fuseOrLoadChimeraWithNanoBanana(
+export async function fuseLocalChimera(
   options: FuseChimeraOptions
 ): Promise<{
   comboKey: string;
   dataUrl: string;
   fromCache: boolean;
-  usedLocalFusion: boolean;
+  usedLocalFusion: true;
   generatedAt: number;
 }> {
-  const {
-    specimenUid,
-    equipped,
-    partLevels,
-    partStars,
-    forceRegenerate = false,
-  } = options;
+  const { specimenUid, equipped, forceRegenerate = false } = options;
 
   const canonicalEquipped: Record<BodyZoneId, string> = {
     head: remapLegacyPartId(equipped.head),
@@ -1838,18 +1546,20 @@ export async function fuseOrLoadChimeraWithNanoBanana(
   if (!forceRegenerate) {
     const cachedDataUrl = getCachedChimeraImageUrl(comboKey);
     if (cachedDataUrl) {
-      const cachedBlob = dataUrlToBlob(cachedDataUrl);
-      await putBlobInArchiveStore(
-        STORE_CREATURE_IMAGES,
-        specimenUid,
-        cachedBlob
-      );
+      if (cachedDataUrl.startsWith('data:image/')) {
+        const cachedBlob = dataUrlToBlob(cachedDataUrl);
+        await putBlobInArchiveStore(
+          STORE_CREATURE_IMAGES,
+          specimenUid,
+          cachedBlob
+        );
+      }
       creatureImageRamCache.set(specimenUid, cachedDataUrl);
       return {
         comboKey,
         dataUrl: cachedDataUrl,
         fromCache: true,
-        usedLocalFusion: isLocalOfflineFusionActive(),
+        usedLocalFusion: true,
         generatedAt: Date.now(),
       };
     }
@@ -1862,166 +1572,29 @@ export async function fuseOrLoadChimeraWithNanoBanana(
 
   if (!headDef || !torsoDef || !armsDef || !legsDef) {
     throw new Error(
-      'Ungültige Körperteil-IDs für die Chimären-Verschmelzung.'
+      'Ungültige Körperteil-IDs für die lokale Chimären-Verschmelzung.'
     );
   }
 
-  const headImgUrl = getCachedPartImageUrl(headDef.partId);
-  const torsoImgUrl = getCachedPartImageUrl(torsoDef.partId);
-  const armsImgUrl = getCachedPartImageUrl(armsDef.partId);
-  const legsImgUrl = getCachedPartImageUrl(legsDef.partId);
-
-  // ==========================================================================
-  // OFFLINE LOCAL CANVAS FUSION (0 NANO BANANA API CALLS!):
-  // As soon as part images are loaded into IndexedDB/RAM, disconnect fusion
-  // completely from Nano Banana so combining parts incurs 0 API costs & 0 errors!
-  // ==========================================================================
-  if (
-    isLocalOfflineFusionActive() ||
-    Boolean(headImgUrl || torsoImgUrl || armsImgUrl || legsImgUrl)
-  ) {
-    const nowTs = Date.now();
-    const { blob, dataUrl } = await composeLocalChimeraFromLoadedParts({
-      partDataUrls: {
-        head: headImgUrl,
-        torso: torsoImgUrl,
-        arms: armsImgUrl,
-        legs: legsImgUrl,
-      },
-      partLabels: {
-        head: headDef.partName,
-        torso: torsoDef.partName,
-        arms: armsDef.partName,
-        legs: legsDef.partName,
-      },
-      variationSeed: forceRegenerate ? nowTs % 17 : 0,
-    });
-
-    await Promise.all([
-      putBlobInArchiveStore(STORE_CHIMERA_IMAGES, comboKey, blob),
-      putBlobInArchiveStore(STORE_CREATURE_IMAGES, specimenUid, blob),
-    ]);
-
-    chimeraImageRamCache.set(comboKey, dataUrl);
-    creatureImageRamCache.set(specimenUid, dataUrl);
-
-    return {
-      comboKey,
-      dataUrl,
-      fromCache: false,
-      usedLocalFusion: true,
-      generatedAt: nowTs,
-    };
-  }
-
-  let response: Response;
-  try {
-    response = await fetch('/api/forge/fuse-creature', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        comboKey,
-        forceRegenerate,
-        parts: {
-          head: {
-            zone: 'head',
-            partId: headDef.partId,
-            archetypeId: headDef.archetypeId,
-            race: headDef.race,
-            stars: partStars.head,
-            level: partLevels.head,
-            visualPrompt: headDef.visualPrompt,
-            thumbDataUrl: headImgUrl,
-          },
-          torso: {
-            zone: 'torso',
-            partId: torsoDef.partId,
-            archetypeId: torsoDef.archetypeId,
-            race: torsoDef.race,
-            stars: partStars.torso,
-            level: partLevels.torso,
-            visualPrompt: torsoDef.visualPrompt,
-            thumbDataUrl: torsoImgUrl,
-          },
-          arms: {
-            zone: 'arms',
-            partId: armsDef.partId,
-            archetypeId: armsDef.archetypeId,
-            race: armsDef.race,
-            stars: partStars.arms,
-            level: partLevels.arms,
-            visualPrompt: armsDef.visualPrompt,
-            thumbDataUrl: armsImgUrl,
-          },
-          legs: {
-            zone: 'legs',
-            partId: legsDef.partId,
-            archetypeId: legsDef.archetypeId,
-            race: legsDef.race,
-            stars: partStars.legs,
-            level: partLevels.legs,
-            visualPrompt: legsDef.visualPrompt,
-            thumbDataUrl: legsImgUrl,
-          },
-        },
-      }),
-    });
-  } catch (netErr) {
-    const raw =
-      netErr instanceof Error
-        ? `${netErr.name}: ${netErr.message}`
-        : String(netErr);
-    throw new Error(
-      `Netzwerkfehler bei /api/forge/fuse-creature (gemini-nano-banana-3): ${raw}`
-    );
-  }
-
-  const rawText = await response.text();
-  let payload: {
-    imageDataUrl?: string;
-    error?: string;
-    generatedAt?: number;
-  } = {};
-  try {
-    payload = JSON.parse(rawText) as typeof payload;
-  } catch {
-    payload = {
-      error: rawText
-        ? `Ungültige Server-Antwort (HTTP ${response.status}): ${rawText.slice(0, 400)}`
-        : `Leere Server-Antwort (HTTP ${response.status})`,
-    };
-  }
-
-  if (!response.ok || !payload.imageDataUrl) {
-    throw new Error(
-      payload.error ||
-        `[Modell: gemini-nano-banana-3 · HTTP ${response.status}] Chimären-Verschmelzung fehlgeschlagen.`
-    );
-  }
-
-  const img = await loadImageFromUrl(payload.imageDataUrl);
-  const iw = Math.max(16, img.naturalWidth || 1024);
-  const ih = Math.max(16, img.naturalHeight || 1024);
-
-  const cardCanvas = document.createElement('canvas');
-  cardCanvas.width = CHIMERA_CANVAS_SIZE;
-  cardCanvas.height = CHIMERA_CANVAS_SIZE;
-  const cCtx = cardCanvas.getContext('2d');
-  if (cCtx) {
-    cCtx.fillStyle = '#0d0b0a';
-    cCtx.fillRect(0, 0, CHIMERA_CANVAS_SIZE, CHIMERA_CANVAS_SIZE);
-    const scale = Math.max(CHIMERA_CANVAS_SIZE / iw, CHIMERA_CANVAS_SIZE / ih);
-    const dw = Math.round(iw * scale);
-    const dh = Math.round(ih * scale);
-    const dx = Math.round((CHIMERA_CANVAS_SIZE - dw) / 2);
-    const dy = Math.round((CHIMERA_CANVAS_SIZE - dh) / 2);
-    cCtx.drawImage(img, dx, dy, dw, dh);
-  }
-
-  const blob = await canvasToPngBlob(cardCanvas);
-  const dataUrl = cardCanvas.toDataURL('image/png');
-  cardCanvas.width = 1;
-  cardCanvas.height = 1;
+  const nowTs = Date.now();
+  const { blob, dataUrl } = await composeLocalChimeraPng({
+    partIds: {
+      head: headDef.partId,
+      torso: torsoDef.partId,
+      arms: armsDef.partId,
+      legs: legsDef.partId,
+    },
+    preferredUrls: {
+      head: getCachedPartImageUrl(headDef.partId),
+      torso: getCachedPartImageUrl(torsoDef.partId),
+      arms: getCachedPartImageUrl(armsDef.partId),
+      legs: getCachedPartImageUrl(legsDef.partId),
+    },
+    accentRace: options.primaryRace ?? torsoDef.race,
+    hasHighSetBonus: options.hasHighSetBonus,
+    includeFrame: false,
+    variationSeed: forceRegenerate ? nowTs % 17 : 0,
+  });
 
   await Promise.all([
     putBlobInArchiveStore(STORE_CHIMERA_IMAGES, comboKey, blob),
@@ -2035,8 +1608,8 @@ export async function fuseOrLoadChimeraWithNanoBanana(
     comboKey,
     dataUrl,
     fromCache: false,
-    usedLocalFusion: false,
-    generatedAt: payload.generatedAt ?? Date.now(),
+    usedLocalFusion: true,
+    generatedAt: nowTs,
   };
 }
 
@@ -2773,6 +2346,7 @@ export async function performFreshSchmiedeReset(
     partImageRamCache.clear();
     chimeraImageRamCache.clear();
   }
+  seedBundledPartUrlsIntoRamCache();
 
   return freshState;
 }

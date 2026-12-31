@@ -773,7 +773,7 @@ const LOCAL_FUSION_ZONES: Record<
 };
 
 /**
- * 100% Offline Local HTML5 Canvas Chimera Fusion (0 Nano Banana API calls!):
+ * 100% Offline Local HTML5 Canvas Chimera Fusion (0 live API calls):
  * Auto-freistells any opaque part backgrounds, crops tight bounds, layers
  * `legs -> torso -> arms -> head` with contact shadows & warm ember rim-glow,
  * and returns a 512x512 PNG Blob + DataURL ready for IndexedDB storage.
@@ -888,6 +888,17 @@ export function dataUrlToUint8Array(dataUrl: string): Uint8Array {
   return bytes;
 }
 
+async function imageUrlToUint8Array(src: string): Promise<Uint8Array> {
+  if (src.startsWith('data:')) {
+    return dataUrlToUint8Array(src);
+  }
+  const resp = await fetch(src);
+  if (!resp.ok) {
+    throw new Error(`Lokales Bild konnte nicht gelesen werden: ${src}`);
+  }
+  return new Uint8Array(await resp.arrayBuffer());
+}
+
 export interface ZipExportSummary {
   exportedPartPngCount: number;
   autoCutoutAppliedCount: number;
@@ -970,7 +981,7 @@ export async function exportPartsAndSlimJsonAsZip<TState extends object>(options
         compression: 'STORE',
       });
     } else {
-      const bytes = dataUrlToUint8Array(dataUrl);
+      const bytes = await imageUrlToUint8Array(dataUrl);
       partsFolder.file(`${partId}.png`, bytes, {
         binary: true,
         compression: 'STORE',
@@ -1000,7 +1011,7 @@ export async function exportPartsAndSlimJsonAsZip<TState extends object>(options
       totalSteps,
       `Kreatur-PNG verpacken (${c + 1}/${creatureList.length})…`
     );
-    const bytes = dataUrlToUint8Array(dataUrl);
+    const bytes = await imageUrlToUint8Array(dataUrl);
     creaturesFolder.file(`${uid}.png`, bytes, {
       binary: true,
       compression: 'STORE',

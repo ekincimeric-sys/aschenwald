@@ -1,6 +1,5 @@
 import {
   ChangeEvent,
-  MouseEvent,
   useCallback,
   useEffect,
   useMemo,
@@ -12,7 +11,6 @@ import {
   BookOpen,
   ChevronLeft,
   Download,
-  Pause,
   RotateCcw,
   ScrollText,
   Settings,
@@ -23,7 +21,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { ALL_RACES, CreatureSpecimen, playSfx, RaceId } from './gameData';
+import { ALL_RACES, CreatureSpecimen, playSfx, RaceId } from '../shared/gameData';
 import {
   ALL_BODY_ZONES,
   BASE_PART_CATALOG,
@@ -32,25 +30,21 @@ import {
   BodyZoneId,
   computeForgedPreviewFromEquippedParts,
   createForgedChimeraSpecimen,
-  UR_CHARACTERS_BY_ID,
   ZONE_GERMAN_NAMES,
   ZONE_SHORT_LABELS,
 } from './partCatalog';
 import {
-  executeScrollPullWithNanoBanana,
+  executeLocalScrollPull,
   exportFullArchiveAsJsonDownload,
   FullArchiveState,
-  fuseOrLoadChimeraWithNanoBanana,
-  generateUrCharacterAnatomySheet,
+  fuseLocalChimera,
   getAllRacesCacheProgress,
   getCachedChimeraImageUrl,
   getCachedPartCount,
   getCachedPartImageUrl,
   getKnockoutPoolStats,
-  getRaceCacheProgress,
   getUnusedOwnedPartsStats,
   importFullArchiveFromJsonFile,
-  isLocalOfflineFusionActive,
   performFreshSchmiedeReset,
   persistArchiveStateToIndexedDB,
   planSmartChimeraCombinations,
@@ -60,314 +54,11 @@ import {
   ConceptArtBronzeFrameSvg,
   ConceptArtWastelandBackdrop,
   RACE_FRAME_THEMES,
-} from './components/MonsterPortrait';
+} from '../shared/MonsterPortrait';
+import { ChimeraLayerCanvas } from './ChimeraLayerCanvas';
+import { clearDecodedPartSpriteCache } from './localFusionRenderer';
 
 export type ForgeScreenMode = 'forge' | 'pull';
-
-const CANVAS_SIZE = 512;
-
-function clampNumber(val: number, min: number, max: number): number {
-  if (Number.isNaN(val)) return min;
-  return Math.max(min, Math.min(max, val));
-}
-
-function drawConceptArtForgeCardBackdrop(
-  ctx: CanvasRenderingContext2D
-): void {
-  ctx.save();
-
-  // Dark smoky ashen wasteland sky & horizon gradient
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_SIZE);
-  skyGrad.addColorStop(0, '#0c0907');
-  skyGrad.addColorStop(0.46, '#1b1510');
-  skyGrad.addColorStop(0.76, '#2a1f15');
-  skyGrad.addColorStop(1, '#140f0b');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-
-  // Warm amber & ember backlight glow behind creature
-  const emberGlow = ctx.createRadialGradient(256, 310, 24, 256, 300, 270);
-  emberGlow.addColorStop(0, 'rgba(245, 158, 11, 0.26)');
-  emberGlow.addColorStop(0.55, 'rgba(180, 83, 9, 0.11)');
-  emberGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = emberGlow;
-  ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-
-  // Distant smoky ash ridge
-  ctx.fillStyle = '#16110d';
-  ctx.beginPath();
-  ctx.moveTo(0, 382);
-  ctx.quadraticCurveTo(96, 364, 188, 378);
-  ctx.quadraticCurveTo(312, 392, 412, 370);
-  ctx.lineTo(CANVAS_SIZE, 380);
-  ctx.lineTo(CANVAS_SIZE, CANVAS_SIZE);
-  ctx.lineTo(0, CANVAS_SIZE);
-  ctx.closePath();
-  ctx.fill();
-
-  // Cracked basalt wasteland stone floor slabs
-  ctx.fillStyle = '#221912';
-  ctx.beginPath();
-  ctx.moveTo(0, 410);
-  ctx.lineTo(104, 398);
-  ctx.lineTo(222, 408);
-  ctx.lineTo(346, 396);
-  ctx.lineTo(448, 408);
-  ctx.lineTo(CANVAS_SIZE, 402);
-  ctx.lineTo(CANVAS_SIZE, CANVAS_SIZE);
-  ctx.lineTo(0, CANVAS_SIZE);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#18110c';
-  ctx.beginPath();
-  ctx.moveTo(0, 448);
-  ctx.lineTo(128, 438);
-  ctx.lineTo(266, 450);
-  ctx.lineTo(398, 436);
-  ctx.lineTo(CANVAS_SIZE, 446);
-  ctx.lineTo(CANVAS_SIZE, CANVAS_SIZE);
-  ctx.lineTo(0, CANVAS_SIZE);
-  ctx.closePath();
-  ctx.fill();
-
-  // Molten glowing ember fissures in the cracked stone floor
-  const drawCracks = (stroke: string, width: number, alpha: number) => {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = width;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    ctx.beginPath();
-    ctx.moveTo(42, 486);
-    ctx.lineTo(118, 456);
-    ctx.lineTo(188, 470);
-    ctx.lineTo(246, 444);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(164, 496);
-    ctx.lineTo(234, 472);
-    ctx.lineTo(312, 484);
-    ctx.lineTo(382, 454);
-    ctx.lineTo(468, 478);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(286, 446);
-    ctx.lineTo(338, 424);
-    ctx.lineTo(412, 436);
-    ctx.stroke();
-    ctx.restore();
-  };
-
-  drawCracks('#ea580c', 5, 0.68);
-  drawCracks('#fbbf24', 2.2, 0.88);
-
-  // Floating glowing ember sparks
-  const sparks: Array<[number, number, number, string]> = [
-    [58, 312, 2.6, '#fb923c'],
-    [92, 214, 2.0, '#fde68a'],
-    [136, 368, 2.2, '#f97316'],
-    [392, 228, 2.4, '#fb923c'],
-    [438, 336, 2.8, '#fbbf24'],
-    [416, 152, 1.8, '#fde68a'],
-    [76, 146, 1.7, '#fb923c'],
-    [344, 386, 2.1, '#fde68a'],
-  ];
-  for (const [sx, sy, sr, col] of sparks) {
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Dark smoky outer vignette
-  const vig = ctx.createRadialGradient(256, 256, 150, 256, 256, 365);
-  vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  vig.addColorStop(1, 'rgba(5, 4, 3, 0.68)');
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-
-  ctx.restore();
-}
-
-function drawConceptArtOrnateBronzeFrame(
-  ctx: CanvasRenderingContext2D,
-  isPureblood: boolean
-): void {
-  ctx.save();
-  const outerHex = isPureblood ? '#e6c06e' : '#9b7a45';
-  const innerHex = isPureblood ? '#fef08a' : '#d8b46c';
-
-  // Dark iron outer bezel mask so full-bleed art stays crisply framed
-  ctx.strokeStyle = '#110c08';
-  ctx.lineWidth = 18;
-  ctx.strokeRect(5, 5, CANVAS_SIZE - 10, CANVAS_SIZE - 10);
-
-  // Sculpted dark-bronze main frame
-  ctx.strokeStyle = outerHex;
-  ctx.lineWidth = 5;
-  ctx.strokeRect(9.5, 9.5, CANVAS_SIZE - 19, CANVAS_SIZE - 19);
-
-  // Inner dark bevel trench
-  ctx.strokeStyle = '#18110b';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(14, 14, CANVAS_SIZE - 28, CANVAS_SIZE - 28);
-
-  // Antique-gold filigree inner rim
-  ctx.strokeStyle = innerHex;
-  ctx.globalAlpha = 0.78;
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(17, 17, CANVAS_SIZE - 34, CANVAS_SIZE - 34);
-  ctx.globalAlpha = 1;
-
-  // 4 Ornate Corner Brackets & Gold Rivets
-  ctx.strokeStyle = innerHex;
-  ctx.lineWidth = 3.2;
-  const b = 42;
-  const m = 9.5;
-  const end = CANVAS_SIZE - m;
-  ctx.beginPath();
-  ctx.moveTo(m, m + b);
-  ctx.lineTo(m, m);
-  ctx.lineTo(m + b, m);
-  ctx.moveTo(end - b, m);
-  ctx.lineTo(end, m);
-  ctx.lineTo(end, m + b);
-  ctx.moveTo(m, end - b);
-  ctx.lineTo(m, end);
-  ctx.lineTo(m + b, end);
-  ctx.moveTo(end - b, end);
-  ctx.lineTo(end, end);
-  ctx.lineTo(end, end - b);
-  ctx.stroke();
-
-  ctx.fillStyle = innerHex;
-  for (const [rx, ry] of [
-    [22, 22],
-    [CANVAS_SIZE - 22, 22],
-    [22, CANVAS_SIZE - 22],
-    [CANVAS_SIZE - 22, CANVAS_SIZE - 22],
-  ]) {
-    ctx.beginPath();
-    ctx.arc(rx, ry, 3.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
-const BLUEPRINT_SLOT_RECTS: Record<
-  BodyZoneId,
-  { x: number; y: number; w: number; h: number }
-> = {
-  legs: { x: 144, y: 282, w: 224, h: 186 },
-  torso: { x: 146, y: 142, w: 220, h: 184 },
-  arms: { x: 54, y: 162, w: 404, h: 176 },
-  head: { x: 176, y: 34, w: 160, h: 144 },
-};
-
-function drawFeatheredPartOnConceptStage(
-  ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
-  zone: BodyZoneId,
-  isActive: boolean
-): void {
-  const rect = BLUEPRINT_SLOT_RECTS[zone];
-  const iw = Math.max(16, img.naturalWidth || 512);
-  const ih = Math.max(16, img.naturalHeight || 512);
-  const scale = Math.min(rect.w / iw, rect.h / ih);
-  const dw = Math.max(16, Math.round(iw * scale));
-  const dh = Math.max(16, Math.round(ih * scale));
-  const dx = Math.round(rect.x + (rect.w - dw) / 2);
-  const dy = Math.round(rect.y + (rect.h - dh) / 2);
-
-  // Soft elliptical alpha vignette on an offscreen scratch canvas so opaque dark-wasteland
-  // body-part cards blend seamlessly onto the dark ashen altar without hard rectangular seams!
-  const scratch = document.createElement('canvas');
-  scratch.width = dw;
-  scratch.height = dh;
-  const sCtx = scratch.getContext('2d');
-  if (sCtx) {
-    sCtx.drawImage(img, 0, 0, dw, dh);
-    sCtx.globalCompositeOperation = 'destination-in';
-    const cx = dw / 2;
-    const cy = dh / 2;
-    const maxR = Math.max(dw, dh) * 0.5;
-    sCtx.save();
-    sCtx.translate(cx, cy);
-    sCtx.scale(dw / (maxR * 2), dh / (maxR * 2));
-    const maskGrad = sCtx.createRadialGradient(0, 0, maxR * 0.58, 0, 0, maxR);
-    maskGrad.addColorStop(0, 'rgba(0, 0, 0, 1)');
-    maskGrad.addColorStop(0.78, 'rgba(0, 0, 0, 0.94)');
-    maskGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    sCtx.fillStyle = maskGrad;
-    sCtx.beginPath();
-    sCtx.arc(0, 0, maxR, 0, Math.PI * 2);
-    sCtx.fill();
-    sCtx.restore();
-  }
-
-  ctx.save();
-  ctx.drawImage(scratch, dx, dy, dw, dh);
-  if (isActive) {
-    ctx.strokeStyle = 'rgba(245, 197, 99, 0.55)';
-    ctx.lineWidth = 1.8;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.ellipse(
-      dx + dw / 2,
-      dy + dh / 2,
-      dw * 0.45,
-      dh * 0.45,
-      0,
-      0,
-      Math.PI * 2
-    );
-    ctx.stroke();
-  }
-  ctx.restore();
-  scratch.width = 1;
-  scratch.height = 1;
-}
-
-function drawMissingSlotGuide(
-  ctx: CanvasRenderingContext2D,
-  zone: BodyZoneId,
-  isActive: boolean
-): void {
-  const rect = BLUEPRINT_SLOT_RECTS[zone];
-  ctx.save();
-  ctx.setLineDash([6, 5]);
-  ctx.strokeStyle = isActive
-    ? 'rgba(253, 224, 71, 0.72)'
-    : 'rgba(196, 157, 86, 0.34)';
-  ctx.lineWidth = isActive ? 2 : 1.3;
-  const cx = rect.x + rect.w / 2;
-  const cy = rect.y + rect.h / 2;
-  ctx.beginPath();
-  ctx.ellipse(
-    cx,
-    cy,
-    Math.min(72, rect.w * 0.34),
-    Math.min(54, rect.h * 0.34),
-    0,
-    0,
-    Math.PI * 2
-  );
-  ctx.stroke();
-  ctx.fillStyle = isActive
-    ? 'rgba(253, 230, 138, 0.85)'
-    : 'rgba(209, 178, 120, 0.5)';
-  ctx.font = 'bold 11px serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`${ZONE_SHORT_LABELS[zone]} fehlt`, cx, cy);
-  ctx.restore();
-}
 
 export interface KreaturenSchmiedeModalProps {
   initialMode?: ForgeScreenMode;
@@ -392,9 +83,6 @@ export function KreaturenSchmiedeModal({
   onOpenDevInspector,
   onClose,
 }: KreaturenSchmiedeModalProps) {
-  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const loadedImgMapRef = useRef<Map<string, HTMLImageElement>>(new Map());
-  const stopBatchRef = useRef<boolean>(false);
   const stopAutoForgeRef = useRef<boolean>(false);
   const latestArchiveRef = useRef<FullArchiveState>(archiveState);
 
@@ -416,12 +104,12 @@ export function KreaturenSchmiedeModal({
     partsSummary: string;
   } | null>(null);
 
-  // Pull & Wishlist state
+  // Pull & Wishlist state (100% local, 0 API calls)
   const [pulledCards, setPulledCards] = useState<PulledPartRevealCard[]>([]);
   const [pullAnimating, setPullAnimating] = useState<boolean>(false);
   const [isPullGenerating, setIsPullGenerating] = useState<boolean>(false);
   const [pullStatusText, setPullStatusText] = useState<string>(
-    'Nano Banana 3 zeichnet neue Körperteile…'
+    'Lade Körperteile aus lokalem 256-Teile-Archiv…'
   );
   const [pullElapsedMs, setPullElapsedMs] = useState<number>(0);
 
@@ -433,23 +121,18 @@ export function KreaturenSchmiedeModal({
     'ALL'
   );
 
-  // Chimera Awakening Fusion state
+  // Local 2D Canvas Chimera Awakening Fusion state
   const [isFusingAwakening, setIsFusingAwakening] = useState<boolean>(false);
   const [fusionElapsedMs, setFusionElapsedMs] = useState<number>(0);
 
-  // Gear Backup / Import / Fresh Start & Sequential Race Batch Generator state
+  // Gear Backup / Import / Fresh Start state
   const [gearOpen, setGearOpen] = useState<boolean>(initialOpenGear);
   const [gearBusyText, setGearBusyText] = useState<string | null>(null);
   const [quickIoBusy, setQuickIoBusy] = useState<boolean>(false);
   const [confirmFreshResetOpen, setConfirmFreshResetOpen] =
     useState<boolean>(false);
 
-  const [batchGeneratingRace, setBatchGeneratingRace] =
-    useState<RaceId | null>(null);
-  const [batchStatusText, setBatchStatusText] = useState<string | null>(null);
-  const [batchElapsedMs, setBatchElapsedMs] = useState<number>(0);
-
-  // Prominent Technical Error Banner (Zero Silent Fallback!) & Toast Banner
+  // Technical Error Banner & Toast Banner
   const [technicalErrorBanner, setTechnicalErrorBanner] = useState<
     string | null
   >(null);
@@ -478,7 +161,6 @@ export function KreaturenSchmiedeModal({
     }
   }, [initialOpenGear]);
 
-  // Elapsed timer for Pull Sprite-Sheet Generation
   useEffect(() => {
     if (!isPullGenerating) {
       setPullElapsedMs(0);
@@ -492,7 +174,6 @@ export function KreaturenSchmiedeModal({
     return () => window.clearInterval(id);
   }, [isPullGenerating]);
 
-  // Elapsed timer for Chimera Fusion
   useEffect(() => {
     if (!isFusingAwakening) {
       setFusionElapsedMs(0);
@@ -506,21 +187,6 @@ export function KreaturenSchmiedeModal({
     return () => window.clearInterval(id);
   }, [isFusingAwakening]);
 
-  // Elapsed timer for Sequential Race Batch Generator
-  useEffect(() => {
-    if (!batchGeneratingRace) {
-      setBatchElapsedMs(0);
-      return;
-    }
-    const startedAt = Date.now();
-    setBatchElapsedMs(0);
-    const id = window.setInterval(() => {
-      setBatchElapsedMs(Date.now() - startedAt);
-    }, 100);
-    return () => window.clearInterval(id);
-  }, [batchGeneratingRace]);
-
-  // Elapsed timer for Sequential Auto-Schmiede (1x / 3x / 5x)
   useEffect(() => {
     if (!autoForgeRunning) {
       setAutoForgeElapsedMs(0);
@@ -547,7 +213,6 @@ export function KreaturenSchmiedeModal({
 
   useEffect(() => {
     return () => {
-      stopBatchRef.current = true;
       stopAutoForgeRef.current = true;
       if (bannerTimerRef.current !== null) {
         window.clearTimeout(bannerTimerRef.current);
@@ -555,137 +220,15 @@ export function KreaturenSchmiedeModal({
     };
   }, []);
 
-  // Pre-decode equipped part images & any cached chimera combo image for 0ms local Canvas preview
-  useEffect(() => {
-    let active = true;
-    const urlsToDecode: Array<{ key: string; url: string }> = [];
-
-    for (const z of ALL_BODY_ZONES) {
-      const pid = equipped[z];
-      if (!pid) continue;
-      const url = getCachedPartImageUrl(pid);
-      if (url && !loadedImgMapRef.current.has(pid)) {
-        urlsToDecode.push({ key: pid, url });
-      }
-    }
-
-    if (equipped.head && equipped.torso && equipped.arms && equipped.legs) {
-      const ck = `${equipped.head}_${equipped.torso}_${equipped.arms}_${equipped.legs}`;
-      const cachedChimera = getCachedChimeraImageUrl(ck);
-      if (cachedChimera && !loadedImgMapRef.current.has(`chimera_${ck}`)) {
-        urlsToDecode.push({ key: `chimera_${ck}`, url: cachedChimera });
-      }
-    }
-
-    if (urlsToDecode.length === 0) return;
-
-    Promise.all(
-      urlsToDecode.map(
-        ({ key, url }) =>
-          new Promise<void>((resolve) => {
-            const img = new Image();
-            img.onload = () => {
-              loadedImgMapRef.current.set(key, img);
-              resolve();
-            };
-            img.onerror = () => resolve();
-            img.src = url;
-          })
-      )
-    ).then(() => {
-      if (active) setCanvasDrawTick((t) => t + 1);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [canvasDrawTick, equipped, ownedParts]);
-
-  // Local 0-API-Call Forge Altar Preview Canvas (Stylized Dark Fantasy Concept Art Card Frame!)
-  useEffect(() => {
-    if (mode !== 'forge') return;
-    const canvas = previewCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const isPurebloodNow = Boolean(
-      equipped.head &&
-        equipped.torso &&
-        equipped.arms &&
-        equipped.legs &&
-        new Set([
-          BASE_PARTS_BY_ID.get(equipped.head)?.race,
-          BASE_PARTS_BY_ID.get(equipped.torso)?.race,
-          BASE_PARTS_BY_ID.get(equipped.arms)?.race,
-          BASE_PARTS_BY_ID.get(equipped.legs)?.race,
-        ]).size === 1
-    );
-
-    ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-    drawConceptArtForgeCardBackdrop(ctx);
-
-    if (equipped.head && equipped.torso && equipped.arms && equipped.legs) {
-      const ck = `${equipped.head}_${equipped.torso}_${equipped.arms}_${equipped.legs}`;
-      const fusedImg = loadedImgMapRef.current.get(`chimera_${ck}`);
-      if (fusedImg) {
-        const iw = Math.max(16, fusedImg.naturalWidth || 768);
-        const ih = Math.max(16, fusedImg.naturalHeight || 768);
-        const inner = CANVAS_SIZE - 28;
-        const scale = Math.max(inner / iw, inner / ih);
-        const dw = Math.round(iw * scale);
-        const dh = Math.round(ih * scale);
-        const dx = Math.round((CANVAS_SIZE - dw) / 2);
-        const dy = Math.round((CANVAS_SIZE - dh) / 2);
-        ctx.drawImage(fusedImg, dx, dy, dw, dh);
-        drawConceptArtOrnateBronzeFrame(ctx, isPurebloodNow);
-        return;
-      }
-    }
-
-    const drawOrder: BodyZoneId[] = ['legs', 'torso', 'arms', 'head'];
-    for (const z of drawOrder) {
-      const pid = equipped[z];
-      const img = pid ? loadedImgMapRef.current.get(pid) : undefined;
-      if (img) {
-        drawFeatheredPartOnConceptStage(ctx, img, z, activeZone === z);
-      } else {
-        drawMissingSlotGuide(ctx, z, activeZone === z);
-      }
-    }
-
-    drawConceptArtOrnateBronzeFrame(ctx, isPurebloodNow);
-  }, [activeZone, canvasDrawTick, equipped, mode]);
-
-  // Tap on the Forge Altar Canvas to switch between KOPF, RUMPF, ARME, BEINE
-  const handleTapCreatureCanvas = useCallback(
-    (e: MouseEvent<HTMLCanvasElement>) => {
-      const canvas = previewCanvasRef.current;
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-
-      const px = clampNumber(
-        Math.floor(((e.clientX - rect.left) / rect.width) * CANVAS_SIZE),
-        0,
-        CANVAS_SIZE - 1
-      );
-      const py = clampNumber(
-        Math.floor(((e.clientY - rect.top) / rect.height) * CANVAS_SIZE),
-        0,
-        CANVAS_SIZE - 1
-      );
-
+  const handleSelectCanvasZone = useCallback(
+    (zone: BodyZoneId) => {
       playSfx('step', muted);
-      if (py < 176) setActiveZone('head');
-      else if (py > 312) setActiveZone('legs');
-      else if (px < 170 || px > 342) setActiveZone('arms');
-      else setActiveZone('torso');
+      setActiveZone(zone);
     },
     [muted]
   );
 
-  // Equip a pulled part in the Schmiede (0 API calls!)
+  // Equip a pulled part in the Schmiede (0ms instant local 2D Canvas update!)
   const handleEquipPulledPart = useCallback(
     (zone: BodyZoneId, partId: string) => {
       playSfx('swap', muted);
@@ -809,12 +352,7 @@ export function KreaturenSchmiedeModal({
   // 🎲 ZUFALLS-MIX (0 API-CALLS) — EQUIPS 4 PULLED PARTS, PREFERS UNUSED PARTS
   // ==========================================================================
   const handleRandomMixZeroCalls = useCallback(() => {
-    if (
-      isPullGenerating ||
-      isFusingAwakening ||
-      autoForgeRunning ||
-      Boolean(batchGeneratingRace)
-    ) {
+    if (isPullGenerating || isFusingAwakening || autoForgeRunning) {
       return;
     }
 
@@ -882,7 +420,6 @@ export function KreaturenSchmiedeModal({
       nextCombo = smartPlans[0];
     } else {
       allExistingExhausted = true;
-      // Fallback if 100% of possible 4-part combinations already exist in MEINE WESEN
       nextCombo = {
         head: ownedPartsByZone.head[
           Math.floor(Math.random() * ownedPartsByZone.head.length)
@@ -951,7 +488,6 @@ export function KreaturenSchmiedeModal({
   }, [
     archiveState,
     autoForgeRunning,
-    batchGeneratingRace,
     equipped.arms,
     equipped.head,
     equipped.legs,
@@ -970,9 +506,7 @@ export function KreaturenSchmiedeModal({
   ]);
 
   // ==========================================================================
-  // ⚡ AUTO-SCHMIEDE (1×, 3×, 5× SEQUENTIAL NANO BANANA 3 BATCH FUSION)
-  // Assembles new, non-existing 4-part combos, fuses strictly one-by-one, and
-  // saves EVERY finished creature immediately into IndexedDB under MEINE WESEN!
+  // ⚡ AUTO-SCHMIEDE (1×, 3×, 5× LOKALE 2D-CANVAS-FUSION · 0 API-CALLS!)
   // ==========================================================================
   const handleStartAutoForge = useCallback(
     async (targetCount: 1 | 3 | 5) => {
@@ -980,7 +514,6 @@ export function KreaturenSchmiedeModal({
         isPullGenerating ||
         isFusingAwakening ||
         autoForgeRunning ||
-        Boolean(batchGeneratingRace) ||
         quickIoBusy
       ) {
         return;
@@ -1041,7 +574,6 @@ export function KreaturenSchmiedeModal({
             BASE_PARTS_BY_ID.get(combo.legs)?.partName ?? 'Beine'
           }`;
 
-          // Show active combination on the forge altar right away
           const equippedPreviewState: FullArchiveState = {
             ...currentArchive,
             equippedByZone: combo,
@@ -1062,14 +594,17 @@ export function KreaturenSchmiedeModal({
             Math.random() * 1000
           )}`;
 
-          // Strictly sequential Nano Banana 3 fusion call (zero parallel API spam!)
-          const fused = await fuseOrLoadChimeraWithNanoBanana({
+          const fused = await fuseLocalChimera({
             specimenUid: uid,
             equipped: combo,
             partLevels: preview.partLevels,
             partStars: preview.partStars,
             creatureName: preview.name,
             synergyLabel: preview.synergyLabel,
+            primaryRace: preview.primaryRace,
+            hasHighSetBonus:
+              preview.isPureblood ||
+              preview.raceSetBonuses.some((s) => s.count >= 3),
             spd: preview.spd,
             critChance: preview.critChance,
             forceRegenerate: false,
@@ -1083,7 +618,6 @@ export function KreaturenSchmiedeModal({
             generatedAt: fused.generatedAt,
           });
 
-          // IMMEDIATELY save this finished creature permanently to IndexedDB under „MEINE WESEN“!
           const freshBase = latestArchiveRef.current;
           const nextRoster = [specimen, ...freshBase.gameSave.roster];
           const nextTeam = [
@@ -1134,7 +668,7 @@ export function KreaturenSchmiedeModal({
           showBanner(
             `⚡ Auto-Schmiede fertig: ${savedCount} neue ${
               savedCount === 1 ? 'Chimäre' : 'Chimären'
-            } unter „MEINE WESEN“ gespeichert${cappedNote}!`,
+            } lokal (0 API-Calls) gespeichert${cappedNote}!`,
             4500
           );
         }
@@ -1156,7 +690,6 @@ export function KreaturenSchmiedeModal({
     },
     [
       autoForgeRunning,
-      batchGeneratingRace,
       hasAllFourZonesOwned,
       isFusingAwakening,
       isPullGenerating,
@@ -1175,16 +708,11 @@ export function KreaturenSchmiedeModal({
   }, []);
 
   // ==========================================================================
-  // SCROLL PULLS: 1er, 4er, 10er & FRAKTIONS-ROLLEN (STRICT KNOCKOUT UNTIL 256/256)
+  // SCROLL PULLS: 1er, 4er, 10er & FRAKTIONS-ROLLEN (100% LOKAL · 0 API-CALLS)
   // ==========================================================================
   const handleExecutePull = useCallback(
     async (count: 1 | 4 | 10, factionRace?: RaceId | null) => {
-      if (
-        isPullGenerating ||
-        isFusingAwakening ||
-        autoForgeRunning ||
-        Boolean(batchGeneratingRace)
-      ) {
+      if (isPullGenerating || isFusingAwakening || autoForgeRunning) {
         return;
       }
 
@@ -1210,11 +738,11 @@ export function KreaturenSchmiedeModal({
 
       setTechnicalErrorBanner(null);
       setIsPullGenerating(true);
-      setPullStatusText('Prüfe Knockout-Pool & lokalen Teile-Cache…');
+      setPullStatusText('Ziehe aus lokalem 256-Teile-Archiv (0 API-Calls)…');
       playSfx('shrine', muted);
 
       try {
-        const result = await executeScrollPullWithNanoBanana({
+        const result = await executeLocalScrollPull({
           count,
           factionRace,
           currentState: archiveState,
@@ -1229,11 +757,9 @@ export function KreaturenSchmiedeModal({
         const hasFiveStar = result.cards.some((c) => c.stars === 5);
         playSfx(hasFiveStar ? 'fusion' : 'capture', muted);
 
-        if (!result.apiCallMade) {
-          showBanner(
-            'Sofort aus lokalem IndexedDB-Cache gezogen (0 API-Calls · 100 % Knockout)!'
-          );
-        }
+        showBanner(
+          'Sofort aus lokalem 256-Teile-Archiv gezogen (0 API-Calls · Knockout aktiv)!'
+        );
 
         window.setTimeout(() => setPullAnimating(false), 220);
       } catch (err) {
@@ -1246,7 +772,6 @@ export function KreaturenSchmiedeModal({
     [
       archiveState,
       autoForgeRunning,
-      batchGeneratingRace,
       isFusingAwakening,
       isPullGenerating,
       muted,
@@ -1285,12 +810,10 @@ export function KreaturenSchmiedeModal({
   );
 
   // ==========================================================================
-  // „KREATUR ERWECKEN“: CHECK `${kopfId}_${rumpfId}_${armeId}_${beineId}` CACHE
-  // OR FUSE THE 4 PULLED PART IMAGES VIA NANO BANANA 3
+  // „KREATUR ERWECKEN“: SOFORTIGE LOKALE 2D-LAYER-FUSION (0 LIVE-API-CALLS!)
   // ==========================================================================
   const handleAwakenCreature = useCallback(async () => {
-    if (isFusingAwakening || isPullGenerating || Boolean(batchGeneratingRace))
-      return;
+    if (isFusingAwakening || isPullGenerating) return;
     if (
       !forgedPreview ||
       !equipped.head ||
@@ -1319,13 +842,17 @@ export function KreaturenSchmiedeModal({
       };
       const uid = `forged5_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
-      const fused = await fuseOrLoadChimeraWithNanoBanana({
+      const fused = await fuseLocalChimera({
         specimenUid: uid,
         equipped: validEquipped,
         partLevels: forgedPreview.partLevels,
         partStars: forgedPreview.partStars,
         creatureName: forgedPreview.name,
         synergyLabel: forgedPreview.synergyLabel,
+        primaryRace: forgedPreview.primaryRace,
+        hasHighSetBonus:
+          forgedPreview.isPureblood ||
+          forgedPreview.raceSetBonuses.some((s) => s.count >= 3),
         spd: forgedPreview.spd,
         critChance: forgedPreview.critChance,
         forceRegenerate: false,
@@ -1347,7 +874,6 @@ export function KreaturenSchmiedeModal({
       setIsFusingAwakening(false);
     }
   }, [
-    batchGeneratingRace,
     equipped,
     forgedPreview,
     isFusingAwakening,
@@ -1372,7 +898,7 @@ export function KreaturenSchmiedeModal({
       playSfx('capture', muted);
       const extraCacheHint =
         stats.partCount > stats.unlockedPartCount
-          ? ` (+${stats.partCount - stats.unlockedPartCount} Cache-Bilder)`
+          ? ` (+${stats.partCount - stats.unlockedPartCount} Archiv-Bilder)`
           : '';
       showBanner(
         `Gesichert: ${stats.unlockedPartCount} Teile${extraCacheHint} & ${stats.fusionCount} Fusionen gespeichert!`
@@ -1406,14 +932,14 @@ export function KreaturenSchmiedeModal({
         } = await importFullArchiveFromJsonFile(file, (status) => {
           setGearBusyText(status);
         });
-        loadedImgMapRef.current.clear();
+        clearDecodedPartSpriteCache();
         setPulledCards([]);
         onArchiveStateChange(restoredState);
         setCanvasDrawTick((t) => t + 1);
         setGearOpen(false);
         playSfx('fusion', muted);
         showBanner(
-          `Geladen: ${unlockedPartCount} Teile (${partCount} Bilder in IndexedDB) & ${creatureCount} Fusionen!`
+          `Geladen: ${unlockedPartCount} Teile (${partCount} Bilder bereit) & ${creatureCount} Fusionen!`
         );
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
@@ -1426,89 +952,14 @@ export function KreaturenSchmiedeModal({
     [muted, onArchiveStateChange, quickIoBusy, showBanner]
   );
 
-  // ==========================================================================
-  // SEQUENTIAL UR-KODEX RASSEN-GENERATOR (CACHE-ONLY — NEVER UNLOCKS INVENTORY!)
-  // ==========================================================================
-  const handleStartRaceBatchGeneration = useCallback(
-    async (race: RaceId) => {
-      if (batchGeneratingRace || isPullGenerating || isFusingAwakening) return;
-      const initialProgress = getRaceCacheProgress(race);
-      if (initialProgress.missingCharacterIds.length === 0) {
-        showBanner(
-          `${race}: Alle 8 Ur-Charaktere (32 Teile) sind bereits im Cache!`
-        );
-        return;
-      }
-
-      stopBatchRef.current = false;
-      setTechnicalErrorBanner(null);
-      setBatchGeneratingRace(race);
-      playSfx('shrine', muted);
-
-      const queue = [...initialProgress.missingCharacterIds];
-      let generatedChars = 0;
-
-      try {
-        for (let i = 0; i < queue.length; i++) {
-          if (stopBatchRef.current) {
-            break;
-          }
-          const archId = queue[i];
-          const arch = UR_CHARACTERS_BY_ID.get(archId);
-          const charLabel = arch?.archetypeName ?? archId;
-
-          setBatchStatusText(
-            `${race} (${i + 1}/${queue.length}): Nano Banana 3 zeichnet 2×2-Anatomie für „${charLabel}“…`
-          );
-
-          // Strictly sequential 1 call -> slices 4x 512x512 -> stores immediately in IndexedDB `part_images` ONLY!
-          await generateUrCharacterAnatomySheet(archId, false);
-          generatedChars += 1;
-          setCanvasDrawTick((t) => t + 1);
-        }
-
-        const updatedProgress = getRaceCacheProgress(race);
-        if (stopBatchRef.current) {
-          showBanner(
-            `Pausiert nach ${generatedChars} Charakteren (${race}: ${updatedProgress.cachedParts}/32 Teile im Cache).`
-          );
-        } else {
-          playSfx('capture', muted);
-          showBanner(
-            `${race} komplett im Bild-Cache (${updatedProgress.cachedCharacters}/8 Charaktere · ${updatedProgress.cachedParts}/32 Teile)!`
-          );
-        }
-      } catch (err) {
-        const exactTechErr = err instanceof Error ? err.message : String(err);
-        setTechnicalErrorBanner(exactTechErr);
-      } finally {
-        setBatchGeneratingRace(null);
-        setBatchStatusText(null);
-        setCanvasDrawTick((t) => t + 1);
-      }
-    },
-    [
-      batchGeneratingRace,
-      isFusingAwakening,
-      isPullGenerating,
-      muted,
-      showBanner,
-    ]
-  );
-
-  const handleStopRaceBatchGeneration = useCallback(() => {
-    stopBatchRef.current = true;
-    setBatchStatusText('Stoppe nach dem laufenden Charakter-Call…');
-  }, []);
-
   const handleExecuteFreshReset = useCallback(async () => {
     setGearBusyText(
-      'Lösche alte Platzhalter & starte frisch mit 15 Schriftrollen…'
+      'Lösche alte Spielstände & starte frisch mit 15 Schriftrollen…'
     );
     setTechnicalErrorBanner(null);
     try {
       const freshState = await performFreshSchmiedeReset(false);
-      loadedImgMapRef.current.clear();
+      clearDecodedPartSpriteCache();
       setPulledCards([]);
       setConfirmFreshResetOpen(false);
       setGearOpen(false);
@@ -1545,7 +996,6 @@ export function KreaturenSchmiedeModal({
     isPullGenerating ||
     isFusingAwakening ||
     autoForgeRunning ||
-    Boolean(batchGeneratingRace) ||
     quickIoBusy;
 
   const globalCost1 = knockoutStats.all256Complete
@@ -1661,8 +1111,8 @@ export function KreaturenSchmiedeModal({
                 setConfirmFreshResetOpen(false);
                 setGearOpen(true);
               }}
-              aria-label="Archiv, Ur-Kodex Rassen-Generator und Einstellungen"
-              title="Ur-Kodex Rassen-Generator, Backup & Frischer Schmiede-Start"
+              aria-label="Archiv, 256-Teile-Status und Einstellungen"
+              title="Lokales 256-Teile-Archiv, Backup & Frischer Schmiede-Start"
               className="flex min-h-[40px] min-w-[40px] items-center justify-center border border-[#7d643d]/75 bg-[#12181d]/90 text-[#cbb489] transition-colors hover:border-[#ebd096] hover:text-[#ebd096] active:scale-95 disabled:opacity-45"
             >
               <Settings className="h-4 w-4" />
@@ -1709,7 +1159,7 @@ export function KreaturenSchmiedeModal({
         </div>
       </header>
 
-      {/* Prominent Dismissible Technical API Error Banner (ZERO Silent Fallback!) */}
+      {/* Prominent Dismissible Error Banner */}
       {technicalErrorBanner && (
         <div
           role="alert"
@@ -1717,7 +1167,7 @@ export function KreaturenSchmiedeModal({
         >
           <div className="flex items-start justify-between gap-2">
             <p className="font-display text-xs font-bold tracking-wide text-[#fca5a5]">
-              Nano Banana 3 API-Fehler (Kein stiller Fallback geladen)
+              Schmiede-Hinweis
             </p>
             <button
               type="button"
@@ -2000,26 +1450,49 @@ export function KreaturenSchmiedeModal({
           {/* UPPER / CENTER ARENA: ALTAR PREVIEW CANVAS + 4 ZONE CALLOUT BUTTONS */}
           <div className="relative flex min-h-0 flex-1 items-center justify-center py-0.5">
             <div className="relative flex aspect-square h-full max-h-[43dvh] max-w-full items-center justify-center sm:max-h-[45dvh]">
-              <canvas
-                ref={previewCanvasRef}
-                width={CANVAS_SIZE}
-                height={CANVAS_SIZE}
-                onClick={handleTapCreatureCanvas}
+              <ChimeraLayerCanvas
+                partIds={equipped}
+                preferredUrls={{
+                  head: equipped.head ? getCachedPartImageUrl(equipped.head) : null,
+                  torso: equipped.torso ? getCachedPartImageUrl(equipped.torso) : null,
+                  arms: equipped.arms ? getCachedPartImageUrl(equipped.arms) : null,
+                  legs: equipped.legs ? getCachedPartImageUrl(equipped.legs) : null,
+                }}
+                activeZone={activeZone}
+                accentRace={forgedPreview?.primaryRace}
+                hasHighSetBonus={Boolean(
+                  forgedPreview?.isPureblood ||
+                    forgedPreview?.raceSetBonuses.some((s) => s.count >= 3)
+                )}
+                includeBackdrop
+                includeFrame
+                onSelectZone={handleSelectCanvasZone}
                 className={`h-full w-full cursor-pointer object-contain transition-transform duration-200 ${
                   equipFlash ? 'scale-[1.02] brightness-110' : 'scale-100'
                 }`}
               />
 
-              {/* Top Altar Badges: REINFORM (+15 % Alle Werte) & Cache Ready */}
+              {/* Top Altar Badges: Active Race Set Bonuses (2/3/4 Teile) & Local 2D Engine */}
               <div className="pointer-events-none absolute top-2 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1">
-                {forgedPreview?.isPureblood && (
+                {forgedPreview?.isPureblood ? (
                   <div className="border-2 border-[#fde047] bg-gradient-to-r from-[#4d350c] via-[#6e4c11] to-[#4d350c] px-2.5 py-0.5 font-display text-[10px] font-bold tracking-wider text-[#fef08a] shadow-[0_0_16px_rgba(250,204,21,0.55)] whitespace-nowrap">
-                    ★ REINFORM (+15 % Alle Werte) ★
+                    ★ {forgedPreview.synergyLabel} ★
                   </div>
-                )}
+                ) : forgedPreview && forgedPreview.raceSetBonuses.length > 0 ? (
+                  <div className="flex flex-wrap items-center justify-center gap-1">
+                    {forgedPreview.raceSetBonuses.map((setBonus) => (
+                      <div
+                        key={setBonus.race}
+                        className="border border-[#fbbf24] bg-[#2a1c08]/95 px-2 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#fde68a] shadow whitespace-nowrap"
+                      >
+                        {setBonus.count}/4 {setBonus.race} · {setBonus.tierLabel}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
                 {isCurrentComboAlreadyCached && (
-                  <div className="border border-[#d4af63] bg-[#132620]/95 px-2.5 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#6ee7b7] shadow whitespace-nowrap">
-                    KI-Chimäre im Cache bereit (0 API-Calls)
+                  <div className="border border-[#6ee7b7]/80 bg-[#132620]/95 px-2.5 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#6ee7b7] shadow whitespace-nowrap">
+                    2D-Chimäre im Cache bereit (0 API-Calls)
                   </div>
                 )}
               </div>
@@ -2232,7 +1705,7 @@ export function KreaturenSchmiedeModal({
                         }}
                         title={`Stellt ${batchCount} neue, noch nicht existierende 4er-Kombination${
                           batchCount === 1 ? '' : 'en'
-                        } zusammen, schmilzt sie strikt nacheinander mit Nano Banana 3 und speichert jede sofort unter MEINE WESEN`}
+                        } zusammen, setzt sie sofort lokal im 2D-Renderer zusammen (0 API-Calls) und speichert jede unter MEINE WESEN`}
                         className="min-h-[27px] border border-[#d4af63] bg-gradient-to-b from-[#493412] to-[#241908] px-2 font-display text-[10px] font-bold text-[#fff3cf] shadow hover:border-[#fde047] hover:brightness-110 active:scale-95 disabled:opacity-40 whitespace-nowrap"
                       >
                         {batchCount}× Auto-Fusion
@@ -2300,7 +1773,7 @@ export function KreaturenSchmiedeModal({
                         src={card.thumbUrl}
                         alt={card.partName}
                         referrerPolicy="no-referrer"
-                        className="pointer-events-none absolute inset-[3px] h-[calc(100%-6px)] w-[calc(100%-6px)] object-cover"
+                        className="pointer-events-none absolute inset-[3px] h-[calc(100%-6px)] w-[calc(100%-6px)] object-contain"
                       />
 
                       {/* Top Bar: Race Tag & Upgrade / FREI Badge */}
@@ -2340,23 +1813,55 @@ export function KreaturenSchmiedeModal({
               )}
             </div>
 
-            {/* Live Stats + Synergy Readout + Monumental Golden "KREATUR ERWECKEN" Button */}
+            {/* Live Stats + Race Set Bonus Readout + Monumental Golden "KREATUR ERWECKEN" Button */}
             <div className="mt-1 flex flex-col items-center">
               {forgedPreview ? (
-                <p className="max-w-full truncate font-mono text-[10.5px] font-semibold tabular-nums text-[#cbb78f]">
-                  {forgedPreview.name}: {forgedPreview.hp} LP ·{' '}
-                  {forgedPreview.atk} ATK · {forgedPreview.def} DEF ·{' '}
-                  {forgedPreview.spd} SPD ·{' '}
-                  <span
-                    className={
+                <div className="flex max-w-full flex-col items-center gap-0.5 text-center">
+                  <p className="max-w-full truncate font-mono text-[10.5px] font-semibold tabular-nums text-[#cbb78f]">
+                    <span className="font-display font-bold text-[#fff3cf]">
+                      {forgedPreview.name}:
+                    </span>{' '}
+                    {forgedPreview.hp} LP
+                    {forgedPreview.totalBonusPct.hp > 0 && (
+                      <span className="text-[#6ee7b7]">
+                        {' '}
+                        (+{forgedPreview.totalBonusPct.hp}%)
+                      </span>
+                    )}{' '}
+                    · {forgedPreview.atk} ATK
+                    {forgedPreview.totalBonusPct.atk > 0 && (
+                      <span className="text-[#6ee7b7]">
+                        {' '}
+                        (+{forgedPreview.totalBonusPct.atk}%)
+                      </span>
+                    )}{' '}
+                    · {forgedPreview.def} DEF
+                    {forgedPreview.totalBonusPct.def > 0 && (
+                      <span className="text-[#6ee7b7]">
+                        {' '}
+                        (+{forgedPreview.totalBonusPct.def}%)
+                      </span>
+                    )}{' '}
+                    · {forgedPreview.spd} SPD
+                    {forgedPreview.totalBonusPct.spd > 0 && (
+                      <span className="text-[#6ee7b7]">
+                        {' '}
+                        (+{forgedPreview.totalBonusPct.spd}%)
+                      </span>
+                    )}
+                  </p>
+                  <p
+                    className={`max-w-full truncate font-mono text-[9.5px] ${
                       forgedPreview.isPureblood
                         ? 'font-bold text-[#fde047]'
-                        : 'text-[#fde68a]'
-                    }
+                        : forgedPreview.raceSetBonuses.length > 0
+                          ? 'font-semibold text-[#fde68a]'
+                          : 'text-[#a8946e]'
+                    }`}
                   >
-                    {forgedPreview.synergyLabel}
-                  </span>
-                </p>
+                    {forgedPreview.synergyLabel} · Krit {forgedPreview.critChance} %
+                  </p>
+                </div>
               ) : (
                 <p className="max-w-full truncate font-mono text-[10.5px] text-[#a8946e]">
                   Wähle 4 gezogene Körperteile (Kopf, Rumpf, Arme &amp; Beine),
@@ -2388,7 +1893,7 @@ export function KreaturenSchmiedeModal({
       )}
 
       {/* ==================================================================== */}
-      {/* LOADING OVERLAY (PULLS, OFFLINE/LOCAL FUSION, AUTO-SCHMIEDE & JSON)  */}
+      {/* LOADING OVERLAY (PULLS, LOCAL 2D FUSION, AUTO-SCHMIEDE & JSON)       */}
       {/* ==================================================================== */}
       {(isPullGenerating ||
         isFusingAwakening ||
@@ -2430,15 +1935,9 @@ export function KreaturenSchmiedeModal({
             {quickIoBusy && gearBusyText
               ? gearBusyText
               : autoForgeRunning && autoForgeProgress
-                ? `⚡ Auto-Schmiede (${autoForgeProgress.current}/${autoForgeProgress.total}): „${autoForgeProgress.creatureName}“ wird ${
-                    isLocalOfflineFusionActive()
-                      ? 'lokal (0 API-Calls) verschmolzen…'
-                      : 'verschmolzen…'
-                  }`
+                ? `⚡ Auto-Schmiede (${autoForgeProgress.current}/${autoForgeProgress.total}): „${autoForgeProgress.creatureName}“ wird lokal (0 API-Calls) verschmolzen…`
                 : isFusingAwakening
-                  ? isLocalOfflineFusionActive()
-                    ? 'Lokale Offline-Fusion setzt die 4 Teile zusammen (0 API-Calls)…'
-                    : 'Nano Banana 3 verschmilzt die 4 Teile…'
+                  ? 'Lokale 2D-Layer-Fusion setzt die 4 Teile zusammen (0 API-Calls)…'
                   : pullStatusText}
           </p>
 
@@ -2482,11 +1981,7 @@ export function KreaturenSchmiedeModal({
                     ? fusionElapsedMs
                     : pullElapsedMs) / 1000
               ).toFixed(1)}{' '}
-              s ·{' '}
-              {(isFusingAwakening || autoForgeRunning) &&
-              isLocalOfflineFusionActive()
-                ? 'Lokale Canvas-Fusion (0 API-Calls)'
-                : 'gemini-nano-banana-3'}
+              s · Lokale 2D-Layer-Engine (0 API-Calls)
             </div>
           )}
 
@@ -2668,26 +2163,25 @@ export function KreaturenSchmiedeModal({
       )}
 
       {/* ==================================================================== */}
-      {/* `⚙️` GEAR MENU: UR-KODEX RASSEN-GENERATOR, BACKUP & FRISCHER START   */}
+      {/* `⚙️` GEAR MENU: LOKALES 256-TEILE-ARCHIV, BACKUP & FRISCHER START    */}
       {/* ==================================================================== */}
       {gearOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Schmiede-Archiv, Ur-Kodex Rassen-Generator und Backup"
+          aria-label="Schmiede-Archiv, Lokale 256-Teile-Assets und Backup"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-xs sm:p-4"
         >
           <div className="flex max-h-[92dvh] w-full max-w-lg flex-col border-2 border-[#a68750] bg-[#11171c] p-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#7d643d]/50 pb-2.5">
               <div>
                 <h2 className="font-display text-sm font-bold text-[#ebd096]">
-                  Schmiede-Archiv &amp; Ur-Kodex Rassen-Generator
+                  Schmiede-Archiv &amp; Lokale 2D-Engine
                 </h2>
                 <p className="mt-0.5 font-mono text-[10.5px] text-[#b9a47e]">
-                  IndexedDB-Cache: {cacheStatus.cachedCount}/
-                  {cacheStatus.totalCatalogCount} Basis-Teile ·{' '}
-                  {totalOwnedPartTypes} gezogen ·{' '}
-                  {archiveState.gameSave.roster.length} Fusionen
+                  Lokale Assets: {cacheStatus.cachedCount}/
+                  {cacheStatus.totalCatalogCount} PNGs · {totalOwnedPartTypes}{' '}
+                  gezogen · {archiveState.gameSave.roster.length} Fusionen
                 </p>
               </div>
               <button
@@ -2712,102 +2206,41 @@ export function KreaturenSchmiedeModal({
 
             <div className="mt-3 space-y-3.5 overflow-y-auto pr-0.5">
               {/* ============================================================ */}
-              {/* UR-KODEX RASSEN-GENERATOR (NANO BANANA 3 · CACHE-ONLY!)      */}
+              {/* LOKALES 256-TEILE-ARCHIV (0 LIVE-API-CALLS)                  */}
               {/* ============================================================ */}
               <div className="border border-[#8c7143]/75 bg-[#0d1216] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-xs font-bold tracking-wide text-[#fde68a]">
-                    Ur-Kodex Rassen-Generator (Nano Banana 3)
+                    Lokales 256-Teile-Archiv (0 Live-API-Calls)
                   </h3>
-                  {batchGeneratingRace && (
-                    <button
-                      type="button"
-                      onClick={handleStopRaceBatchGeneration}
-                      className="flex min-h-[30px] items-center gap-1 border border-[#f87171] bg-[#3b1216] px-2.5 py-0.5 font-display text-[10.5px] font-bold text-[#fecaca] hover:bg-[#52181e] active:scale-95"
-                    >
-                      <Pause className="h-3 w-3 shrink-0" />
-                      <span>Pause / Stopp</span>
-                    </button>
-                  )}
+                  <span className="border border-[#34d399]/60 bg-[#11261f] px-2 py-0.5 font-mono text-[9.5px] font-bold text-[#6ee7b7]">
+                    512×512 RGBA Aktiv
+                  </span>
                 </div>
 
                 <p className="mt-1 text-[10.5px] leading-snug text-[#b9a47e]">
-                  Generiert fehlende Charaktere strikt nacheinander als
-                  2×2-Anatomie-Sheet (4× 512×512 PNG) in den{' '}
-                  <strong className="text-[#ebd096]">
-                    IndexedDB-Bild-Cache
-                  </strong>
-                  . Schaltet Teile{' '}
-                  <strong className="text-[#fde68a]">NICHT</strong> im
-                  Schmiede-Inventar frei (Freischaltung nur durch
-                  Schriftrollen-Ziehung).
+                  Alle 256 freigestellten Körperteile aus{' '}
+                  <code className="text-[#ebd096]">public/assets/parts/</code>{' '}
+                  und Basisdaten aus{' '}
+                  <code className="text-[#ebd096]">spielstand-daten.json</code>{' '}
+                  werden 100 % lokal im 2D-Layer-Renderer verarbeitet — ohne
+                  Wartezeit und ohne externe API-Kosten.
                 </p>
 
-                {batchGeneratingRace && batchStatusText && (
-                  <div className="mt-2 flex items-center justify-between gap-2 border border-[#fbbf24]/80 bg-[#231a0b] px-2.5 py-1.5 text-[10.5px] text-[#fff3cf]">
-                    <span className="min-w-0 flex-1 truncate font-semibold">
-                      {batchStatusText}
-                    </span>
-                    <span className="shrink-0 font-mono font-bold tabular-nums text-[#fde047]">
-                      {(batchElapsedMs / 1000).toFixed(1)} s
-                    </span>
-                  </div>
-                )}
-
-                <div className="mt-2.5 space-y-1.5">
-                  {allRacesProgress.map((prog) => {
-                    const missingCount = prog.missingCharacterIds.length;
-                    const isThisRaceRunning = batchGeneratingRace === prog.race;
-                    const isComplete = missingCount === 0;
-                    return (
-                      <div
-                        key={prog.race}
-                        className="flex flex-wrap items-center justify-between gap-2 border border-[#5e4c30]/60 bg-[#141c22] px-2.5 py-1.5"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-mono text-[10.5px] font-semibold tabular-nums text-[#efe3c8]">
-                            <span className="font-display font-bold text-[#fde68a]">
-                              {prog.race}:
-                            </span>{' '}
-                            {prog.cachedCharacters} / {prog.totalCharacters}{' '}
-                            Charaktere ({prog.cachedParts} / {prog.totalParts}{' '}
-                            Teile) im Cache
-                          </p>
-                        </div>
-
-                        {isThisRaceRunning ? (
-                          <button
-                            type="button"
-                            onClick={handleStopRaceBatchGeneration}
-                            className="min-h-[30px] shrink-0 border border-[#f87171] bg-[#3b1216] px-2.5 font-display text-[10px] font-bold text-[#fecaca] hover:bg-[#52181e]"
-                          >
-                            Pause / Stopp
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={
-                              isComplete ||
-                              Boolean(batchGeneratingRace) ||
-                              Boolean(gearBusyText)
-                            }
-                            onClick={() => {
-                              void handleStartRaceBatchGeneration(prog.race);
-                            }}
-                            className={`min-h-[30px] shrink-0 border px-2.5 font-display text-[10px] font-bold whitespace-nowrap transition-colors active:scale-95 disabled:opacity-45 ${
-                              isComplete
-                                ? 'border-[#34d399]/60 bg-[#11261f] text-[#6ee7b7]'
-                                : 'border-[#e5c278] bg-gradient-to-b from-[#5d4319] to-[#32220a] text-[#fff3cf] hover:brightness-110'
-                            }`}
-                          >
-                            {isComplete
-                              ? '8 / 8 im Cache ✓'
-                              : `Rasse generieren (max. ${missingCount} Calls)`}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
+                <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  {allRacesProgress.map((prog) => (
+                    <div
+                      key={prog.race}
+                      className="flex items-center justify-between gap-2 border border-[#5e4c30]/60 bg-[#141c22] px-2.5 py-1.5"
+                    >
+                      <span className="truncate font-display text-[10.5px] font-bold text-[#fde68a]">
+                        {prog.race}
+                      </span>
+                      <span className="shrink-0 font-mono text-[10px] font-semibold tabular-nums text-[#6ee7b7]">
+                        {prog.cachedParts}/{prog.totalParts} PNGs ✓
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
 

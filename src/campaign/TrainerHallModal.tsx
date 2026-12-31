@@ -17,8 +17,8 @@ import {
   RaceId,
   TRAINER_CLASSES,
   TrainerClassId,
-} from '../gameData';
-import { MonsterCard } from './MonsterPortrait';
+} from '../shared/gameData';
+import { MonsterCard } from '../shared/MonsterPortrait';
 
 interface TrainerHallModalProps {
   activeClass: TrainerClassId;

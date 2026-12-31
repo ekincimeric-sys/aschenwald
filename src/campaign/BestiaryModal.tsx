@@ -9,7 +9,7 @@ import {
   playSfx,
   RACE_LORE_CODEX,
   RaceId,
-} from '../gameData';
+} from '../shared/gameData';
 import {
   BASE_PARTS_BY_ID,
   BodyZoneId,
@@ -20,20 +20,19 @@ import {
   resolveCatalogPartIdsForSpecimen,
   UR_CHARACTER_CATALOG,
   UR_CHARACTERS_BY_ID,
-} from '../partCatalog';
+} from '../fusion/partCatalog';
 import {
   CharacterCachedPartsStatus,
-  fuseOrLoadChimeraWithNanoBanana,
-  generateUrCharacterAnatomySheet,
+  fuseLocalChimera,
   getCachedChimeraImageUrl,
   getCharacterCachedParts,
-  isLocalOfflineFusionActive,
-} from '../forgeArchiveStore';
+  resolveUrCharacterLocalParts,
+} from '../fusion/forgeArchiveStore';
 import {
   ConceptArtBronzeFrameSvg,
   ConceptArtWastelandBackdrop,
   CutoutSprite,
-} from './MonsterPortrait';
+} from '../shared/MonsterPortrait';
 
 interface BestiaryModalProps {
   roster: CreatureSpecimen[];
@@ -336,7 +335,7 @@ export function BestiaryModal({
 
   const [isRegeneratingAi, setIsRegeneratingAi] = useState<boolean>(false);
   const [regenActionLabel, setRegenActionLabel] = useState<string>(
-    'Nano Banana 3 verschmilzt die 4 Teile…'
+    'Lokale 2D-Layer-Fusion setzt die 4 Teile zusammen…'
   );
   const [regenElapsedMs, setRegenElapsedMs] = useState<number>(0);
   const [regenTechnicalError, setRegenTechnicalError] = useState<string | null>(
@@ -369,7 +368,7 @@ export function BestiaryModal({
               ...sp,
               imageUrl: comboImg,
               isAiForged: true,
-              aiModel: 'gemini-nano-banana-3',
+              aiModel: 'local-2d-layer-fusion',
             }
           : sp;
         const override = codexOverrides[sp.uid];
@@ -431,21 +430,21 @@ export function BestiaryModal({
     [activeUrArchetypeId, cacheRefreshTick]
   );
 
-  // 1-Call 2x2 Character Sheet Generation in UR-KODEX (64 ARTEN) — Cache-Only!
-  const handleGenerateUrCodexCharacter = useCallback(async () => {
+  // Instant 0-API local Ur-Kodex parts verification & cache refresh
+  const handleRefreshUrCodexLocalParts = useCallback(async () => {
     if (!activeUrArchetypeId || isRegeneratingAi) return;
     const arch = UR_CHARACTERS_BY_ID.get(activeUrArchetypeId);
     if (!arch) return;
 
     setRegenTechnicalError(null);
     setRegenActionLabel(
-      `Nano Banana 3 zeichnet 2×2-Anatomie für „${arch.archetypeName}“…`
+      `Lade 4 lokale PNG-Teile für „${arch.archetypeName}“…`
     );
     setIsRegeneratingAi(true);
     playSfx('shrine', muted);
 
     try {
-      await generateUrCharacterAnatomySheet(activeUrArchetypeId, true);
+      await resolveUrCharacterLocalParts(activeUrArchetypeId);
       setCacheRefreshTick((t) => t + 1);
       playSfx('capture', muted);
       onPartCacheGenerated?.(arch.archetypeName);
@@ -457,15 +456,13 @@ export function BestiaryModal({
     }
   }, [activeUrArchetypeId, isRegeneratingAi, muted, onPartCacheGenerated]);
 
-  // Re-Forge Full Fused Creature Portrait (100% Offline Local Canvas once images are loaded!)
-  const handleRegenerateAiFusion = useCallback(async () => {
+  // Re-Forge Full Fused Creature Portrait (100% Local 2D Layer Fusion, 0 API calls)
+  const handleRegenerateLocalFusion = useCallback(async () => {
     if (!entry || isRegeneratingAi) return;
 
     setRegenTechnicalError(null);
     setRegenActionLabel(
-      isLocalOfflineFusionActive()
-        ? 'Lokale Offline-Fusion setzt die 4 Teile neu zusammen (0 API-Calls)…'
-        : 'Nano Banana 3 verschmilzt die 4 Teile…'
+      'Lokale 2D-Layer-Fusion setzt die 4 Teile neu zusammen (0 API-Calls)…'
     );
     setIsRegeneratingAi(true);
     playSfx('shrine', muted);
@@ -488,13 +485,14 @@ export function BestiaryModal({
         legs: resolvePartStars('legs'),
       };
 
-      const fused = await fuseOrLoadChimeraWithNanoBanana({
+      const fused = await fuseLocalChimera({
         specimenUid: entry.uid,
         equipped,
         partLevels,
         partStars,
         creatureName: entry.name,
         synergyLabel: entry.dnaLabel,
+        primaryRace: normalizeLegacyRace(entry.primaryRace),
         spd: entry.speed,
         critChance: entry.critChance,
         forceRegenerate: true,
@@ -503,9 +501,7 @@ export function BestiaryModal({
       const updates: Partial<CreatureSpecimen> = {
         imageUrl: fused.dataUrl,
         isAiForged: true,
-        aiModel: fused.usedLocalFusion
-          ? 'local-canvas-fusion'
-          : 'gemini-nano-banana-3',
+        aiModel: 'local-2d-layer-fusion',
         aiGeneratedAt: fused.generatedAt,
         forgedPartIds: { ...equipped },
         forgedPartLevels: { ...partLevels },
@@ -803,7 +799,7 @@ export function BestiaryModal({
           </div>
         </div>
 
-        {/* Prominent Technical API Error Banner Inside Bestiarium Card (No Silent Fallback!) */}
+        {/* Error Banner Inside Bestiarium Card */}
         {regenTechnicalError && (
           <div
             role="alert"
@@ -811,7 +807,7 @@ export function BestiaryModal({
           >
             <div className="flex items-start justify-between gap-2">
               <p className="font-display text-[11px] font-bold text-[#fca5a5]">
-                KI-Bildgenerierung fehlgeschlagen (gemini-nano-banana-3)
+                Lokale 2D-Fusion fehlgeschlagen
               </p>
               <button
                 type="button"
@@ -830,8 +826,6 @@ export function BestiaryModal({
 
         {/* ================================================================ */}
         {/* 4-ZONE ANATOMICAL SPLIT (KOPF, RUMPF, ARME, BEINE) + 4 ARROWS    */}
-        {/* Re-Forge / Generate buttons live BELOW this container so the     */}
-        {/* bottom BEINE arrow is never covered or overlapped!               */}
         {/* ================================================================ */}
         <div className="relative grid min-h-[218px] grid-cols-12 items-stretch gap-2 py-1 sm:min-h-[234px]">
           <div className="z-10 col-span-5 grid grid-rows-4 items-center gap-1.5 pr-1.5 text-[10.5px] leading-snug text-[#1f170f] sm:text-[11.5px]">
@@ -846,14 +840,13 @@ export function BestiaryModal({
           </div>
 
           <div className="relative z-20 col-span-7 flex flex-col items-center justify-center">
-            {/* „KI-Unikat“ Badge docked cleanly inside top-right corner of the Dark Bronze Concept Art Card */}
             {entry.isAiForged && entry.imageUrl && (
               <div
-                title="Echt generiertes Nano Banana 3 Stylized Concept Art Unikat"
+                title="Lokale 2D-Chimäre aus der Kreaturen-Schmiede"
                 className="absolute right-1.5 top-1.5 z-30 flex items-center gap-1 border border-[#e5c171] bg-[#17120c]/95 px-2 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#fde68a] shadow-md"
               >
                 <Sparkles className="h-3 w-3 shrink-0 text-[#fbbf24]" />
-                <span>KI-Unikat</span>
+                <span>2D-Chimäre</span>
               </div>
             )}
 
@@ -885,7 +878,7 @@ export function BestiaryModal({
             )}
           </div>
 
-          {/* 4 Calibrated Antique-Gold & Dark-Bronze Callout Arrows (High contrast over both parchment & dark card!) */}
+          {/* 4 Calibrated Antique-Gold & Dark-Bronze Callout Arrows */}
           <svg
             viewBox="0 0 400 240"
             preserveAspectRatio="none"
@@ -921,7 +914,6 @@ export function BestiaryModal({
               </marker>
             </defs>
 
-            {/* 1. KOPF -> Upper Cranium / Head */}
             <path
               d="M 162 30 Q 222 18, 282 44"
               fill="none"
@@ -938,7 +930,6 @@ export function BestiaryModal({
               markerEnd="url(#ink-arrow)"
             />
 
-            {/* 2. RUMPF -> Central Chest / Torso */}
             <path
               d="M 162 90 Q 238 86, 314 108"
               fill="none"
@@ -955,7 +946,6 @@ export function BestiaryModal({
               markerEnd="url(#ink-arrow)"
             />
 
-            {/* 3. ARME -> Forearm / Claw Region */}
             <path
               d="M 162 150 Q 196 146, 232 128"
               fill="none"
@@ -972,7 +962,6 @@ export function BestiaryModal({
               markerEnd="url(#ink-arrow)"
             />
 
-            {/* 4. BEINE -> Lower Body / Legs Region (unobstructed!) */}
             <path
               d="M 162 208 Q 222 214, 280 192"
               fill="none"
@@ -990,7 +979,7 @@ export function BestiaryModal({
             />
           </svg>
 
-          {/* Visible Live Nano Banana 3 Loading Overlay with Timer during Generation */}
+          {/* Local 2D Canvas Re-Forge Loading Overlay */}
           {isRegeneratingAi && (
             <div
               role="status"
@@ -1027,10 +1016,7 @@ export function BestiaryModal({
                 {regenActionLabel}
               </p>
               <div className="mt-1.5 border border-[#d4af63]/80 bg-[#141c22] px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#fff3cf]">
-                {(regenElapsedMs / 1000).toFixed(1)} s ·{' '}
-                {isLocalOfflineFusionActive()
-                  ? 'Lokale Canvas-Fusion (0 Calls)'
-                  : 'gemini-nano-banana-3'}
+                {(regenElapsedMs / 1000).toFixed(1)} s · Lokale 2D-Layer-Engine (0 Calls)
               </div>
             </div>
           )}
@@ -1045,16 +1031,12 @@ export function BestiaryModal({
               type="button"
               disabled={isRegeneratingAi}
               onClick={() => {
-                void handleGenerateUrCodexCharacter();
+                void handleRefreshUrCodexLocalParts();
               }}
               className="flex min-h-[34px] flex-1 items-center justify-center gap-1.5 border border-[#1d160e] bg-gradient-to-b from-[#493616] to-[#241909] px-3 py-1 text-center font-display text-[10px] font-bold tracking-wide text-[#fff3cf] shadow hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:text-[10.5px]"
             >
               <Sparkles className="h-3 w-3 shrink-0 text-[#fbbf24]" />
-              <span>
-                {activeUrCachedParts?.allCached
-                  ? '4 Teile im Cache neu generieren (1 Call)'
-                  : 'Diesen Charakter jetzt generieren (1 Call)'}
-              </span>
+              <span>4 lokale PNG-Teile prüfen (0 Calls)</span>
             </button>
           )}
 
@@ -1062,7 +1044,7 @@ export function BestiaryModal({
             type="button"
             disabled={isRegeneratingAi}
             onClick={() => {
-              void handleRegenerateAiFusion();
+              void handleRegenerateLocalFusion();
             }}
             className="flex min-h-[34px] flex-1 items-center justify-center gap-1.5 border border-[#1d160e] bg-gradient-to-b from-[#3a2a16] to-[#21170c] px-3 py-1 text-center font-display text-[10px] font-bold tracking-wide text-[#fde68a] shadow transition-transform hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:text-[10.5px]"
           >
@@ -1071,11 +1053,7 @@ export function BestiaryModal({
                 isRegeneratingAi ? 'animate-spin' : ''
               }`}
             />
-            <span>
-              {isLocalOfflineFusionActive()
-                ? 'FUSION LOKAL NEU SCHMIEDEN (0 API-CALLS)'
-                : 'FUSION MIT NANO BANANA 3 NEU SCHMIEDEN'}
-            </span>
+            <span>2D-FUSION LOKAL NEU RENDERN (0 API-CALLS)</span>
           </button>
         </div>
 

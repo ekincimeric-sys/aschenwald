@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PoiId, WORLD_IMAGES, WORLD_POIS } from '../gameData';
+import { PoiId, WORLD_IMAGES, WORLD_POIS } from '../shared/gameData';
 
 interface ForestCanvasProps {
   onSelectPoi: (poi: PoiId) => void;

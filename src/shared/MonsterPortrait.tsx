@@ -4,11 +4,11 @@ import {
   CreatureSpecimen,
   getActiveVisualRecipe,
   RaceId,
-} from '../gameData';
+} from './gameData';
 import {
   loadTransparentSpriteUrl,
   resolveSpecimenSpriteUrl,
-} from '../spriteUtils';
+} from './spriteUtils';
 
 // ============================================================================
 // REUSABLE DARK ASHEN WASTELAND + CRACKED EMBER FLOOR & BRONZE/GOLD CARD FRAME

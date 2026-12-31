@@ -10,6 +10,7 @@ import {
   ScrollText,
   Settings,
   Sparkles,
+  Swords,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -22,29 +23,27 @@ import {
   PoiId,
   TRAINER_CLASSES,
   TrainerClassId,
-} from './gameData';
+} from './shared';
 import {
+  DevPartsInspectorModal,
   exportFullArchiveAsJsonDownload,
+  ForgeScreenMode,
   FullArchiveState,
   hydrateArchiveOnStartup,
   importFullArchiveFromJsonFile,
-  isLocalOfflineFusionActive,
+  KreaturenSchmiedeModal,
   persistArchiveStateToIndexedDB,
-} from './forgeArchiveStore';
-import { ForestCanvas } from './components/ForestCanvas';
-import { BestiaryModal } from './components/ParchmentModals';
-import { DevPartsInspectorModal } from './components/DevPartsInspectorModal';
-import { TrainerHallModal } from './components/TrainerHallModal';
+} from './fusion';
 import {
+  BestiaryModal,
   FactionTowersModal,
+  ForestCanvas,
   RelayTowerModal,
   SporesAfkShopModal,
-} from './components/TowersAndAfkModals';
-import { CombatOverlay } from './components/CombatOverlay';
-import {
-  ForgeScreenMode,
-  KreaturenSchmiedeModal,
-} from './ModularForgeTestModal';
+  TrainerHallModal,
+} from './campaign';
+import { CombatOverlay } from './combat';
+import { PvpArenaModal } from './pvp';
 
 type ActiveHubModal =
   | 'none'
@@ -53,6 +52,7 @@ type ActiveHubModal =
   | 'relay'
   | 'factions'
   | 'spores'
+  | 'pvp'
   | 'combat';
 
 export default function App() {
@@ -274,7 +274,7 @@ export default function App() {
     [muted]
   );
 
-  // Awaken a fused Nano Banana 3 Chimera directly into IndexedDB, active 3-Monster Team & Bestiary
+  // Awaken a locally fused 2D Chimera directly into IndexedDB, active 3-Monster Team & Bestiary
   const handleAwakenForgedCreature = useCallback(
     (forgedSpecimen: CreatureSpecimen) => {
       playSfx('fusion', muted);
@@ -294,7 +294,7 @@ export default function App() {
       setActiveModal('none');
       openGlobalBestiary(forgedSpecimen.uid, forgedSpecimen);
       showToast(
-        `${forgedSpecimen.name} wurde als KI-Unikat erweckt und dauerhaft gespeichert!`
+        `${forgedSpecimen.name} wurde lokal (0 API-Calls) erweckt und dauerhaft gespeichert!`
       );
     },
     [muted, openGlobalBestiary, showToast, updateGameSave]
@@ -311,11 +311,7 @@ export default function App() {
       setBestiaryExtraSpecimen((prev) =>
         prev && prev.uid === uid ? { ...prev, ...updates } : prev
       );
-      showToast(
-        isLocalOfflineFusionActive()
-          ? 'Fusion lokal (0 API-Calls) erfolgreich neu geschmiedet!'
-          : 'Fusion mit Nano Banana 3 erfolgreich neu geschmiedet!'
-      );
+      showToast('2D-Fusion lokal (0 API-Calls) erfolgreich neu gerendert!');
     },
     [showToast, updateGameSave]
   );
@@ -582,6 +578,19 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => {
+                playSfx('swap', muted);
+                setActiveModal('pvp');
+              }}
+              title="PvP-Arena (vorbereitetes Modul)"
+              className="steampunk-btn flex h-8 items-center gap-1 px-2 font-display text-[10.5px] font-bold text-[#fde68a] whitespace-nowrap active:scale-95 sm:h-9 sm:px-2.5 sm:text-[11px]"
+            >
+              <Swords className="h-3.5 w-3.5 shrink-0 text-[#fb923c]" />
+              <span className="hidden sm:inline">PvP</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => openGlobalBestiary()}
               title="Bestiarium & Ur-Kodex (64 Arten)"
               className="steampunk-btn flex h-8 items-center gap-1 px-2 font-display text-[10.5px] font-bold text-[#fde68a] whitespace-nowrap active:scale-95 sm:h-9 sm:px-2.5 sm:text-[11px]"
@@ -772,6 +781,18 @@ export default function App() {
           onClaimAfk={handleClaimAfk}
           onClaimChronicle={handleClaimChronicle}
           onBuyShopItem={handleBuyShopItem}
+          onClose={() => setActiveModal('none')}
+        />
+      )}
+
+      {/* 7. PvP-ARENA (Vorbereitetes /pvp Modul) */}
+      {activeModal === 'pvp' && (
+        <PvpArenaModal
+          playerTeam={readyTeam}
+          playerRating={1200 + saveState.totalVictories * 12}
+          onStartPvpEncounter={(encounter) =>
+            handleStartEncounter(encounter, false)
+          }
           onClose={() => setActiveModal('none')}
         />
       )}

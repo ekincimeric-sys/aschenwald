@@ -1,21 +1,21 @@
-import overworldMapImg from './assets/images/overworld_map_clean_1797017453921.jpg';
-import battleStageImg from './assets/images/battle_stage_bg_1797017454049.jpg';
-import spriteEisenkieferImg from './assets/images/sprite_eisenkiefer_1797017449083.jpg';
-import spriteMoosfangImg from './assets/images/sprite_moosfang_1797017452384.jpg';
-import spritePflanzlichImg from './assets/images/sprite_pflanzlich_1797018654933.jpg';
-import spriteInsektImg from './assets/images/sprite_insekt_1797018657444.jpg';
-import spriteUntotImg from './assets/images/sprite_untot_1797018659743.jpg';
-import spriteHimmlischImg from './assets/images/sprite_himmlisch_1797018660259.jpg';
-import spriteDaemonischImg from './assets/images/sprite_daemonisch_1797018660771.jpg';
-import spriteBiohackedImg from './assets/images/sprite_biohacked_1797018662817.jpg';
-import spriteAlphaRelaisImg from './assets/images/sprite_alpha_relais_1797017456042.jpg';
-import spriteSkelettRitterImg from './assets/images/sprite_skelett_ritter_1797058651935.jpg';
+import overworldMapImg from '../assets/images/overworld_map_clean_1797017453921.jpg';
+import battleStageImg from '../assets/images/battle_stage_bg_1797017454049.jpg';
+import spriteEisenkieferImg from '../assets/images/sprite_eisenkiefer_1797017449083.jpg';
+import spriteMoosfangImg from '../assets/images/sprite_moosfang_1797017452384.jpg';
+import spritePflanzlichImg from '../assets/images/sprite_pflanzlich_1797018654933.jpg';
+import spriteInsektImg from '../assets/images/sprite_insekt_1797018657444.jpg';
+import spriteUntotImg from '../assets/images/sprite_untot_1797018659743.jpg';
+import spriteHimmlischImg from '../assets/images/sprite_himmlisch_1797018660259.jpg';
+import spriteDaemonischImg from '../assets/images/sprite_daemonisch_1797018660771.jpg';
+import spriteBiohackedImg from '../assets/images/sprite_biohacked_1797018662817.jpg';
+import spriteAlphaRelaisImg from '../assets/images/sprite_alpha_relais_1797017456042.jpg';
+import spriteSkelettRitterImg from '../assets/images/sprite_skelett_ritter_1797058651935.jpg';
 
 // Preserved legacy codex illustrations (static ES imports so Vite bundles & retains all local assets)
-import illustAlphaRelaisImg from './assets/images/monster_alpha_relais_1796225970155.jpg';
-import illustChimaereImg from './assets/images/monster_chimaere_1796225970494.jpg';
-import illustEisenkieferImg from './assets/images/monster_eisenkiefer_1796225964638.jpg';
-import illustMoosfangImg from './assets/images/monster_moosfang_1796225968387.jpg';
+import illustAlphaRelaisImg from '../assets/images/monster_alpha_relais_1796225970155.jpg';
+import illustChimaereImg from '../assets/images/monster_chimaere_1796225970494.jpg';
+import illustEisenkieferImg from '../assets/images/monster_eisenkiefer_1796225964638.jpg';
+import illustMoosfangImg from '../assets/images/monster_moosfang_1796225968387.jpg';
 
 export enum RaceId {
   Natuerlich = 'Natürlich',
