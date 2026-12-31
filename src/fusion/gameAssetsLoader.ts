@@ -88,16 +88,19 @@ export function getLoadedSpielstandData(): BundledSpielstandDocument | null {
   return cachedDocument;
 }
 
+/** Version tag for offline IS-Net-cleaned 256 part cutouts (busts stale browser/IndexedDB caches). */
+export const PART_SPRITE_ASSET_VERSION = 'isnet-v2';
+
 /**
  * Returns the static local PNG URL in `public/assets/parts/` for a given `partId`.
  * Uses `spielstand-daten.json` manifest when loaded, with deterministic fallback.
  */
 export function getBundledPartAssetUrl(partId: string): string {
   const manifestEntry = cachedDocument?.partFiles?.[partId];
-  if (manifestEntry?.file) {
-    return normalizeAssetPath(manifestEntry.file);
-  }
-  return `/assets/parts/${partId}.png`;
+  const basePath = manifestEntry?.file
+    ? normalizeAssetPath(manifestEntry.file)
+    : `/assets/parts/${partId}.png`;
+  return `${basePath}?v=${PART_SPRITE_ASSET_VERSION}`;
 }
 
 /**

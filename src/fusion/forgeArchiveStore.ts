@@ -28,6 +28,7 @@ import {
   getBundledCreatureAssetUrl,
   getBundledPartAssetUrl,
   loadBundledSpielstandData,
+  PART_SPRITE_ASSET_VERSION,
 } from './gameAssetsLoader';
 import { composeLocalChimeraPng } from './localFusionRenderer';
 
@@ -730,6 +731,37 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
     openArchiveDB(),
   ]);
 
+  // One-time non-destructive sprite cache invalidation when bundled part cutouts upgrade (e.g. IS-Net v2),
+  // so stale pre-cutout IndexedDB blobs never shadow crisp `public/assets/parts/*.png` files.
+  // Player savegame (`STORE_GAME_STATE`: roster, unlocked parts, scrolls, wishlist) stays 100% untouched!
+  const SPRITE_VER_STORAGE_KEY = 'aschenwald_part_sprite_version';
+  let spriteCacheUpgraded = false;
+  try {
+    if (
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem(SPRITE_VER_STORAGE_KEY) !==
+        PART_SPRITE_ASSET_VERSION
+    ) {
+      await new Promise<void>((resolve) => {
+        const tx = db.transaction(
+          [STORE_PART_IMAGES, STORE_CHIMERA_IMAGES],
+          'readwrite'
+        );
+        tx.objectStore(STORE_PART_IMAGES).clear();
+        tx.objectStore(STORE_CHIMERA_IMAGES).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+      window.localStorage.setItem(
+        SPRITE_VER_STORAGE_KEY,
+        PART_SPRITE_ASSET_VERSION
+      );
+      spriteCacheUpgraded = true;
+    }
+  } catch {
+    // Ignore storage errors in private/sandboxed browsing
+  }
+
   const [savedRecord, partEntries, chimeraEntries, creatureEntries] =
     await Promise.all([
       new Promise<FullArchiveState | null>((resolve) => {
@@ -741,8 +773,12 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
         };
         req.onerror = () => resolve(null);
       }),
-      readAllBlobEntriesFromStore(db, STORE_PART_IMAGES),
-      readAllBlobEntriesFromStore(db, STORE_CHIMERA_IMAGES),
+      spriteCacheUpgraded
+        ? Promise.resolve([])
+        : readAllBlobEntriesFromStore(db, STORE_PART_IMAGES),
+      spriteCacheUpgraded
+        ? Promise.resolve([])
+        : readAllBlobEntriesFromStore(db, STORE_CHIMERA_IMAGES),
       readAllBlobEntriesFromStore(db, STORE_CREATURE_IMAGES),
     ]);
 
