@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-serif: "Lora", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background-color: #0b0e0b;
+    font-family: var(--font-serif);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@keyframes breathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.024);
+  }
+}
+
+@keyframes hitShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes lungeRight {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(18px);
+  }
+}
+
+@keyframes lungeLeft {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(-18px);
+  }
+}
+
+@keyframes cocoonPulse {
+  0% {
+    transform: scale(0.55) rotate(0deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1.08) rotate(90deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.96) rotate(180deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes shrinkCaptured {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.18) translateY(20px);
+    opacity: 0.1;
+  }
+}
+
+.animate-breathe {
+  animation: breathe 3.1s ease-in-out infinite;
+}
+
+.animate-hit-shake {
+  animation: hitShake 0.24s ease-in-out;
+}
+
+.animate-lunge-right {
+  animation: lungeRight 0.28s ease-out;
+}
+
+.animate-lunge-left {
+  animation: lungeLeft 0.28s ease-out;
+}
+
+.animate-cocoon {
+  animation: cocoonPulse 0.65s ease-out forwards;
+}
+
+.animate-captured-shrink {
+  animation: shrinkCaptured 0.55s ease-in forwards;
+}
+
+.parchment-sheet {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background-color: #c6b28e;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(238, 224, 195, 0.58) 0%, transparent 52%),
+    radial-gradient(circle at 82% 78%, rgba(88, 64, 36, 0.3) 0%, transparent 55%),
+    radial-gradient(circle at 50% 50%, transparent 60%, rgba(40, 27, 14, 0.45) 100%);
+  box-shadow:
+    inset 0 0 30px rgba(45, 30, 15, 0.48),
+    0 20px 50px rgba(0, 0, 0, 0.88);
+}
+
+.steampunk-frame {
+  background-color: rgba(20, 24, 21, 0.92);
+  background-image: linear-gradient(180deg, rgba(42, 46, 40, 0.55) 0%, rgba(14, 17, 15, 0.95) 100%);
+  border: 2px solid #7d6746;
+  box-shadow:
+    inset 0 0 0 1px rgba(214, 189, 142, 0.18),
+    0 8px 24px rgba(0, 0, 0, 0.82);
+}
+
+.steampunk-btn {
+  background-color: #1f2421;
+  background-image: linear-gradient(180deg, #2d332e 0%, #171b18 100%);
+  border: 2px solid #8a714c;
+  box-shadow:
+    inset 0 1px 0 rgba(235, 214, 173, 0.22),
+    0 6px 16px rgba(0, 0, 0, 0.72);
+}
+
+.steampunk-btn-cyan {
+  background-color: #122e30;
+  background-image: linear-gradient(180deg, #1b4648 0%, #0e2325 100%);
+  border: 2px solid #38bdf8;
+  box-shadow:
+    inset 0 0 10px rgba(45, 212, 191, 0.28),
+    0 6px 16px rgba(0, 0, 0, 0.72);
+}
+
+.steampunk-btn-amber {
+  background-color: #3b2412;
+  background-image: linear-gradient(180deg, #57351a 0%, #2a180b 100%);
+  border: 2px solid #f59e0b;
+  box-shadow:
+    inset 0 0 10px rgba(251, 191, 36, 0.25),
+    0 6px 16px rgba(0, 0, 0, 0.75);
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
+}
+
+@keyframes runeSpinSlow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes runeSpinReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes altarFlashPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0.96;
+    transform: scale(1.35);
+  }
+}
+
+.animate-rune-spin {
+  animation: runeSpinSlow 34s linear infinite;
+}
+
+.animate-rune-spin-reverse {
+  animation: runeSpinReverse 24s linear infinite;
+}
+
+.animate-altar-flash {
+  animation: altarFlashPulse 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rune-spin,
+  .animate-rune-spin-reverse,
+  .animate-breathe {
+    animation: none;
+  }
+}

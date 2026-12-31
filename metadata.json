@@ -1,0 +1,6 @@
+{
+  "name": "Aschenwald: Bestiarium & Relais",
+  "description": "Düsteres Dark-Fantasy-RPG im Tusche- und Pergament-Stil mit Laternen-Waldlichtung, Monster-Fusion und rundenbasiertem 1v1-Kampf für Touchscreens.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
