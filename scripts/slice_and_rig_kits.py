@@ -402,6 +402,12 @@ def slice_and_rig_kit(
     for zone, q_rgb in raw_quads.items():
         if zone == "legs" and skip_legs:
             continue
+        part_id = f"part_{race_slug}_{zone}_{archetype_id}"
+        out_path = os.path.join(out_dir, f"{part_id}.png")
+        if os.path.exists(out_path) and os.path.getsize(out_path) < 75000:
+            saved[zone] = out_path
+            continue
+
         clean_rgba = extract_clean_alpha_from_studio_gray(q_rgb, bg_med, session)
         if zone == "head":
             rigged_rgba = rig_head_quadrant(clean_rgba, head_mode=head_mode)
@@ -417,8 +423,6 @@ def slice_and_rig_kit(
                     f"  [SOCKET-MEASURE] {archetype_id:20s}: hipSocketX={hx}, hipSocketY={hy}, cupOuterW={cw}"
                 )
 
-        part_id = f"part_{race_slug}_{zone}_{archetype_id}"
-        out_path = os.path.join(out_dir, f"{part_id}.png")
         save_slim_rgba_png(rigged_rgba, out_path)
         saved[zone] = out_path
     return saved
@@ -432,14 +436,16 @@ def process_standalone_leg_sprite(
     session,
 ) -> str:
     """Cuts out & slim-compresses a standalone 1:1 3/4-front lower-body sprite onto 512x512 RGBA."""
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, f"part_{race_slug}_legs_{archetype_id}.png")
+    if os.path.exists(out_path) and os.path.getsize(out_path) < 75000:
+        return out_path
     im = Image.open(img_path).convert("RGB").resize((512, 512), Image.LANCZOS)
     arr = np.array(im)
     border = np.concatenate([arr[0, :], arr[-1, :], arr[:, 0], arr[:, -1]], axis=0)
     bg_med = np.median(border, axis=0).astype(np.float32)
     clean_rgba = extract_clean_alpha_from_studio_gray(arr, bg_med, session)
     main_body_mask(clean_rgba, min_area=350)
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, f"part_{race_slug}_legs_{archetype_id}.png")
     save_slim_rgba_png(clean_rgba, out_path)
     return out_path
 
@@ -470,8 +476,25 @@ if __name__ == "__main__":
         ("insekt", "vogelspinne", "kit_insekt_vogelspinne_1798718448087.jpg", "standard", "non_biped", False),
         ("insekt", "gottesanbeterin", "kit_insekt_gottesanbeterin_1798682547250.jpg", "standard", "biped", False),
         ("insekt", "skorpion", "kit_insekt_skorpion_1798718447933.jpg", "standard", "biped", True),
-        # === VORAB-FLAGGSCHIFFE AUS FRAKTIONEN 3, 6, 8 (12 PARTS) ===
+        # === FRAKTION 3: PFLANZLICH (8/8 COMPLETE = 32 PARTS) ===
+        ("pflanzlich", "sporenpilz", "kit_pflanzlich_sporenpilz_1798720436643.jpg", "standard", "biped", False),
+        ("pflanzlich", "wuestenkaktus", "kit_pflanzlich_wuestenkaktus_1798720443365.jpg", "standard", "biped", False),
+        ("pflanzlich", "wurzeldorn", "kit_pflanzlich_wurzeldorn_1798720447386.jpg", "standard", "non_biped", False),
+        ("pflanzlich", "trauerweide", "kit_pflanzlich_trauerweide_1798720454548.jpg", "standard", "non_biped", False),
+        ("pflanzlich", "lianenwuerger", "kit_pflanzlich_lianenwuerger_1798720459133.jpg", "standard", "non_biped", False),
+        ("pflanzlich", "blutrose", "kit_pflanzlich_blutrose_1798720462264.jpg", "standard", "biped", False),
+        ("pflanzlich", "venusfliegenfalle", "kit_pflanzlich_venusfliegenfalle_1798720464386.jpg", "standard", "biped", False),
         ("pflanzlich", "dorneneiche", "kit_pflanzlich_dorneneiche_1798682604842.jpg", "standard", "biped", False),
+        # === FRAKTION 4: MECHANISCH (8/8 COMPLETE = 32 PARTS) ===
+        ("mechanisch", "schweissbrennerdrohne", "kit_mechanisch_schweissbrennerdrohne_1798720533992.jpg", "standard", "non_biped", False),
+        ("mechanisch", "kettenpanzerlaeufer", "kit_mechanisch_kettenpanzerlaeufer_1798720543745.jpg", "standard", "biped", True),
+        ("mechanisch", "uhrwerkassassine", "kit_mechanisch_uhrwerkassassine_1798720543058.jpg", "standard", "biped", False),
+        ("mechanisch", "kreissaegenautomaton", "kit_mechanisch_kreissaegenautomaton_1798720548035.jpg", "standard", "biped", False),
+        ("mechanisch", "geschuetzzenturio", "kit_mechanisch_geschuetzzenturio_1798720552954.jpg", "standard", "biped", False),
+        ("mechanisch", "lichtbogenwaechter", "kit_mechanisch_lichtbogenwaechter_1798720561104.jpg", "standard", "biped", False),
+        ("mechanisch", "dampfkolbenkoloss", "kit_mechanisch_dampfkolbenkoloss_1798720566865.jpg", "standard", "non_biped", False),
+        ("mechanisch", "hochofengolem", "kit_mechanisch_hochofengolem_1798720564615.jpg", "standard", "biped", False),
+        # === VORAB-FLAGGSCHIFFE AUS FRAKTIONEN 6 & 8 (8 PARTS) ===
         ("untot", "vampirfuerst", "kit_untot_vampirfuerst_1798682611673.jpg", "standard", "biped", False),
         ("drakonisch", "wyverndrache", "kit_drakonisch_wyverndrache_1798682609362.jpg", "standard", "biped", False),
     ]
@@ -500,16 +523,15 @@ if __name__ == "__main__":
         )
         for z, p in res.items():
             valid_v2_paths.add(os.path.abspath(p))
-        print(f"Rigged & compressed {len(res)} parts for {race_slug}/{arch_id}")
+        print(f"Verified/Rigged {len(res)} parts for {race_slug}/{arch_id}")
 
     for race_slug, arch_id, fname in standalone_leg_sprites:
         leg_path = os.path.join(ARTIFACT_DIR, fname)
         assert os.path.exists(leg_path), f"Missing standalone leg sheet: {leg_path}"
         p = process_standalone_leg_sprite(leg_path, race_slug, arch_id, OUT_PARTS, session)
         valid_v2_paths.add(os.path.abspath(p))
-        print(f"Rigged & compressed standalone legs for {race_slug}/{arch_id} ({os.path.getsize(p)//1024} KB)")
+        print(f"Verified/Rigged standalone legs for {race_slug}/{arch_id} ({os.path.getsize(p)//1024} KB)")
 
-    # RADIKALER KAHLSCHLAG: Delete all legacy part PNGs & legacy pre-baked creature PNGs!
     removed_parts = 0
     for existing in glob.glob(os.path.join(OUT_PARTS, "*.png")):
         if os.path.abspath(existing) not in valid_v2_paths:
@@ -525,6 +547,4 @@ if __name__ == "__main__":
     print(
         f"\nDONE! Active Master-Rig v2 sprites: {len(valid_v2_paths)} ({total_kb} KB total, avg {total_kb // max(1, len(valid_v2_paths))} KB/part)."
     )
-    print(
-        f"Purged legacy PNGs: {removed_parts} old part PNGs + {removed_creatures} old creature card PNGs deleted!"
-    )
+

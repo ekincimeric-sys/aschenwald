@@ -81,8 +81,25 @@ export const MASTER_RIG_ARCHETYPES: ReadonlySet<string> = new Set([
   'vogelspinne',
   'gottesanbeterin',
   'skorpion',
-  // Flagships (Factions 3, 6, 8)
+  // Fraktion 3: Pflanzlich (8/8)
+  'sporenpilz',
+  'wuestenkaktus',
+  'wurzeldorn',
+  'trauerweide',
+  'lianenwuerger',
+  'blutrose',
+  'venusfliegenfalle',
   'dorneneiche',
+  // Fraktion 4: Mechanisch (8/8)
+  'schweissbrennerdrohne',
+  'kettenpanzerlaeufer',
+  'uhrwerkassassine',
+  'kreissaegenautomaton',
+  'geschuetzzenturio',
+  'lichtbogenwaechter',
+  'dampfkolbenkoloss',
+  'hochofengolem',
+  // Flagships (Factions 6, 8)
   'vampirfuerst',
   'wyverndrache',
 ]);
@@ -136,7 +153,61 @@ export const MASTER_RIG_LEG_CONFIGS: Readonly<Record<string, LegRigConfig>> = {
     hipSocketY: 115.0,
     stageScale: 240 / 512,
   },
+  sporenpilz: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  wuestenkaktus: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  blutrose: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  venusfliegenfalle: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
   dorneneiche: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  uhrwerkassassine: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  kreissaegenautomaton: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  geschuetzzenturio: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  lichtbogenwaechter: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  hochofengolem: {
     locomotion: 'biped',
     hipSocketX: 256,
     hipSocketY: 115.0,
@@ -246,12 +317,49 @@ export const MASTER_RIG_LEG_CONFIGS: Readonly<Record<string, LegRigConfig>> = {
     collarTaper: 1.3,
   },
 
-  // === Fraktion 4 (Mechanisch): 3/4-Front Caterpillar Tank Treads ===
+  // === Fraktion 3 (Pflanzlich): Briar Arachnid, Swamp-Willow Root Base & Coiled Strangler-Vine Naga ===
+  wurzeldorn: {
+    locomotion: 'arachnid_insect',
+    hipSocketX: 246.0,
+    hipSocketY: 143.0,
+    stageScale: computeCollarNormalizedLegScale(140, 1.34),
+    collarTaper: 1.3,
+  },
+  trauerweide: {
+    locomotion: 'serpentine_tailed',
+    hipSocketX: 254.0,
+    hipSocketY: 136.0,
+    stageScale: computeCollarNormalizedLegScale(152, 1.32),
+    collarTaper: 1.28,
+  },
+  lianenwuerger: {
+    locomotion: 'serpentine_tailed',
+    hipSocketX: 255.0,
+    hipSocketY: 146.0,
+    stageScale: computeCollarNormalizedLegScale(146, 1.28),
+    collarTaper: 1.25,
+  },
+
+  // === Fraktion 4 (Mechanisch): Spider-Stilt Walker, Caterpillar Tank Treads & Quad-Piston Siege Walker ===
+  schweissbrennerdrohne: {
+    locomotion: 'arachnid_insect',
+    hipSocketX: 247.0,
+    hipSocketY: 121.0,
+    stageScale: computeCollarNormalizedLegScale(144, 1.34),
+    collarTaper: 1.48,
+  },
   kettenpanzerlaeufer: {
     locomotion: 'tracked_mech',
     hipSocketX: 248.0,
     hipSocketY: 146.0,
     stageScale: computeCollarNormalizedLegScale(150, 1.38),
+    collarTaper: 1.34,
+  },
+  dampfkolbenkoloss: {
+    locomotion: 'tracked_mech',
+    hipSocketX: 255.0,
+    hipSocketY: 142.0,
+    stageScale: computeCollarNormalizedLegScale(152, 1.38),
     collarTaper: 1.34,
   },
 };

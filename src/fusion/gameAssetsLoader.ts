@@ -91,14 +91,16 @@ export function getLoadedSpielstandData(): BundledSpielstandDocument | null {
   return cachedDocument;
 }
 
-/** Version tag for Aschenwald Master-Rig v2 Etappe 1 (77 slim-compressed v2 parts, 0 legacy PNGs). */
-export const PART_SPRITE_ASSET_VERSION = 'master-rig-etappe1-v4';
+/** Version tag for Aschenwald Master-Rig v2 Etappe 2 (136 slim-compressed v2 parts across 4 full factions). */
+export const PART_SPRITE_ASSET_VERSION = 'master-rig-etappe2-v6';
 
 /**
  * Complete 4/4 archetypes already generated & rigged on Master-Rig v2 (`#C8D0D8` studio pipeline):
  * - Fraktion 1 (`Natürlich`): all 8 species (32 parts)
  * - Fraktion 2 (`Insekt`): all 8 species (32 parts)
- * - Flagships from Factions 3, 6, 8: `dorneneiche`, `vampirfuerst`, `wyverndrache` (12 parts)
+ * - Fraktion 3 (`Pflanzlich`): all 8 species (32 parts)
+ * - Fraktion 4 (`Mechanisch`): all 8 species (32 parts)
+ * - Flagships from Factions 6 & 8: `vampirfuerst`, `wyverndrache` (8 parts)
  */
 export const MASTER_RIG_V2_COMPLETE_ARCHETYPES: ReadonlySet<string> = new Set([
   // 1. Natürlich (8/8)
@@ -119,16 +121,31 @@ export const MASTER_RIG_V2_COMPLETE_ARCHETYPES: ReadonlySet<string> = new Set([
   'vogelspinne',
   'gottesanbeterin',
   'skorpion',
-  // Flagships (3)
+  // 3. Pflanzlich (8/8)
+  'sporenpilz',
+  'wuestenkaktus',
+  'wurzeldorn',
+  'trauerweide',
+  'lianenwuerger',
+  'blutrose',
+  'venusfliegenfalle',
   'dorneneiche',
+  // 4. Mechanisch (8/8)
+  'schweissbrennerdrohne',
+  'kettenpanzerlaeufer',
+  'uhrwerkassassine',
+  'kreissaegenautomaton',
+  'geschuetzzenturio',
+  'lichtbogenwaechter',
+  'dampfkolbenkoloss',
+  'hochofengolem',
+  // Flagships (2)
   'vampirfuerst',
   'wyverndrache',
 ]);
 
-/** Standalone Master-Rig v2 parts whose remaining 3 zones follow in Etappe 2 */
-export const MASTER_RIG_V2_STANDALONE_PARTS: ReadonlySet<string> = new Set([
-  'part_mechanisch_legs_kettenpanzerlaeufer',
-]);
+/** Standalone Master-Rig v2 parts (all current standalone parts are now full 4/4 kits!) */
+export const MASTER_RIG_V2_STANDALONE_PARTS: ReadonlySet<string> = new Set([]);
 
 export function isBundledMasterRigV2PartAvailable(partId: string): boolean {
   if (MASTER_RIG_V2_STANDALONE_PARTS.has(partId)) {

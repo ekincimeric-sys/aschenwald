@@ -1,16 +1,16 @@
 # Aschenwald · Master-Rig v2 Komplett-Rollout (64 Arten / 256 Körperteile)
 
-> **Status nach Etappe 1**: **77 / 256 Teile (30,1 %)** komplett neu auf `#C8D0D8` im **Master-Rig v2** generiert, freigestellt, kragen-/schädelkern-normiert und mobil-komprimiert (~32 KB/PNG).  
-> **Altlasten-Kahlschlag**: **100 % aller alten Fremd-/Cutout-PNGs (179 Alt-Teile + 23 statische Alt-Kreaturenkarten) wurden restlos gelöscht.** Noch ausstehende Teile der Etappen 2–4 nutzen bis zu ihrer Generierung einen sauberen, 404-freien Schmiede-Bauplan-Platzhalter.
+> **Status nach Etappe 2**: **136 / 256 Teile (53,1 %)** komplett neu auf `#C8D0D8` im **Master-Rig v2** generiert, freigestellt, kragen-/schädelkern-normiert und mobil-komprimiert (~30 KB/PNG).  
+> **4 komplette Fraktionen (34 volle 4er-Kits)** stehen zu 100 % fertig im Spiel! Alle Altlasten sind restlos gelöscht.
 
 | Fraktion | Fortschritt | Etappe | Status |
 | :--- | :---: | :---: | :--- |
 | **1. Natürlich** | **32 / 32 (100 %)** | Etappe 1 | ✅ **Komplett fertig** |
 | **2. Insekt** | **32 / 32 (100 %)** | Etappe 1 | ✅ **Komplett fertig** |
-| **3. Pflanzlich** | **4 / 32 (12,5 %)** | Etappe 2 *(Nächste!)* | 🔄 1/8 fertig (`dorneneiche`) |
-| **4. Mechanisch** | **1 / 32 (3,1 %)** | Etappe 2 *(Nächste!)* | 🔄 1 Spezial-Fahrwerk fertig (`kettenpanzerlaeufer` Beine) |
-| **5. Biohacked** | **0 / 32 (0 %)** | Etappe 3 | ⏳ Geplant |
-| **6. Untot** | **4 / 32 (12,5 %)** | Etappe 3 | 🔄 1/8 fertig (`vampirfuerst`) |
+| **3. Pflanzlich** | **32 / 32 (100 %)** | Etappe 2 | ✅ **Komplett fertig** |
+| **4. Mechanisch** | **32 / 32 (100 %)** | Etappe 2 | ✅ **Komplett fertig** |
+| **5. Biohacked** | **0 / 32 (0 %)** | Etappe 3 *(Nächste!)* | ⏳ Geplant |
+| **6. Untot** | **4 / 32 (12,5 %)** | Etappe 3 *(Nächste!)* | 🔄 1/8 fertig (`vampirfuerst`) |
 | **7. Aquatisch** | **0 / 32 (0 %)** | Etappe 4 | ⏳ Geplant |
 | **8. Drakonisch** | **4 / 32 (12,5 %)** | Etappe 4 | 🔄 1/8 fertig (`wyverndrache`) |
 
@@ -19,7 +19,7 @@
 ## 1. NATÜRLICH (32 / 32 Teile · ✅ 100 % Master-Rig v2)
 - [x] **3★ Fuchs (`fuchs`)** — `head` · `torso` · `arms` · `legs` *(Digitigrade + Buschschweif)*
 - [x] **3★ Zebra (`zebra`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Kriegszebra-Zentaur)*
-- [x] **3★ Giraffe (`giraffe`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Savannen-Zentaur)*
+- [x] **3★ Giraffe (`giraffe`)** — `head` · `torso` · `arms` · `legs` *(3/4-Links Savannen-Zentaur)*
 - [x] **4★ Schlange (`schlange`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Königsviper-Nagaschwanz)*
 - [x] **4★ Nashorn (`nashorn`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Belagerungsnashorn-Zentaur)*
 - [x] **4★ Gorilla (`gorilla`)** — `head` · `torso` · `arms` · `legs` *(Ketten-Silberrücken-Biped)*
@@ -36,27 +36,27 @@
 - [x] **5★ Gottesanbeterin (`gottesanbeterin`)** — `head` · `torso` · `arms` *(Kreuzsicheln)* · `legs` *(Lauerjäger-Biped)*
 - [x] **5★ Skorpion (`skorpion`)** — `head` · `torso` · `arms` *(Schraubstock-Scheren)* · `legs` *(3/4-Front Achtbein-Skorpionleib 1.34×)*
 
-## 3. PFLANZLICH (4 / 32 Teile · ⏭️ Nächste Etappe)
-- [ ] **3★ Sporen-Pilz (`sporenpilz`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **3★ Wüsten-Kaktus (`wuestenkaktus`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **3★ Wurzel-Dorn (`wurzeldorn`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **4★ Trauerweide (`trauerweide`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **4★ Lianen-Würger (`lianenwuerger`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **4★ Blutrose (`blutrose`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **5★ Venusfliegenfalle (`venusfliegenfalle`)** — `head` · `torso` · `arms` · `legs`
+## 3. PFLANZLICH (32 / 32 Teile · ✅ 100 % Master-Rig v2)
+- [x] **3★ Sporen-Pilz (`sporenpilz`)** — `head` *(Leuchtlamellen-Pilzkappe)* · `torso` · `arms` · `legs`
+- [x] **3★ Wüsten-Kaktus (`wuestenkaktus`)** — `head` *(Blütenkronen-Kaktus)* · `torso` · `arms` · `legs`
+- [x] **3★ Wurzel-Dorn (`wurzeldorn`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Kriechwurzel-Arachnid)*
+- [x] **4★ Trauerweide (`trauerweide`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Sumpfwurzel-Schleppstamm)*
+- [x] **4★ Lianen-Würger (`lianenwuerger`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Rankenwindungs-Schwanz)*
+- [x] **4★ Blutrose (`blutrose`)** — `head` *(Karmesinblüten-Krone)* · `torso` · `arms` *(Blutdorn-Klingen)* · `legs`
+- [x] **5★ Venusfliegenfalle (`venusfliegenfalle`)** — `head` · `torso` · `arms` *(Zwillings-Schnappmäuler!)* · `legs`
 - [x] **5★ Dornen-Eiche (`dorneneiche`)** — `head` · `torso` · `arms` · `legs`
 
-## 4. MECHANISCH (1 / 32 Teile · ⏭️ Nächste Etappe)
-- [ ] **3★ Schweißbrenner-Drohne (`schweissbrennerdrohne`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **3★ Kettenpanzer-Läufer (`kettenpanzerlaeufer`)** — [ ] `head` · [ ] `torso` · [ ] `arms` · [x] `legs` *(3/4-Front Wall-E-Raupenfahrwerk 1.38×)*
-- [ ] **3★ Uhrwerk-Assassine (`uhrwerkassassine`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **4★ Kreissägen-Automaton (`kreissaegenautomaton`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **4★ Geschütz-Zenturio (`geschuetzzenturio`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **4★ Lichtbogen-Wächter (`lichtbogenwaechter`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **5★ Dampfkolben-Koloss (`dampfkolbenkoloss`)** — `head` · `torso` · `arms` · `legs`
-- [ ] **5★ Hochofen-Golem (`hochofengolem`)** — `head` · `torso` · `arms` · `legs`
+## 4. MECHANISCH (32 / 32 Teile · ✅ 100 % Master-Rig v2)
+- [x] **3★ Schweißbrenner-Drohne (`schweissbrennerdrohne`)** — `head` · `torso` · `arms` *(Flammen-Schneidbrenner)* · `legs` *(3/4-Front Spinnenstreben-Stelzen)*
+- [x] **3★ Kettenpanzer-Läufer (`kettenpanzerlaeufer`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Wall-E-Raupenfahrwerk 1.38×)*
+- [x] **3★ Uhrwerk-Assassine (`uhrwerkassassine`)** — `head` *(Monokel-Uhrwerkmaske)* · `torso` *(Zahnrad-Korsett)* · `arms` *(Klappklingen)* · `legs`
+- [x] **4★ Kreissägen-Automaton (`kreissaegenautomaton`)** — `head` · `torso` *(Schwungrad-Motor)* · `arms` *(Doppel-Rotationskreissägen!)* · `legs`
+- [x] **4★ Geschütz-Zenturio (`geschuetzzenturio`)** — `head` · `torso` *(Brustmörser)* · `arms` *(Doppel-Belagerungskanonen!)* · `legs`
+- [x] **4★ Lichtbogen-Wächter (`lichtbogenwaechter`)** — `head` *(Teslakrone)* · `torso` · `arms` *(Kupferspulen-Schockfäuste)* · `legs`
+- [x] **5★ Dampfkolben-Koloss (`dampfkolbenkoloss`)** — `head` · `torso` · `arms` · `legs` *(3/4-Front Vierbein-Hydraulikstampfer)*
+- [x] **5★ Hochofen-Golem (`hochofengolem`)** — `head` *(Schlot-Feuerrost)* · `torso` *(Schmelztiegel-Glutofen)* · `arms` *(Glutzangen)* · `legs`
 
-## 5. BIOHACKED (0 / 32 Teile · Etappe 3)
+## 5. BIOHACKED (0 / 32 Teile · ⏭️ Nächste Etappe: Etappe 3)
 - [ ] **3★ Fleisch-Amalgam (`fleischamalgam`)** — `head` · `torso` · `arms` · `legs`
 - [ ] **3★ Seuchentank-Träger (`seuchentanktraeger`)** — `head` · `torso` · `arms` · `legs`
 - [ ] **3★ Säureblut-Hybride (`saeurebluthybride`)** — `head` · `torso` · `arms` · `legs`
@@ -66,7 +66,7 @@
 - [ ] **5★ Elektro-Hirn-Experiment (`elektrohirnexperiment`)** — `head` · `torso` · `arms` · `legs`
 - [ ] **5★ Stimm-Berserker (`stimmberserker`)** — `head` · `torso` · `arms` · `legs`
 
-## 6. UNTOT (4 / 32 Teile · Etappe 3)
+## 6. UNTOT (4 / 32 Teile · ⏭️ Nächste Etappe: Etappe 3)
 - [ ] **3★ Seuchen-Ghul (`seuchenghul`)** — `head` · `torso` · `arms` · `legs`
 - [ ] **3★ Banshee-Geist (`bansheegeist`)** — `head` · `torso` · `arms` · `legs`
 - [ ] **3★ Mumien-Priester (`mumienpriester`)** — `head` · `torso` · `arms` · `legs`
