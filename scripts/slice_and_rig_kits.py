@@ -168,16 +168,19 @@ def main_body_mask(rgba: np.ndarray, min_area: int = 500) -> np.ndarray:
 
 def rig_head_quadrant(rgba: np.ndarray) -> np.ndarray:
     """
-    Pins Head so neck plug bottom is at exact (x=256, y=440) and neck plug width ~ 78px,
-    preserving full headroom above for horns/antlers/antennae without shrinking the face!
+    Pins Head so neck plug bottom is at exact (x=256, y=440), normalizing scale by the
+    eroded solid cranium/face core (excluding thin horns, antlers, antennae, or ear tips)
+    so hornless humanoid skulls (e.g. Vampirfuerst) match monster skull proportions!
     """
     mask = main_body_mask(rgba)
     ys, xs = np.where(mask)
     if len(ys) == 0:
         return rgba
-    y_max = float(ys.max())
+    y_min, y_max = float(ys.min()), float(ys.max())
+
+    # Measure neck center & width in bottom 36px of neck plug
     neck_band = mask[max(0, int(y_max) - 36) : int(y_max) - 6, :]
-    nys, nxs = np.where(neck_band)
+    _, nxs = np.where(neck_band)
     if len(nxs) > 20:
         cx = 0.5 * (float(np.percentile(nxs, 5)) + float(np.percentile(nxs, 95)))
         neck_w = float(np.percentile(nxs, 97) - np.percentile(nxs, 3))
@@ -185,8 +188,21 @@ def rig_head_quadrant(rgba: np.ndarray) -> np.ndarray:
         cx = 0.5 * (float(xs.min()) + float(xs.max()))
         neck_w = 78.0
 
-    s = float(np.clip(78.0 / max(48.0, neck_w), 0.86, 1.14))
-    y_min = float(ys.min())
+    # Erode by 7px to strip thin antennae/antlers/ear-spikes and measure true solid skull core
+    eroded_skull = cv2.erode(
+        mask.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
+    )
+    skull_only = (eroded_skull > 0) & (np.arange(512)[:, None] < int(y_max) - 44)
+    sys_arr, sxs_arr = np.where(skull_only)
+    if len(sxs_arr) > 80:
+        skull_w = float(np.percentile(sxs_arr, 97) - np.percentile(sxs_arr, 3)) + 14.0
+        # Target solid cranium width ~ 152px (tames bulky humanoid hair/skulls cleanly!)
+        s_skull = 152.0 / max(110.0, skull_w)
+    else:
+        s_skull = 1.0
+
+    s_neck = 76.0 / max(48.0, neck_w)
+    s = float(np.clip(0.65 * s_skull + 0.35 * s_neck, 0.80, 1.06))
     if 440.0 - (y_max - y_min) * s < 12.0:
         s = min(s, (440.0 - 12.0) / max(1.0, y_max - y_min))
 
@@ -341,6 +357,28 @@ def slice_and_rig_kit(
     return saved
 
 
+def process_standalone_leg_sprite(
+    img_path: str,
+    race_slug: str,
+    archetype_id: str,
+    out_dir: str,
+    session,
+) -> str:
+    """Cuts out a standalone 1:1 3/4-front centaur/arachnid/hover/tracked lower-body sprite onto 512x512 RGBA."""
+    im = Image.open(img_path).convert("RGB").resize((512, 512), Image.LANCZOS)
+    arr = np.array(im)
+    border = np.concatenate([arr[0, :], arr[-1, :], arr[:, 0], arr[:, -1]], axis=0)
+    bg_med = np.median(border, axis=0).astype(np.float32)
+    clean_rgba = extract_clean_alpha_from_studio_gray(arr, bg_med, session)
+    main_body_mask(clean_rgba, min_area=350)
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, f"part_{race_slug}_legs_{archetype_id}.png")
+    Image.fromarray(clean_rgba, mode="RGBA").save(
+        out_path, format="PNG", optimize=True, compress_level=9
+    )
+    return out_path
+
+
 if __name__ == "__main__":
     session = new_session("isnet-general-use")
     ARTIFACT_DIR = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/fe93d8df-8cf0-4c58-93fc-6117598b184a"
@@ -354,7 +392,20 @@ if __name__ == "__main__":
     )
 
     for race_slug, arch_id, kit_path in prototype_kits:
-        res = slice_and_rig_kit(kit_path, race_slug, arch_id, OUT_PARTS, session)
-        print(f"Rigged 4 parts for {race_slug}/{arch_id}:")
-        for z, p in res.items():
-            print(f"  {z:6s} -> {p} ({os.path.getsize(p)//1024} KB)")
+        if os.path.exists(kit_path):
+            res = slice_and_rig_kit(kit_path, race_slug, arch_id, OUT_PARTS, session)
+            print(f"Rigged 4 parts for {race_slug}/{arch_id}:")
+            for z, p in res.items():
+                print(f"  {z:6s} -> {p} ({os.path.getsize(p)//1024} KB)")
+
+    special_leg_sprites: Tuple[Tuple[str, str, str], ...] = (
+        ("insekt", "skorpion", os.path.join(ARTIFACT_DIR, "legs_insekt_skorpion_1798714955201.jpg")),
+        ("insekt", "hornisse", os.path.join(ARTIFACT_DIR, "legs_insekt_hornisse_1798715181266.jpg")),
+        ("natuerlich", "elefant", os.path.join(ARTIFACT_DIR, "legs_natuerlich_elefant_1798715171947.jpg")),
+        ("mechanisch", "kettenpanzerlaeufer", os.path.join(ARTIFACT_DIR, "legs_mechanisch_kettenpanzer_1798715171824.jpg")),
+    )
+
+    for race_slug, arch_id, leg_path in special_leg_sprites:
+        if os.path.exists(leg_path):
+            p = process_standalone_leg_sprite(leg_path, race_slug, arch_id, OUT_PARTS, session)
+            print(f"Rigged standalone 3/4-front legs for {race_slug}/{arch_id} -> {p} ({os.path.getsize(p)//1024} KB)")
