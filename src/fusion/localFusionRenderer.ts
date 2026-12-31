@@ -141,6 +141,7 @@ const DRAPING_FRONT_HEAD_ARCHETYPES: ReadonlySet<string> = new Set([
   'floating',
   'elefant',
   'dorneneiche',
+  'riesenkrake',
 ]);
 
 export const TARGET_HIP_SOCKET_STAGE_X = rigSockets34Config.stageReceivers34.hipPelvis.x;

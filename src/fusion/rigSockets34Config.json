@@ -1472,6 +1472,678 @@
         "collarTaper": 1.24,
         "isHovering": false
       }
+    },
+    "muraene": {
+      "raceSlug": "aquatisch",
+      "locomotion": "serpentine_naga_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "serpentine_naga_34",
+        "hipSocketX": 252.5,
+        "hipSocketY": 125.4,
+        "cupOuterWidth": 127.0,
+        "massMultiplier": 1.28,
+        "collarTaper": 1.2,
+        "isHovering": false
+      }
+    },
+    "koenigskrabbe": {
+      "raceSlug": "aquatisch",
+      "locomotion": "arachnid_walker_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "arachnid_walker_34",
+        "hipSocketX": 251.5,
+        "hipSocketY": 128.2,
+        "cupOuterWidth": 133.0,
+        "massMultiplier": 1.34,
+        "collarTaper": 1.24,
+        "isHovering": false
+      }
+    },
+    "panzerschildkroete": {
+      "raceSlug": "aquatisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 258.5,
+        "hipSocketY": 117.0,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "hammerhai": {
+      "raceSlug": "aquatisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 260.5,
+        "hipSocketY": 108.8,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "tiefseeanglerfisch": {
+      "raceSlug": "aquatisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 247.5,
+        "hipSocketY": 112.6,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "krokodil": {
+      "raceSlug": "aquatisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 258.5,
+        "hipSocketY": 113.4,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "riesenkrake": {
+      "raceSlug": "aquatisch",
+      "locomotion": "tentacle_mantle_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "tentacle_mantle_34",
+        "hipSocketX": 255.5,
+        "hipSocketY": 122.5,
+        "cupOuterWidth": 137.0,
+        "massMultiplier": 1.3,
+        "collarTaper": 1.22,
+        "isHovering": false
+      }
+    },
+    "weisserhai": {
+      "raceSlug": "aquatisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 256.5,
+        "hipSocketY": 110.3,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "greifadler": {
+      "raceSlug": "drakonisch",
+      "locomotion": "quadruped_centaur_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "quadruped_centaur_34",
+        "hipSocketX": 293.5,
+        "hipSocketY": 124.1,
+        "cupOuterWidth": 123.0,
+        "massMultiplier": 1.35,
+        "collarTaper": 1.24,
+        "isHovering": false
+      }
+    },
+    "sturmkondor": {
+      "raceSlug": "drakonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 254.5,
+        "hipSocketY": 111.0,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "nachteule": {
+      "raceSlug": "drakonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 260.0,
+        "hipSocketY": 123.0,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "wyverndrache": {
+      "raceSlug": "drakonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 270.5,
+        "hipSocketY": 113.6,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "basilisk": {
+      "raceSlug": "drakonisch",
+      "locomotion": "serpentine_naga_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "serpentine_naga_34",
+        "hipSocketX": 252.5,
+        "hipSocketY": 137.2,
+        "cupOuterWidth": 133.0,
+        "massMultiplier": 1.28,
+        "collarTaper": 1.2,
+        "isHovering": false
+      }
+    },
+    "vampirfledermaus": {
+      "raceSlug": "drakonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 254.0,
+        "hipSocketY": 110.0,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "schattenrabe": {
+      "raceSlug": "drakonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 256.5,
+        "hipSocketY": 111.0,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "knochengeier": {
+      "raceSlug": "drakonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 254.5,
+        "hipSocketY": 113.2,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
     }
   }
 }

@@ -367,81 +367,59 @@ def measure_collar_socket(
     rgba: np.ndarray, locomotion: str = "biped_34"
 ) -> Tuple[float, float, float]:
     """
-    Measures `(hipSocketX, hipSocketY, cupOuterWidth)` by locating the dark hollow V-pelvis
-    socket bowl first (so raised scorpion tails or plumes above the pelvis never spoof y_top!),
-    then measuring the outer V-collar rim width around that exact bowl.
+    Measures `(hipSocketX, hipSocketY, cupOuterWidth)` by scanning from top downward for the
+    first horizontal contiguous collar rim (`64..225 px` wide) overlapping the pelvic axis.
+    Immune to high scorpion tails AND immune to pitch-black lower bodies.
     """
-    alpha = rgba[:, :, 3] > 128
-    ys, _ = np.where(alpha)
-    if len(ys) == 0:
-        return (256.0, 118.0, 150.0)
+    alpha = (rgba[:, :, 3] > 128).astype(np.uint8)
+    probe_x = 305 if locomotion == "quadruped_centaur_34" else 260
+    alt_probes = [probe_x, probe_x - 16, probe_x + 16, 256, 280, 325]
 
-    eroded = cv2.erode(alpha.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
-    luma = (
-        0.299 * rgba[:, :, 0]
-        + 0.587 * rgba[:, :, 1]
-        + 0.114 * rgba[:, :, 2]
-    )
-    x_lo = 210 if locomotion == "quadruped_centaur_34" else 175
-    x_hi = 395 if locomotion == "quadruped_centaur_34" else 345
-    col_mask = np.zeros_like(alpha)
-    col_mask[45:300, x_lo:x_hi] = True
+    y_rim = None
+    rim_xl, rim_xr = 190.0, 322.0
+    for y in range(36, 310):
+        row = alpha[y]
+        if row.sum() < 55:
+            continue
+        padded = np.concatenate([[0], row, [0]])
+        starts = np.where((padded[1:] == 1) & (padded[:-1] == 0))[0]
+        ends = np.where((padded[1:] == 0) & (padded[:-1] == 1))[0] - 1
+        for s, e in zip(starts, ends):
+            w = e - s + 1
+            if 64 <= w <= 225 and any(s + 8 <= px <= e - 8 for px in alt_probes):
+                sub = alpha[min(511, y + 12)]
+                if sub[s : e + 1].sum() >= 50:
+                    y_rim = y
+                    y_m = min(511, y + 16)
+                    p2 = np.concatenate([[0], alpha[y_m], [0]])
+                    s2 = np.where((p2[1:] == 1) & (p2[:-1] == 0))[0]
+                    e2 = np.where((p2[1:] == 0) & (p2[:-1] == 1))[0] - 1
+                    if len(s2) > 0:
+                        mid_prev = 0.5 * (s + e)
+                        best_seg = min(
+                            zip(s2, e2),
+                            key=lambda se: abs(0.5 * (se[0] + se[1]) - mid_prev),
+                        )
+                        if 64 <= (best_seg[1] - best_seg[0] + 1) <= 235:
+                            rim_xl, rim_xr = float(best_seg[0]), float(best_seg[1])
+                        else:
+                            rim_xl, rim_xr = float(s), float(e)
+                    else:
+                        rim_xl, rim_xr = float(s), float(e)
+                    break
+        if y_rim is not None:
+            break
 
-    dark_cand = eroded & col_mask & (luma < 46.0)
-    nl, dlabels, dstats, _ = cv2.connectedComponentsWithStats(dark_cand.astype(np.uint8))
-    best_bowl = None
-    best_score = -1e9
-    for i in range(1, nl):
-        area = int(dstats[i, cv2.CC_STAT_AREA])
-        bw = int(dstats[i, cv2.CC_STAT_WIDTH])
-        bh = int(dstats[i, cv2.CC_STAT_HEIGHT])
-        by = int(dstats[i, cv2.CC_STAT_TOP])
-        bx = int(dstats[i, cv2.CC_STAT_LEFT]) + 0.5 * bw
-        if area >= 140 and bw >= 24 and bh >= 8:
-            # Prefer topmost prominent dark bowl near expected pelvis X
-            target_x = 305.0 if locomotion == "quadruped_centaur_34" else 256.0
-            score = area * 1.4 - by * 14.0 - abs(bx - target_x) * 6.0
-            if score > best_score:
-                best_score = score
-                best_bowl = dlabels == i
+    if y_rim is None:
+        ys, _ = np.where(alpha > 0)
+        if len(ys) == 0:
+            return (256.0, 120.0, 140.0)
+        y_rim = int(ys.min())
 
-    if best_bowl is not None:
-        bys, bxs = np.where(best_bowl)
-        bowl_y_top = int(bys.min())
-        bowl_y_90 = float(np.percentile(bys, 90))
-        bowl_cx = int(round(float(np.median(bxs))))
-        y_band_lo = max(0, bowl_y_top - 6)
-        y_band_hi = min(512, int(bowl_y_90) + 12)
-        band = alpha[y_band_lo:y_band_hi, :]
-        bnl, blabels, _, _ = cv2.connectedComponentsWithStats(band.astype(np.uint8))
-        probe_y = min(band.shape[0] - 1, max(0, int(np.median(bys)) - y_band_lo))
-        comp_id = int(blabels[probe_y, np.clip(bowl_cx, 0, 511)])
-        if comp_id > 0:
-            row_xs = np.where(blabels[probe_y, :] == comp_id)[0]
-            if len(row_xs) < 20:
-                _, row_xs = np.where(blabels == comp_id)
-        else:
-            _, row_xs = np.where(band)
-        # Restrict collar span so wide spider legs or tails far below/beside don't inflate collar width
-        row_xs = row_xs[(row_xs >= bowl_cx - 115) & (row_xs <= bowl_cx + 115)]
-        if len(row_xs) >= 16:
-            xl, xr = float(row_xs.min()), float(row_xs.max())
-            return (round(0.5 * (xl + xr), 1), round(bowl_y_90, 1), round(max(92.0, xr - xl), 1))
-
-    # Fallback to top contiguous component
-    y_top = int(ys.min())
-    top_slice = alpha[y_top : min(512, y_top + 44), :]
-    nl2, labels2, stats2, _ = cv2.connectedComponentsWithStats(top_slice.astype(np.uint8))
-    if nl2 > 1:
-        best_c = 1 + int(np.argmax(stats2[1:, cv2.CC_STAT_AREA]))
-        row_probe = min(26, top_slice.shape[0] - 1)
-        collar_xs = np.where(labels2[row_probe, :] == best_c)[0]
-        if len(collar_xs) < 20:
-            _, collar_xs = np.where(labels2 == best_c)
-    else:
-        _, collar_xs = np.where(top_slice)
-    xl, xr = float(collar_xs.min()), float(collar_xs.max())
-    return (round(0.5 * (xl + xr), 1), round(float(y_top + 44.0), 1), round(max(92.0, xr - xl), 1))
+    cup_w = round(max(92.0, rim_xr - rim_xl), 1)
+    hip_x = round(0.5 * (rim_xl + rim_xr), 1)
+    hip_y = round(float(y_rim) + min(52.0, max(34.0, 0.31 * cup_w)), 1)
+    return (hip_x, hip_y, cup_w)
 
 
 LOCOMOTION_META: Dict[str, Tuple[str, float, float, bool]] = {
@@ -489,17 +467,18 @@ def slice_and_rig_5layer_34_kit(
 
     empty_cell = arr[540:990, 1060:1500].reshape(-1, 3)
     border = np.concatenate(
-        [arr[0, :], arr[-1, :], arr[:, 0], arr[:, -1], empty_cell[::16]],
+        [arr[10:500, 10], arr[10:500, 1525], empty_cell[::16]],
         axis=0,
     )
     bg_med = np.median(border, axis=0).astype(np.float32)
+    bg_u8 = np.clip(np.round(bg_med), 0, 255).astype(np.uint8)
 
     cells = {
-        "head": arr[:512, :512],
-        "torso": arr[:512, 512:1024],
-        "arm_back": arr[:512, 1024:1536],
-        "arm_front": arr[512:1024, :512],
-        "lower_body": arr[512:1024, 512:1024],
+        "head": arr[:512, :512].copy(),
+        "torso": arr[:512, 512:1024].copy(),
+        "arm_back": arr[:512, 1024:1536].copy(),
+        "arm_front": arr[512:1024, :512].copy(),
+        "lower_body": arr[512:1024, 512:1024].copy(),
     }
 
     os.makedirs(out_dir, exist_ok=True)
@@ -507,6 +486,12 @@ def slice_and_rig_5layer_34_kit(
     hx, hy, cw = 254.0, 114.0, 188.0
 
     for layer, cell_rgb in cells.items():
+        # Erase any faint 1-2px 3x2 grid divider lines near cell boundaries
+        cell_rgb[:6, :] = bg_u8
+        cell_rgb[-6:, :] = bg_u8
+        cell_rgb[:, :6] = bg_u8
+        cell_rgb[:, -6:] = bg_u8
+
         part_file = f"part_{race_slug}_{layer}_{archetype_id}.png"
         out_path = os.path.join(out_dir, part_file)
 
@@ -618,6 +603,24 @@ ASHFALL_5LAYER_34_KITS: List[Tuple[str, str, str, str, str]] = [
     ("insekt", "vogelspinne", "kit34_insekt_vogelspinne_", "standard", "arachnid_walker_34"),
     ("insekt", "gottesanbeterin", "kit34_insekt_gottesanbeterin_", "standard", "arachnid_walker_34"),
     ("insekt", "skorpion", "kit34_insekt_skorpion_", "standard", "arachnid_walker_34"),
+    # --- 5. Aquatisch (8/8) ---
+    ("aquatisch", "muraene", "kit34_aquatisch_muraene_", "standard", "serpentine_naga_34"),
+    ("aquatisch", "koenigskrabbe", "kit34_aquatisch_koenigskrabbe_", "standard", "arachnid_walker_34"),
+    ("aquatisch", "panzerschildkroete", "kit34_aquatisch_panzerschildkroete_", "standard", "biped_34"),
+    ("aquatisch", "hammerhai", "kit34_aquatisch_hammerhai_", "standard", "biped_34"),
+    ("aquatisch", "tiefseeanglerfisch", "kit34_aquatisch_tiefseeanglerfisch_", "standard", "biped_34"),
+    ("aquatisch", "krokodil", "kit34_aquatisch_krokodil_", "standard", "biped_34"),
+    ("aquatisch", "riesenkrake", "kit34_aquatisch_riesenkrake_", "draping_front", "tentacle_mantle_34"),
+    ("aquatisch", "weisserhai", "kit34_aquatisch_weisserhai_", "standard", "biped_34"),
+    # --- 6. Drakonisch (8/8) ---
+    ("drakonisch", "greifadler", "kit34_drakonisch_greifadler_", "standard", "quadruped_centaur_34"),
+    ("drakonisch", "sturmkondor", "kit34_drakonisch_sturmkondor_", "standard", "biped_34"),
+    ("drakonisch", "nachteule", "kit34_drakonisch_nachteule_", "standard", "biped_34"),
+    ("drakonisch", "wyverndrache", "kit34_drakonisch_wyverndrache_", "standard", "biped_34"),
+    ("drakonisch", "basilisk", "kit34_drakonisch_basilisk_", "standard", "serpentine_naga_34"),
+    ("drakonisch", "vampirfledermaus", "kit34_drakonisch_vampirfledermaus_", "standard", "biped_34"),
+    ("drakonisch", "schattenrabe", "kit34_drakonisch_schattenrabe_", "standard", "biped_34"),
+    ("drakonisch", "knochengeier", "kit34_drakonisch_knochengeier_", "standard", "biped_34"),
 ]
 
 
