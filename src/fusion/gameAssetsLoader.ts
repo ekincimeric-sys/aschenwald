@@ -101,7 +101,7 @@ export type RenderLayer5Id =
   | 'arm_front';
 
 /** Version tag for Ashfall Master-Rig v3 (5-Layer 3/4-Right deterministic compositing). */
-export const PART_SPRITE_ASSET_VERSION = 'ashfall-5layer-34-v1';
+export const PART_SPRITE_ASSET_VERSION = 'ashfall-5layer-34-v2';
 
 /**
  * Complete 5-Layer 3/4-Right archetypes registered in `rigSockets34Config.json`

@@ -1,33 +1,42 @@
 #!/usr/bin/env python3
 """
-Aschenwald Modular 2x2 Sprite Kit Slicer, Gray-Studio De-Spiller, Master-Rig v2 Aligner & Slim RGBA Compressor.
+ASHFALL Modular 3x2 (5-Layer 3/4-Right) Sprite Kit Slicer, Gray-Studio De-Spiller,
+Socket Calibrator & Slim RGBA Compressor.
 
-1. Purges all legacy non-Master-Rig PNGs from `public/assets/parts/` and `public/assets/creatures/`.
-2. Slices 1024x1024 2x2 modular creature sprite sheets generated on flat cool-gray (#C8D0D8)
-   into canonical 512x512 RGBA PNGs in `public/assets/parts/part_<race>_<zone>_<archetype>.png`.
-3. Compresses every output sprite as a slim 256-color paletted RGBA PNG (~30-45 KB) for instant mobile loading.
-4. Measures exact outer V-collar edges & V-notch socket depth for all non-bipedal 3/4-front lower bodies.
+Slices 1536x1024 (3x2 square 512x512 cells) sprite sheets generated on flat #C8D0D8
+into canonical 512x512 RGBA PNGs in `public/assets/parts/`:
+  - `part_<race>_head_<arch>.png`       (Cell 0,0 -> Layer 4)
+  - `part_<race>_torso_<arch>.png`      (Cell 1,0 -> Layer 3)
+  - `part_<race>_arm_back_<arch>.png`   (Cell 2,0 -> Layer 1)
+  - `part_<race>_arm_front_<arch>.png`  (Cell 0,1 -> Layer 5)
+  - `part_<race>_lower_body_<arch>.png` (Cell 1,1 -> Layer 2)
+
+Automatically updates `src/fusion/rigSockets34Config.json` with measured socket anchors.
 """
 
 from __future__ import annotations
 
 import glob
+import json
 import os
-from typing import Dict, List, Set, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
 import cv2
 import numpy as np
 from PIL import Image
 from rembg import new_session, remove
 
+ARTIFACT_DIR = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/fe93d8df-8cf0-4c58-93fc-6117598b184a"
+OUT_PARTS = "public/assets/parts"
+OUT_CREATURES = "public/assets/creatures"
+SOCKETS_JSON_PATH = "src/fusion/rigSockets34Config.json"
+MANIFEST_CACHE_PATH = os.path.join(ARTIFACT_DIR, "scratch", "sliced_5layer_cache.json")
+
 
 def extract_clean_alpha_from_studio_gray(
     quad_rgb: np.ndarray, bg_color: np.ndarray, session
 ) -> np.ndarray:
-    """
-    Combines `rembg` (IS-Net) with exact studio-gray color distance matting and
-    un-premultiplies `#C8D0D8` studio gray from semi-transparent black-ink edge pixels.
-    """
+    """Combines `rembg` (IS-Net) with exact #C8D0D8 studio-gray matting & edge de-spill."""
     h, w = quad_rgb.shape[:2]
     rgb_f = quad_rgb.astype(np.float32)
 
@@ -103,8 +112,26 @@ def extract_clean_alpha_from_studio_gray(
     return out
 
 
+def punch_enclosed_slate_holes(rgba: np.ndarray, bg_med: np.ndarray) -> np.ndarray:
+    """Punches out enclosed neutral #C8D0D8 background islands trapped inside claws, wheels, or root loops."""
+    arr = rgba.copy().astype(np.int16)
+    r, g, b, a = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2], arr[:, :, 3]
+    dist = np.sqrt(
+        (r - float(bg_med[0])) ** 2
+        + (g - float(bg_med[1])) ** 2
+        + (b - float(bg_med[2])) ** 2
+    )
+    chroma = np.maximum(np.maximum(np.abs(r - g), np.abs(g - b)), np.abs(r - b))
+    trapped = (a > 80) & (dist < 16.5) & (chroma < 16)
+    if int(trapped.sum()) > 18:
+        rgba = rgba.copy()
+        rgba[trapped, 3] = 0
+        rgba[trapped, :3] = 0
+    return rgba
+
+
 def save_slim_rgba_png(rgba: np.ndarray, out_path: str) -> None:
-    """Saves 512x512 RGBA as an optimized 8-bit paletted RGBA PNG (~30-45 KB, 4.5x smaller for mobile)."""
+    """Saves 512x512 RGBA as an optimized 8-bit paletted RGBA PNG (~22-42 KB)."""
     rgba_clean = rgba.copy()
     rgba_clean[rgba_clean[:, :, 3] < 6] = 0
     pil_im = Image.fromarray(rgba_clean, mode="RGBA")
@@ -166,22 +193,64 @@ def rig_head_quadrant(rgba: np.ndarray, head_mode: str = "standard") -> np.ndarr
     """
     Pins Head so neck plug bottom is at exact (x=256, y=440), normalizing scale by the
     eroded solid cranium/face core (excluding thin horns, antlers, antennae, or ear tips).
-    For `draping_trunk` (e.g. Elefant), anchors the skull/jaw so the curled trunk & tusks
-    drape below y=395 in front of the Torso chest!
+    For `draping_front` (e.g. Elefant trunk, Dornen-Eiche moss beard), detects the dark neutral
+    cylindrical neck-plug directly so the plug seats at (256, 434) while trunk/beard drapes below!
     """
-    mask = main_body_mask(rgba)
+    mask = main_body_mask(rgba, min_area=180)
     ys, xs = np.where(mask)
     if len(ys) == 0:
         return rgba
     y_min, y_max = float(ys.min()), float(ys.max())
 
-    if head_mode == "draping_trunk":
-        cx = 0.5 * (float(np.percentile(xs, 3)) + float(np.percentile(xs, 97)))
+    if head_mode == "draping_front":
+        r = rgba[:, :, 0].astype(np.int16)
+        g = rgba[:, :, 1].astype(np.int16)
+        b = rgba[:, :, 2].astype(np.int16)
+        chroma = np.maximum(np.maximum(np.abs(r - g), np.abs(g - b)), np.abs(r - b))
+        luma = 0.299 * r + 0.587 * g + 0.114 * b
+        # Cylindrical dark iron-gray neck plug lies in lower half, low chroma, moderate-dark luma
+        plug_cand = (
+            mask
+            & (np.arange(512)[:, None] > int(y_min + 0.52 * (y_max - y_min)))
+            & (chroma < 22)
+            & (luma < 125)
+        )
+        nl, plabels, pstats, _ = cv2.connectedComponentsWithStats(
+            plug_cand.astype(np.uint8)
+        )
+        best_plug = None
+        best_area = 0
+        for i in range(1, nl):
+            area = int(pstats[i, cv2.CC_STAT_AREA])
+            pw = int(pstats[i, cv2.CC_STAT_WIDTH])
+            ph = int(pstats[i, cv2.CC_STAT_HEIGHT])
+            if 260 <= area <= 6500 and 24 <= pw <= 115 and ph >= 18:
+                if area > best_area:
+                    best_area = area
+                    best_plug = plabels == i
+        if best_plug is not None:
+            pys, pxs = np.where(best_plug)
+            cx = 0.5 * (float(np.percentile(pxs, 5)) + float(np.percentile(pxs, 95)))
+            plug_bottom = float(np.percentile(pys, 98))
+            total_w = float(np.percentile(xs, 98) - np.percentile(xs, 2))
+            s = float(np.clip(275.0 / max(175.0, total_w), 0.72, 0.94))
+            tx = 250.0 - cx * s
+            ty = 428.0 - plug_bottom * s
+            return warp_rgba_to_512(rgba, s, s, tx, ty)
+
+        cx = 0.5 * (float(np.percentile(xs, 5)) + float(np.percentile(xs, 95)))
         total_w = float(xs.max() - xs.min())
-        s = float(np.clip(320.0 / max(180.0, total_w), 0.72, 0.92))
+        s = float(np.clip(290.0 / max(180.0, total_w), 0.72, 0.92))
         tx = 256.0 - cx * s
-        # Seat skull/ears around y=115..385 while curled trunk extends down to y=492 over upper chest
-        ty = 492.0 - y_max * s
+        ty = 472.0 - y_max * s
+        return warp_rgba_to_512(rgba, s, s, tx, ty)
+
+    if head_mode == "floating":
+        cx = 0.5 * (float(np.percentile(xs, 5)) + float(np.percentile(xs, 95)))
+        span = max(float(xs.max() - xs.min()), float(y_max - y_min))
+        s = float(np.clip(248.0 / max(150.0, span), 0.76, 1.05))
+        tx = 256.0 - cx * s
+        ty = 404.0 - y_max * s
         return warp_rgba_to_512(rgba, s, s, tx, ty)
 
     neck_band = mask[max(0, int(y_max) - 36) : int(y_max) - 6, :]
@@ -205,7 +274,7 @@ def rig_head_quadrant(rgba: np.ndarray, head_mode: str = "standard") -> np.ndarr
         s_skull = 1.0
 
     s_neck = 76.0 / max(48.0, neck_w)
-    s = float(np.clip(0.65 * s_skull + 0.35 * s_neck, 0.78, 1.06))
+    s = float(np.clip(0.65 * s_skull + 0.35 * s_neck, 0.76, 1.06))
     if 440.0 - (y_max - y_min) * s < 12.0:
         s = min(s, (440.0 - 12.0) / max(1.0, y_max - y_min))
 
@@ -216,7 +285,7 @@ def rig_head_quadrant(rgba: np.ndarray, head_mode: str = "standard") -> np.ndarr
 
 def rig_torso_quadrant(rgba: np.ndarray) -> np.ndarray:
     """Pins Torso so collar top is at y=88, waist codpiece bottom is at y=483 (h=395), centered at x=256."""
-    mask = main_body_mask(rgba)
+    mask = main_body_mask(rgba, min_area=250)
     ys, xs = np.where(mask)
     if len(ys) == 0:
         return rgba
@@ -235,157 +304,6 @@ def rig_torso_quadrant(rgba: np.ndarray) -> np.ndarray:
     return warp_rgba_to_512(rgba, sx, sy, tx, ty)
 
 
-def rig_arms_quadrant(rgba: np.ndarray) -> np.ndarray:
-    """
-    Splits Left Arm (x < 256) and Right Arm (x >= 256) and pins their upper-inner
-    Shoulder Ball centers to exact canonical Master-Rig sockets: L=(118,120), R=(394,120).
-    """
-    out = np.zeros((512, 512, 4), dtype=np.uint8)
-    for side in ("left", "right"):
-        half = rgba.copy()
-        if side == "left":
-            half[:, 256:, :] = 0
-            target_bx, target_by = 118.0, 120.0
-        else:
-            half[:, :256, :] = 0
-            target_bx, target_by = 394.0, 120.0
-
-        mask = main_body_mask(half, min_area=300)
-        ys, xs = np.where(mask)
-        if len(ys) == 0:
-            continue
-        y_min, y_max = float(ys.min()), float(ys.max())
-        ball_band = mask[int(y_min) : min(512, int(y_min) + 86), :]
-        bys, bxs = np.where(ball_band)
-        if len(bxs) > 20:
-            # Weight slightly toward the inner socket side so spiked outer pauldrons don't pull ball outward
-            if side == "left":
-                bx = 0.35 * float(bxs.min()) + 0.65 * float(bxs.max()) - 14.0
-            else:
-                bx = 0.65 * float(bxs.min()) + 0.35 * float(bxs.max()) + 14.0
-            by = 0.5 * (float(bys.min()) + float(bys.max()))
-        else:
-            bx = 0.5 * (float(xs.min()) + float(xs.max()))
-            by = y_min + 42.0
-
-        s = float(np.clip(354.0 / max(200.0, y_max - y_min), 0.86, 1.14))
-        tx = target_bx - bx * s
-        ty = target_by - by * s
-        warped_half = warp_rgba_to_512(half, s, s, tx, ty)
-
-        ha = warped_half[:, :, 3:4].astype(np.float32) / 255.0
-        oa = out[:, :, 3:4].astype(np.float32) / 255.0
-        comb_a = ha + oa * (1.0 - ha)
-        safe_a = np.maximum(comb_a, 1e-4)
-        comb_rgb = (
-            warped_half[:, :, :3].astype(np.float32) * ha
-            + out[:, :, :3].astype(np.float32) * oa * (1.0 - ha)
-        ) / safe_a
-        out[:, :, :3] = np.clip(np.round(comb_rgb), 0, 255).astype(np.uint8)
-        out[:, :, 3] = np.clip(np.round(comb_a[:, :, 0] * 255.0), 0, 255).astype(
-            np.uint8
-        )
-    return out
-
-
-def rig_legs_quadrant(rgba: np.ndarray, leg_mode: str = "biped") -> np.ndarray:
-    """
-    For `biped`: pins Pelvis Cup top to (x=256, y=63) and Feet baseline to y=460 (h=397).
-    For `non_biped` (3/4 centaurs, serpents, arachnids, hovering abdomens): preserves natural
-    512x512 quadrant proportions so explicit outer-collar hipSocketX/Y anchors dock cleanly!
-    """
-    mask = main_body_mask(rgba, min_area=350)
-    if leg_mode != "biped":
-        return rgba
-    ys, xs = np.where(mask)
-    if len(ys) == 0:
-        return rgba
-    y_min, y_max = float(ys.min()), float(ys.max())
-    # Use ONLY top 18% pelvis rim for X centering so bushy fox/lion tails never pull hips sideways!
-    pelvis_band = mask[int(y_min) : min(512, int(y_min + (y_max - y_min) * 0.18)), :]
-    _, pxs = np.where(pelvis_band)
-    cx = (
-        0.5 * (float(pxs.min()) + float(pxs.max()))
-        if len(pxs) > 20
-        else 0.5 * (float(xs.min()) + float(xs.max()))
-    )
-    sy = float(np.clip(397.0 / max(220.0, y_max - y_min), 0.85, 1.18))
-    sx = sy
-    tx = 256.0 - cx * sx
-    ty = 63.0 - y_min * sy
-    return warp_rgba_to_512(rgba, sx, sy, tx, ty)
-
-
-def measure_non_biped_collar_socket(rgba: np.ndarray) -> Tuple[float, float, float]:
-    """
-    Measures `(hipSocketX, hipSocketY, cupOuterWidth)` from the OUTER V-collar rim & dark bowl
-    at the top of a 3/4-front centaur/arachnid/serpent/hover lower-body sprite.
-    """
-    alpha = rgba[:, :, 3] > 128
-    ys, _ = np.where(alpha)
-    if len(ys) == 0:
-        return (256.0, 130.0, 140.0)
-    y_top = int(ys.min())
-
-    # Measure outer collar span across y = y_top + 14 .. y_top + 36 (restricting to top contiguous collar component)
-    top_slice = alpha[y_top : min(512, y_top + 42), :]
-    nl, labels, stats, _ = cv2.connectedComponentsWithStats(top_slice.astype(np.uint8))
-    if nl > 1:
-        best_c = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-        collar_xs = np.where(labels[min(28, top_slice.shape[0] - 1), :] == best_c)[0]
-        if len(collar_xs) < 20:
-            _, collar_xs = np.where(labels == best_c)
-    else:
-        _, collar_xs = np.where(top_slice)
-
-    xl, xr = float(collar_xs.min()), float(collar_xs.max())
-    hip_x = round(0.5 * (xl + xr), 1)
-    cup_w = round(max(95.0, xr - xl), 1)
-
-    # Measure dark socket interior depth along column int(hip_x)
-    cx_i = int(np.clip(round(hip_x), 0, 511))
-    eroded = cv2.erode(alpha.astype(np.uint8), np.ones((11, 11), np.uint8)) > 0
-    luma = (
-        0.299 * rgba[:, :, 0]
-        + 0.587 * rgba[:, :, 1]
-        + 0.114 * rgba[:, :, 2]
-    )
-    band_dark = (
-        eroded[y_top : min(512, y_top + 82), max(0, cx_i - 28) : min(512, cx_i + 29)]
-        & (
-            luma[
-                y_top : min(512, y_top + 82), max(0, cx_i - 28) : min(512, cx_i + 29)
-            ]
-            < 30
-        )
-    )
-    dys, _ = np.where(band_dark)
-    if len(dys) > 10:
-        hip_y = round(float(y_top + np.percentile(dys, 94)), 1)
-    else:
-        hip_y = round(float(y_top + 44.0), 1)
-
-    return (hip_x, hip_y, cup_w)
-
-
-def punch_enclosed_slate_holes(rgba: np.ndarray, bg_med: np.ndarray) -> np.ndarray:
-    """Punches out enclosed neutral #C8D0D8 background islands trapped inside claws, wheels, or root loops."""
-    arr = rgba.copy().astype(np.int16)
-    r, g, b, a = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2], arr[:, :, 3]
-    dist = np.sqrt(
-        (r - float(bg_med[0])) ** 2
-        + (g - float(bg_med[1])) ** 2
-        + (b - float(bg_med[2])) ** 2
-    )
-    chroma = np.maximum(np.maximum(np.abs(r - g), np.abs(g - b)), np.abs(r - b))
-    trapped = (a > 80) & (dist < 16.5) & (chroma < 16)
-    if int(trapped.sum()) > 18:
-        rgba = rgba.copy()
-        rgba[trapped, 3] = 0
-        rgba[trapped, :3] = 0
-    return rgba
-
-
 def rig_single_34_arm_cell(rgba: np.ndarray, layer: str) -> Tuple[np.ndarray, float, float]:
     """
     Normalizes an isolated single 3/4-right arm cell (`arm_back` or `arm_front`) onto 512x512
@@ -393,26 +311,15 @@ def rig_single_34_arm_cell(rgba: np.ndarray, layer: str) -> Tuple[np.ndarray, fl
     - `arm_back`:  shoulder pivot at (182.0, 144.0)
     - `arm_front`: shoulder pivot at (226.0, 144.0)
     """
-    mask = main_body_mask(rgba, min_area=300)
+    mask = main_body_mask(rgba, min_area=220)
     ys, xs = np.where(mask)
     if len(ys) == 0:
         return (rgba, 200.0, 144.0)
 
     y_min, y_max = float(ys.min()), float(ys.max())
-    top_band = mask[int(y_min) : min(512, int(y_min) + 92), :]
-    bys, bxs = np.where(top_band)
-    if len(bxs) > 20:
-        if layer == "arm_back":
-            # Shoulder peg/ball sits on the upper-left side of arm_back
-            bx = float(np.percentile(bxs, 36))
-        else:
-            # Shoulder ball sits under the pauldron cap on arm_front
-            bx = float(np.percentile(bxs, 54))
-        by = float(np.percentile(bys, 50)) + y_min if bys.max() < 100 and y_min > 0 else float(np.median(np.where(mask)[0][:200]))
-        # Use direct row coordinate inside full 512 mask:
-        full_bys, full_bxs = np.where(
-            mask & (np.arange(512)[:, None] < int(y_min) + 92)
-        )
+    top_band = mask & (np.arange(512)[:, None] < int(y_min) + 92)
+    full_bys, full_bxs = np.where(top_band)
+    if len(full_bxs) > 20:
         bx = float(np.percentile(full_bxs, 38 if layer == "arm_back" else 54))
         by = float(np.percentile(full_bys, 52))
     else:
@@ -429,6 +336,97 @@ def rig_single_34_arm_cell(rgba: np.ndarray, layer: str) -> Tuple[np.ndarray, fl
     return (warped, target_x, target_y)
 
 
+def rig_legs_quadrant(rgba: np.ndarray, leg_mode: str = "biped") -> np.ndarray:
+    """
+    For `biped`: pins Pelvis Cup top to (x=256, y=63) and Feet baseline to y=460 (h=397).
+    For `non_biped` (3/4 centaurs, serpents, arachnids, roots, tentacles, tracked, hovering):
+    preserves natural 512x512 quadrant proportions so explicit outer-collar hipSocketX/Y anchors dock cleanly!
+    """
+    mask = main_body_mask(rgba, min_area=240)
+    if leg_mode != "biped":
+        return rgba
+    ys, xs = np.where(mask)
+    if len(ys) == 0:
+        return rgba
+    y_min, y_max = float(ys.min()), float(ys.max())
+    pelvis_band = mask[int(y_min) : min(512, int(y_min + (y_max - y_min) * 0.18)), :]
+    _, pxs = np.where(pelvis_band)
+    cx = (
+        0.5 * (float(pxs.min()) + float(pxs.max()))
+        if len(pxs) > 20
+        else 0.5 * (float(xs.min()) + float(xs.max()))
+    )
+    sy = float(np.clip(397.0 / max(220.0, y_max - y_min), 0.85, 1.18))
+    sx = sy
+    tx = 256.0 - cx * sx
+    ty = 63.0 - y_min * sy
+    return warp_rgba_to_512(rgba, sx, sy, tx, ty)
+
+
+def measure_collar_socket(rgba: np.ndarray) -> Tuple[float, float, float]:
+    """
+    Measures `(hipSocketX, hipSocketY, cupOuterWidth)` from the OUTER V-collar rim & dark bowl
+    at the top of a 3/4-right lower-body sprite.
+    """
+    alpha = rgba[:, :, 3] > 128
+    ys, _ = np.where(alpha)
+    if len(ys) == 0:
+        return (256.0, 118.0, 150.0)
+    y_top = int(ys.min())
+
+    top_slice = alpha[y_top : min(512, y_top + 44), :]
+    nl, labels, stats, _ = cv2.connectedComponentsWithStats(top_slice.astype(np.uint8))
+    if nl > 1:
+        best_c = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        row_probe = min(26, top_slice.shape[0] - 1)
+        collar_xs = np.where(labels[row_probe, :] == best_c)[0]
+        if len(collar_xs) < 20:
+            _, collar_xs = np.where(labels == best_c)
+    else:
+        _, collar_xs = np.where(top_slice)
+
+    xl, xr = float(collar_xs.min()), float(collar_xs.max())
+    hip_x = round(0.5 * (xl + xr), 1)
+    cup_w = round(max(92.0, xr - xl), 1)
+
+    cx_i = int(np.clip(round(hip_x), 0, 511))
+    eroded = cv2.erode(alpha.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    luma = (
+        0.299 * rgba[:, :, 0]
+        + 0.587 * rgba[:, :, 1]
+        + 0.114 * rgba[:, :, 2]
+    )
+    band_dark = (
+        eroded[y_top : min(512, y_top + 82), max(0, cx_i - 28) : min(512, cx_i + 29)]
+        & (
+            luma[
+                y_top : min(512, y_top + 82), max(0, cx_i - 28) : min(512, cx_i + 29)
+            ]
+            < 42
+        )
+    )
+    dys, _ = np.where(band_dark)
+    if len(dys) > 10:
+        hip_y = round(float(y_top + np.percentile(dys, 90)), 1)
+    else:
+        hip_y = round(float(y_top + 44.0), 1)
+
+    return (hip_x, hip_y, cup_w)
+
+
+LOCOMOTION_META: Dict[str, Tuple[str, float, float, bool]] = {
+    # profile_name: (leg_mode, massMultiplier, collarTaper, isHovering)
+    "biped_34": ("biped", 1.0, 1.04, False),
+    "tracked_crawler_34": ("non_biped", 1.34, 1.22, False),
+    "quadruped_centaur_34": ("non_biped", 1.35, 1.24, False),
+    "serpentine_naga_34": ("non_biped", 1.28, 1.20, False),
+    "root_canopy_34": ("non_biped", 1.32, 1.22, False),
+    "arachnid_walker_34": ("non_biped", 1.34, 1.24, False),
+    "tentacle_mantle_34": ("non_biped", 1.30, 1.22, False),
+    "hover_rings_smoke_34": ("non_biped", 1.14, 1.08, True),
+}
+
+
 def slice_and_rig_5layer_34_kit(
     sheet_path: str,
     race_slug: str,
@@ -436,22 +434,15 @@ def slice_and_rig_5layer_34_kit(
     out_dir: str,
     session,
     head_mode: str = "standard",
-    leg_mode: str = "biped",
-) -> Dict[str, str]:
-    """
-    Slices a 1536x1024 (3x2 square cells) Ashfall 5-Layer 3/4-Right kit sheet into:
-      - `part_<race>_head_<arch>.png`       (Cell 0,0)
-      - `part_<race>_torso_<arch>.png`      (Cell 1,0)
-      - `part_<race>_arm_back_<arch>.png`   (Cell 2,0)
-      - `part_<race>_arm_front_<arch>.png`  (Cell 0,1)
-      - `part_<race>_lower_body_<arch>.png` (Cell 1,1)
-    """
+    locomotion: str = "biped_34",
+) -> Tuple[Dict[str, str], Dict[str, Any]]:
+    leg_mode, mass_mult, collar_taper, is_hover = LOCOMOTION_META[locomotion]
+
     im = Image.open(sheet_path).convert("RGB")
     if im.size != (1536, 1024):
         im = im.resize((1536, 1024), Image.LANCZOS)
     arr = np.array(im)
 
-    # Sample background directly from border + empty calibration cell (2,1)
     empty_cell = arr[540:990, 1060:1500].reshape(-1, 3)
     border = np.concatenate(
         [arr[0, :], arr[-1, :], arr[:, 0], arr[:, -1], empty_cell[::16]],
@@ -469,6 +460,7 @@ def slice_and_rig_5layer_34_kit(
 
     os.makedirs(out_dir, exist_ok=True)
     saved: Dict[str, str] = {}
+    hx, hy, cw = 254.0, 114.0, 188.0
 
     for layer, cell_rgb in cells.items():
         part_file = f"part_{race_slug}_{layer}_{archetype_id}.png"
@@ -482,58 +474,174 @@ def slice_and_rig_5layer_34_kit(
         elif layer == "torso":
             rigged_rgba = rig_torso_quadrant(clean_rgba)
         elif layer in ("arm_back", "arm_front"):
-            rigged_rgba, sx, sy = rig_single_34_arm_cell(clean_rgba, layer)
-            print(
-                f"  [ARM-SOCKET]     {archetype_id}/{layer:10s}: shoulderSocket=({sx}, {sy})"
-            )
+            rigged_rgba, _, _ = rig_single_34_arm_cell(clean_rgba, layer)
         else:
             rigged_rgba = rig_legs_quadrant(clean_rgba, leg_mode=leg_mode)
-            hx, hy, cw = measure_non_biped_collar_socket(rigged_rgba)
-            print(
-                f"  [PELVIS-SOCKET]  {archetype_id}/lower_body: hipSocketX={hx}, hipSocketY={hy}, cupOuterW={cw}"
-            )
+            hx, hy, cw = measure_collar_socket(rigged_rgba)
 
         save_slim_rgba_png(rigged_rgba, out_path)
         saved[layer] = out_path
 
-    return saved
+    if locomotion == "biped_34":
+        # Keep biped stageScale tightly matched to 240px torso pelvis while honoring measured cup center X/Y
+        hx_clamped = float(np.clip(hx, 238.0, 274.0))
+        hy_clamped = float(np.clip(hy, 102.0, 126.0))
+        lower_cfg = {
+            "locomotion": "biped_34",
+            "hipSocketX": hx_clamped,
+            "hipSocketY": hy_clamped,
+            "cupOuterWidth": 192.0,
+            "massMultiplier": 1.0,
+            "collarTaper": 1.0,
+            "isHovering": False,
+        }
+    else:
+        lower_cfg = {
+            "locomotion": locomotion,
+            "hipSocketX": hx,
+            "hipSocketY": hy,
+            "cupOuterWidth": cw,
+            "massMultiplier": mass_mult,
+            "collarTaper": collar_taper,
+            "isHovering": is_hover,
+        }
+
+    socket_entry: Dict[str, Any] = {
+        "raceSlug": race_slug,
+        "locomotion": locomotion,
+        "head": {
+            "neckPlugX": 238.0,
+            "neckPlugY": 398.0,
+            "stageBox": {"dx": 170, "dy": 36, "dw": 192, "dh": 192},
+            "isFloating": head_mode == "floating",
+        },
+        "torso": {
+            "stageBox": {"dx": 136, "dy": 128, "dw": 240, "dh": 240},
+        },
+        "arm_back": {
+            "shoulderSocketX": 156.0,
+            "shoulderSocketY": 138.0,
+            "stageScale": 0.44,
+        },
+        "arm_front": {
+            "shoulderSocketX": 248.0,
+            "shoulderSocketY": 148.0,
+            "stageScale": 0.46,
+        },
+        "lower_body": lower_cfg,
+    }
+    return saved, socket_entry
 
 
-if __name__ == "__main__":
-    session = new_session("isnet-general-use")
-    ARTIFACT_DIR = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/fe93d8df-8cf0-4c58-93fc-6117598b184a"
-    OUT_PARTS = "public/assets/parts"
-    OUT_CREATURES = "public/assets/creatures"
+# ============================================================================
+# ACTIVE ASHFALL 5-LAYER 3/4-RIGHT REGISTRY
+# (race_slug, archetype_id, jpg_prefix_or_filename, head_mode, locomotion)
+# ============================================================================
+ASHFALL_5LAYER_34_KITS: List[Tuple[str, str, str, str, str]] = [
+    # --- Mechanisch (Smoke-Test #1) ---
+    ("mechanisch", "kettenpanzerlaeufer", "kit34_mechanisch_salvagebot_1798724579268.jpg", "standard", "tracked_crawler_34"),
+    # --- 1. Natürlich (8/8) ---
+    ("natuerlich", "fuchs", "kit34_natuerlich_fuchs_", "standard", "biped_34"),
+    ("natuerlich", "zebra", "kit34_natuerlich_zebra_", "standard", "quadruped_centaur_34"),
+    ("natuerlich", "giraffe", "kit34_natuerlich_giraffe_", "standard", "quadruped_centaur_34"),
+    ("natuerlich", "schlange", "kit34_natuerlich_schlange_", "standard", "serpentine_naga_34"),
+    ("natuerlich", "nashorn", "kit34_natuerlich_nashorn_", "standard", "biped_34"),
+    ("natuerlich", "gorilla", "kit34_natuerlich_gorilla_", "standard", "biped_34"),
+    ("natuerlich", "loewe", "kit34_natuerlich_loewe_", "standard", "biped_34"),
+    ("natuerlich", "elefant", "kit34_natuerlich_elefant_", "draping_front", "quadruped_centaur_34"),
+    # --- 2. Pflanzlich (8/8) ---
+    ("pflanzlich", "sporenpilz", "kit34_pflanzlich_sporenpilz_", "standard", "biped_34"),
+    ("pflanzlich", "wuestenkaktus", "kit34_pflanzlich_wuestenkaktus_", "standard", "biped_34"),
+    ("pflanzlich", "wurzeldorn", "kit34_pflanzlich_wurzeldorn_", "standard", "biped_34"),
+    ("pflanzlich", "trauerweide", "kit34_pflanzlich_trauerweide_", "standard", "root_canopy_34"),
+    ("pflanzlich", "lianenwuerger", "kit34_pflanzlich_lianenwuerger_", "standard", "biped_34"),
+    ("pflanzlich", "blutrose", "kit34_pflanzlich_blutrose_", "standard", "biped_34"),
+    ("pflanzlich", "venusfliegenfalle", "kit34_pflanzlich_venusfliegenfalle_", "standard", "root_canopy_34"),
+    ("pflanzlich", "dorneneiche", "kit34_pflanzlich_dorneneiche_", "draping_front", "biped_34"),
+]
 
-    # === ASHFALL 5-LAYER 3/4-RIGHT ROLLOUT — SCHRITT 2: 1-KIT SMOKE-TEST ===
-    # (race_slug, archetype_id, jpg_filename, head_mode, leg_mode)
-    ashfall_5layer_34_kits: List[Tuple[str, str, str, str, str]] = [
-        (
-            "mechanisch",
-            "kettenpanzerlaeufer",
-            "kit34_mechanisch_salvagebot_1798724579268.jpg",
-            "standard",
-            "non_biped",
-        ),
-    ]
 
+def resolve_sheet_file(prefix_or_name: str) -> str:
+    direct = os.path.join(ARTIFACT_DIR, prefix_or_name)
+    if os.path.exists(direct):
+        return direct
+    matches = sorted(glob.glob(os.path.join(ARTIFACT_DIR, f"{prefix_or_name}*.jpg")))
+    assert matches, f"No artifact sheet matching {prefix_or_name} in {ARTIFACT_DIR}"
+    return matches[-1]
+
+
+def main() -> None:
+    with open(SOCKETS_JSON_PATH, "r", encoding="utf-8") as f:
+        sockets_doc = json.load(f)
+
+    cache: Dict[str, Any] = {}
+    if os.path.exists(MANIFEST_CACHE_PATH):
+        try:
+            with open(MANIFEST_CACHE_PATH, "r", encoding="utf-8") as f:
+                cache = json.load(f)
+        except Exception:
+            cache = {}
+
+    session = None
     valid_paths: Set[str] = set()
+    active_map: Dict[str, Any] = sockets_doc.get("active5LayerArchetypes", {})
 
-    for race_slug, arch_id, fname, h_mode, l_mode in ashfall_5layer_34_kits:
-        kit_path = os.path.join(ARTIFACT_DIR, fname)
-        assert os.path.exists(kit_path), f"Missing 5-layer 3/4 kit sheet: {kit_path}"
-        res = slice_and_rig_5layer_34_kit(
-            kit_path,
+    for race_slug, arch_id, sheet_ref, h_mode, loco in ASHFALL_5LAYER_34_KITS:
+        sheet_path = resolve_sheet_file(sheet_ref)
+        sheet_key = f"{os.path.basename(sheet_path)}|{h_mode}|{loco}"
+        expected_files = [
+            os.path.join(OUT_PARTS, f"part_{race_slug}_{layer}_{arch_id}.png")
+            for layer in ("head", "torso", "arm_back", "arm_front", "lower_body")
+        ]
+
+        if (
+            arch_id == "kettenpanzerlaeufer"
+            and all(os.path.exists(p) for p in expected_files)
+            and arch_id in active_map
+        ):
+            for p in expected_files:
+                valid_paths.add(os.path.abspath(p))
+            continue
+
+        if (
+            cache.get(arch_id, {}).get("key") == sheet_key
+            and all(os.path.exists(p) for p in expected_files)
+            and arch_id in active_map
+        ):
+            for p in expected_files:
+                valid_paths.add(os.path.abspath(p))
+            continue
+
+        if session is None:
+            session = new_session("isnet-general-use")
+
+        print(f"[SLICE 3/4] {race_slug}/{arch_id} ({loco}, head={h_mode}) <- {os.path.basename(sheet_path)}")
+        saved, socket_entry = slice_and_rig_5layer_34_kit(
+            sheet_path,
             race_slug,
             arch_id,
             OUT_PARTS,
             session,
             head_mode=h_mode,
-            leg_mode=l_mode,
+            locomotion=loco,
         )
-        for layer, p in res.items():
+        active_map[arch_id] = socket_entry
+        cache[arch_id] = {"key": sheet_key}
+        lb = socket_entry["lower_body"]
+        print(
+            f"  -> Lower socket: hip=({lb['hipSocketX']}, {lb['hipSocketY']}), cupW={lb['cupOuterWidth']}"
+        )
+        for p in saved.values():
             valid_paths.add(os.path.abspath(p))
-            print(f"  -> Saved {os.path.basename(p)} ({os.path.getsize(p) // 1024} KB)")
+
+    sockets_doc["active5LayerArchetypes"] = active_map
+    with open(SOCKETS_JSON_PATH, "w", encoding="utf-8") as f:
+        json.dump(sockets_doc, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+    os.makedirs(os.path.dirname(MANIFEST_CACHE_PATH), exist_ok=True)
+    with open(MANIFEST_CACHE_PATH, "w", encoding="utf-8") as f:
+        json.dump(cache, f, indent=2)
 
     for existing in glob.glob(os.path.join(OUT_PARTS, "*.png")):
         if os.path.abspath(existing) not in valid_paths:
@@ -544,7 +652,9 @@ if __name__ == "__main__":
 
     total_kb = sum(os.path.getsize(p) for p in valid_paths) // 1024
     print(
-        f"\nDONE! Active Ashfall 5-Layer 3/4 sprites: {len(valid_paths)} ({total_kb} KB total, avg {total_kb // max(1, len(valid_paths))} KB/layer)."
+        f"\nDONE! Active Ashfall 5-Layer 3/4 sprites: {len(valid_paths)} ({len(active_map)} archetypes, {total_kb} KB total, avg {total_kb // max(1, len(valid_paths))} KB/layer)."
     )
 
 
+if __name__ == "__main__":
+    main()

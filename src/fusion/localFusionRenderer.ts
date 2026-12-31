@@ -136,8 +136,12 @@ export const MASTER_RIG_ARCHETYPES: ReadonlySet<string> = new Set(
   Object.keys(ACTIVE_34_ARCHETYPES)
 );
 
-/** Heads with long front-draping trunks/beards/tentacles that overlap in front of the Torso collar */
-const DRAPING_FRONT_HEAD_ARCHETYPES: ReadonlySet<string> = new Set(['elefant']);
+/** Heads with front-draping trunks/beards or floating ring/bell heads that skip collar-lip tenon trim */
+const DRAPING_FRONT_HEAD_ARCHETYPES: ReadonlySet<string> = new Set([
+  'floating',
+  'elefant',
+  'dorneneiche',
+]);
 
 export const TARGET_HIP_SOCKET_STAGE_X = rigSockets34Config.stageReceivers34.hipPelvis.x;
 export const TARGET_HIP_SOCKET_STAGE_Y = rigSockets34Config.stageReceivers34.hipPelvis.y;
