@@ -435,7 +435,7 @@ LOCOMOTION_META: Dict[str, Tuple[str, float, float, bool]] = {
 }
 
 
-def remove_tiny_disconnected_islands(rgba: np.ndarray) -> np.ndarray:
+def remove_tiny_disconnected_islands(rgba: np.ndarray, min_keep_area: int = 450) -> np.ndarray:
     mask = (rgba[:, :, 3] > 20).astype(np.uint8)
     nl, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
     if nl > 2:
@@ -443,7 +443,7 @@ def remove_tiny_disconnected_islands(rgba: np.ndarray) -> np.ndarray:
         out = rgba.copy()
         for i in range(1, nl):
             area = int(stats[i, cv2.CC_STAT_AREA])
-            if area < 900 and area < max_area * 0.08:
+            if area < min_keep_area and area < max_area * 0.05:
                 out[labels == i] = 0
         return out
     return rgba
@@ -508,7 +508,9 @@ def slice_and_rig_5layer_34_kit(
             rigged_rgba = rig_legs_quadrant(clean_rgba, leg_mode=leg_mode)
             hx, hy, cw = measure_collar_socket(rigged_rgba, locomotion=locomotion)
 
-        rigged_rgba = remove_tiny_disconnected_islands(rigged_rgba)
+        rigged_rgba = remove_tiny_disconnected_islands(
+            rigged_rgba, min_keep_area=110 if layer == "head" else 450
+        )
         save_slim_rgba_png(rigged_rgba, out_path)
         saved[layer] = out_path
 
@@ -563,7 +565,7 @@ def slice_and_rig_5layer_34_kit(
 
 
 # ============================================================================
-# ACTIVE ASHFALL 5-LAYER 3/4-RIGHT REGISTRY
+# ACTIVE ASHFALL 5-LAYER 3/4-RIGHT REGISTRY — ALL 10 FACTIONS (80/80 KITS)
 # (race_slug, archetype_id, jpg_prefix_or_filename, head_mode, locomotion)
 # ============================================================================
 ASHFALL_5LAYER_34_KITS: List[Tuple[str, str, str, str, str]] = [
@@ -639,6 +641,24 @@ ASHFALL_5LAYER_34_KITS: List[Tuple[str, str, str, str, str]] = [
     ("untot", "henkerwiedergaenger", "kit34_untot_henkerwiedergaenger_", "standard", "biped_34"),
     ("untot", "knochenkoloss", "kit34_untot_knochenkoloss_", "standard", "biped_34"),
     ("untot", "seuchenghul", "kit34_untot_seuchenghul_", "standard", "biped_34"),
+    # --- 9. Himmlisch (8/8) ---
+    ("himmlisch", "glockenwaechter", "kit34_himmlisch_glockenwaechter_", "standard", "hover_rings_smoke_34"),
+    ("himmlisch", "lichthirsch", "kit34_himmlisch_lichthirsch_", "standard", "quadruped_centaur_34"),
+    ("himmlisch", "porzellaneule", "kit34_himmlisch_porzellaneule_", "standard", "biped_34"),
+    ("himmlisch", "marmorkoloss", "kit34_himmlisch_marmorkoloss_", "standard", "biped_34"),
+    ("himmlisch", "sonnenphoenix", "kit34_himmlisch_sonnenphoenix_", "standard", "hover_rings_smoke_34"),
+    ("himmlisch", "alabastereinhorn", "kit34_himmlisch_alabastereinhorn_", "standard", "quadruped_centaur_34"),
+    ("himmlisch", "ophanimseraph", "kit34_himmlisch_ophanimseraph_", "standard", "hover_rings_smoke_34"),
+    ("himmlisch", "erzengelmonarch", "kit34_himmlisch_erzengelmonarch_", "standard", "biped_34"),
+    # --- 10. Dämonisch (8/8) ---
+    ("daemonisch", "spiegelimp", "kit34_daemonisch_spiegelimp_", "standard", "biped_34"),
+    ("daemonisch", "samtspinne", "kit34_daemonisch_samtspinne_", "standard", "arachnid_walker_34"),
+    ("daemonisch", "rauchthurifer", "kit34_daemonisch_rauchthurifer_", "standard", "hover_rings_smoke_34"),
+    ("daemonisch", "klingenhetzer", "kit34_daemonisch_klingenhetzer_", "standard", "biped_34"),
+    ("daemonisch", "schlundfuerst", "kit34_daemonisch_schlundfuerst_", "standard", "biped_34"),
+    ("daemonisch", "abgrundviper", "kit34_daemonisch_abgrundviper_", "standard", "serpentine_naga_34"),
+    ("daemonisch", "scharlachmarquis", "kit34_daemonisch_scharlachmarquis_", "standard", "biped_34"),
+    ("daemonisch", "finsternistyrann", "kit34_daemonisch_finsternistyrann_", "standard", "biped_34"),
 ]
 
 

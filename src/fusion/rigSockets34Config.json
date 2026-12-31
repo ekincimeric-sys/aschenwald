@@ -2816,6 +2816,678 @@
         "collarTaper": 1.0,
         "isHovering": false
       }
+    },
+    "glockenwaechter": {
+      "raceSlug": "himmlisch",
+      "locomotion": "hover_rings_smoke_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "hover_rings_smoke_34",
+        "hipSocketX": 255.5,
+        "hipSocketY": 117.8,
+        "cupOuterWidth": 135.0,
+        "massMultiplier": 1.14,
+        "collarTaper": 1.08,
+        "isHovering": true
+      }
+    },
+    "lichthirsch": {
+      "raceSlug": "himmlisch",
+      "locomotion": "quadruped_centaur_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "quadruped_centaur_34",
+        "hipSocketX": 290.5,
+        "hipSocketY": 126.0,
+        "cupOuterWidth": 97.0,
+        "massMultiplier": 1.35,
+        "collarTaper": 1.24,
+        "isHovering": false
+      }
+    },
+    "porzellaneule": {
+      "raceSlug": "himmlisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 260.0,
+        "hipSocketY": 113.5,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "marmorkoloss": {
+      "raceSlug": "himmlisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 252.0,
+        "hipSocketY": 102.6,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "sonnenphoenix": {
+      "raceSlug": "himmlisch",
+      "locomotion": "hover_rings_smoke_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "hover_rings_smoke_34",
+        "hipSocketX": 253.5,
+        "hipSocketY": 120.0,
+        "cupOuterWidth": 129.0,
+        "massMultiplier": 1.14,
+        "collarTaper": 1.08,
+        "isHovering": true
+      }
+    },
+    "alabastereinhorn": {
+      "raceSlug": "himmlisch",
+      "locomotion": "quadruped_centaur_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "quadruped_centaur_34",
+        "hipSocketX": 324.0,
+        "hipSocketY": 123.3,
+        "cupOuterWidth": 114.0,
+        "massMultiplier": 1.35,
+        "collarTaper": 1.24,
+        "isHovering": false
+      }
+    },
+    "ophanimseraph": {
+      "raceSlug": "himmlisch",
+      "locomotion": "hover_rings_smoke_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "hover_rings_smoke_34",
+        "hipSocketX": 252.0,
+        "hipSocketY": 138.5,
+        "cupOuterWidth": 134.0,
+        "massMultiplier": 1.14,
+        "collarTaper": 1.08,
+        "isHovering": true
+      }
+    },
+    "erzengelmonarch": {
+      "raceSlug": "himmlisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 255.0,
+        "hipSocketY": 117.5,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "spiegelimp": {
+      "raceSlug": "daemonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 257.0,
+        "hipSocketY": 112.3,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "samtspinne": {
+      "raceSlug": "daemonisch",
+      "locomotion": "arachnid_walker_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "arachnid_walker_34",
+        "hipSocketX": 251.5,
+        "hipSocketY": 136.6,
+        "cupOuterWidth": 131.0,
+        "massMultiplier": 1.34,
+        "collarTaper": 1.24,
+        "isHovering": false
+      }
+    },
+    "rauchthurifer": {
+      "raceSlug": "daemonisch",
+      "locomotion": "hover_rings_smoke_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "hover_rings_smoke_34",
+        "hipSocketX": 256.0,
+        "hipSocketY": 119.4,
+        "cupOuterWidth": 140.0,
+        "massMultiplier": 1.14,
+        "collarTaper": 1.08,
+        "isHovering": true
+      }
+    },
+    "klingenhetzer": {
+      "raceSlug": "daemonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 256.5,
+        "hipSocketY": 111.3,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "schlundfuerst": {
+      "raceSlug": "daemonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 247.0,
+        "hipSocketY": 110.9,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "abgrundviper": {
+      "raceSlug": "daemonisch",
+      "locomotion": "serpentine_naga_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "serpentine_naga_34",
+        "hipSocketX": 252.0,
+        "hipSocketY": 138.5,
+        "cupOuterWidth": 134.0,
+        "massMultiplier": 1.28,
+        "collarTaper": 1.2,
+        "isHovering": false
+      }
+    },
+    "scharlachmarquis": {
+      "raceSlug": "daemonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 257.5,
+        "hipSocketY": 109.1,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
+    },
+    "finsternistyrann": {
+      "raceSlug": "daemonisch",
+      "locomotion": "biped_34",
+      "head": {
+        "neckPlugX": 238.0,
+        "neckPlugY": 398.0,
+        "stageBox": {
+          "dx": 170,
+          "dy": 36,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false
+      },
+      "torso": {
+        "stageBox": {
+          "dx": 136,
+          "dy": 128,
+          "dw": 240,
+          "dh": 240
+        }
+      },
+      "arm_back": {
+        "shoulderSocketX": 156.0,
+        "shoulderSocketY": 138.0,
+        "stageScale": 0.44
+      },
+      "arm_front": {
+        "shoulderSocketX": 248.0,
+        "shoulderSocketY": 148.0,
+        "stageScale": 0.46
+      },
+      "lower_body": {
+        "locomotion": "biped_34",
+        "hipSocketX": 251.0,
+        "hipSocketY": 108.8,
+        "cupOuterWidth": 192.0,
+        "massMultiplier": 1.0,
+        "collarTaper": 1.0,
+        "isHovering": false
+      }
     }
   }
 }
