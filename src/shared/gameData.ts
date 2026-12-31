@@ -222,6 +222,15 @@ export const WORLD_IMAGES = {
   battleStage: battleStageImg,
 };
 
+export function resolvePublicAssetUrl(relativePath: string): string {
+  const rawBase =
+    (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ||
+    '/';
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const clean = relativePath.replace(/^\/+/, '');
+  return `${base}${clean}`;
+}
+
 export const SPRITE_ASSETS = {
   mechanisch: spriteEisenkieferImg,
   natuerlich: spriteMoosfangImg,
@@ -232,19 +241,19 @@ export const SPRITE_ASSETS = {
   himmlisch: spriteHimmlischImg,
   daemonisch: spriteDaemonischImg,
   biohacked: spriteBiohackedImg,
-  chimaerePreset: '/assets/aistudio/1797017218910_4ce892b7.png',
+  chimaerePreset: resolvePublicAssetUrl('assets/aistudio/1797017218910_4ce892b7.png'),
   alphaRelais: spriteAlphaRelaisImg,
 };
 
 export const CATALOG_SHEETS = {
-  natuerlich: '/assets/aistudio/1797033513860_adf4a538.png',
-  insekt: '/assets/aistudio/1797033497966_69bc6a2f.png',
-  mechanisch: '/assets/aistudio/1797033509889_9c874297.png',
-  untot: '/assets/aistudio/1797033494129_89fa6900.png',
-  pflanzlich: '/assets/aistudio/1797033504587_e8b02ac3.png',
-  biohacked: '/assets/aistudio/1797033501486_c47b472c.png',
-  himmlisch: '/assets/aistudio/1797033489840_22511d02.png',
-  daemonisch: '/assets/aistudio/1797033479712_a63d221d.png',
+  natuerlich: resolvePublicAssetUrl('assets/aistudio/1797033513860_adf4a538.png'),
+  insekt: resolvePublicAssetUrl('assets/aistudio/1797033497966_69bc6a2f.png'),
+  mechanisch: resolvePublicAssetUrl('assets/aistudio/1797033509889_9c874297.png'),
+  untot: resolvePublicAssetUrl('assets/aistudio/1797033494129_89fa6900.png'),
+  pflanzlich: resolvePublicAssetUrl('assets/aistudio/1797033504587_e8b02ac3.png'),
+  biohacked: resolvePublicAssetUrl('assets/aistudio/1797033501486_c47b472c.png'),
+  himmlisch: resolvePublicAssetUrl('assets/aistudio/1797033489840_22511d02.png'),
+  daemonisch: resolvePublicAssetUrl('assets/aistudio/1797033479712_a63d221d.png'),
 } as const;
 
 function sheetCellUrl(sheetPath: string, col: number, row: number): string {

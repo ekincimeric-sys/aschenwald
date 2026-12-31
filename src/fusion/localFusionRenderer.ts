@@ -60,14 +60,35 @@ export interface LoadedPartSprite {
 
 /**
  * Archetypes with complete 4-zone kits (`head`, `torso`, `arms`, `legs`) rigged onto
- * the canonical 512x512 Aschenwald Master-Rig socket grid.
+ * the canonical 512x512 Aschenwald Master-Rig v2 socket grid.
  */
 export const MASTER_RIG_ARCHETYPES: ReadonlySet<string> = new Set([
+  // Fraktion 1: Natürlich (8/8)
+  'fuchs',
+  'zebra',
+  'giraffe',
+  'schlange',
+  'nashorn',
+  'gorilla',
+  'loewe',
+  'elefant',
+  // Fraktion 2: Insekt (8/8)
+  'nachtmotte',
+  'ameisenloewe',
+  'tausendfuessler',
+  'hornisse',
+  'hirschkaefer',
+  'vogelspinne',
   'gottesanbeterin',
+  'skorpion',
+  // Flagships (Factions 3, 6, 8)
   'dorneneiche',
   'vampirfuerst',
   'wyverndrache',
 ]);
+
+/** Heads with long front-draping trunks/beards/tentacles that overlap in front of the Torso collar */
+const DRAPING_FRONT_HEAD_ARCHETYPES: ReadonlySet<string> = new Set(['elefant']);
 
 /**
  * Target stage coordinates where every Master-Rig leg's front V-collar closure locks onto the Torso waist
@@ -87,14 +108,28 @@ function computeCollarNormalizedLegScale(
 }
 
 /**
- * Explicit hip-socket anchors & collar-normalized locomotion profiles for all Master-Rig `legs` archetypes:
- * - `hipSocketX`: horizontal midpoint of the OUTER V-collar rim edges (immune to asymmetric 3/4 interior torchlight shadows!)
- * - `hipSocketY`: deep front V-notch seating line so the Torso's V-wedge completely closes the dark socket opening
- * - `stageScale`: normalized by actual `cupOuterWidth` * `massMultiplier` (~1.34x–1.38x for quadrupeds, tanks & arachnids)
- * - `collarTaper`: keeps the upper pelvis connector ring matched 1:1 to Torso waist width (~90px) while flaring smoothly into the massive mount below!
+ * Explicit hip-socket anchors & collar-normalized locomotion profiles for all Master-Rig v2 `legs` archetypes.
  */
 export const MASTER_RIG_LEG_CONFIGS: Readonly<Record<string, LegRigConfig>> = {
-  // Canonical Master-Rig Bipeds
+  // === Canonical Master-Rig Bipeds ===
+  fuchs: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  gorilla: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
+  loewe: {
+    locomotion: 'biped',
+    hipSocketX: 256,
+    hipSocketY: 115.0,
+    stageScale: 240 / 512,
+  },
   gottesanbeterin: {
     locomotion: 'biped',
     hipSocketX: 256,
@@ -119,38 +154,104 @@ export const MASTER_RIG_LEG_CONFIGS: Readonly<Record<string, LegRigConfig>> = {
     hipSocketY: 115.0,
     stageScale: 240 / 512,
   },
-  // Special 3/4-Front Non-Bipedal Master-Rig Lower Bodies
-  skorpion: {
-    locomotion: 'arachnid_insect',
-    // Outer V-collar [177..323] -> exact mid = 250.0 (w=146); V-notch closure @ y=148
-    hipSocketX: 250.0,
-    hipSocketY: 145.0,
-    stageScale: computeCollarNormalizedLegScale(146, 1.34), // ~0.808
-    collarTaper: 1.3,
+
+  // === Fraktion 1 (Natürlich): 3/4-Front Centaurs & Coiled Serpent Naga ===
+  zebra: {
+    locomotion: 'quadruped_centaur',
+    hipSocketX: 295.0,
+    hipSocketY: 118.0,
+    stageScale: computeCollarNormalizedLegScale(150, 1.32),
+    collarTaper: 1.28,
   },
-  hornisse: {
-    locomotion: 'hover_insect',
-    // Outer V-collar [171..322] -> mid = 248.5 (w=151); deep collar seat @ y=141
-    hipSocketX: 248.5,
-    hipSocketY: 141.0,
-    stageScale: computeCollarNormalizedLegScale(151, 1.06), // ~0.618
-    collarTaper: 1.05,
-    isHovering: true,
+  giraffe: {
+    // 3/4 front-left savanna centaur: V-collar on left (x=175), spotted hindquarters behind-right
+    locomotion: 'quadruped_centaur',
+    hipSocketX: 175.0,
+    hipSocketY: 98.0,
+    stageScale: computeCollarNormalizedLegScale(150, 1.32),
+    collarTaper: 1.28,
+  },
+  schlange: {
+    locomotion: 'serpentine_tailed',
+    hipSocketX: 256.0,
+    hipSocketY: 107.0,
+    stageScale: computeCollarNormalizedLegScale(182, 1.26),
+    collarTaper: 1.24,
+  },
+  nashorn: {
+    locomotion: 'quadruped_centaur',
+    hipSocketX: 296.0,
+    hipSocketY: 135.0,
+    stageScale: computeCollarNormalizedLegScale(152, 1.36),
+    collarTaper: 1.3,
   },
   elefant: {
     locomotion: 'quadruped_centaur',
-    // Outer V-collar [231..361] -> exact mid = 295.0 (w=130); V-notch closure @ y=167
     hipSocketX: 295.0,
     hipSocketY: 164.0,
-    stageScale: computeCollarNormalizedLegScale(130, 1.36), // ~0.921 (+42% vs old 0.65!)
+    stageScale: computeCollarNormalizedLegScale(130, 1.36),
     collarTaper: 1.3,
   },
+
+  // === Fraktion 2 (Insekt): Hovering Abdomens, Coiled Centipede & 6-8 Legged Arachnids ===
+  nachtmotte: {
+    locomotion: 'hover_insect',
+    hipSocketX: 248.5,
+    hipSocketY: 124.0,
+    stageScale: computeCollarNormalizedLegScale(147, 1.06),
+    collarTaper: 1.05,
+    isHovering: true,
+  },
+  ameisenloewe: {
+    locomotion: 'arachnid_insect',
+    hipSocketX: 246.0,
+    hipSocketY: 140.0,
+    stageScale: computeCollarNormalizedLegScale(144, 1.32),
+    collarTaper: 1.28,
+  },
+  tausendfuessler: {
+    locomotion: 'serpentine_tailed',
+    hipSocketX: 256.0,
+    hipSocketY: 107.0,
+    stageScale: computeCollarNormalizedLegScale(182, 1.26),
+    collarTaper: 1.24,
+  },
+  hornisse: {
+    locomotion: 'hover_insect',
+    hipSocketX: 248.5,
+    hipSocketY: 141.0,
+    stageScale: computeCollarNormalizedLegScale(151, 1.06),
+    collarTaper: 1.05,
+    isHovering: true,
+  },
+  hirschkaefer: {
+    locomotion: 'arachnid_insect',
+    hipSocketX: 246.0,
+    hipSocketY: 141.0,
+    stageScale: computeCollarNormalizedLegScale(142, 1.34),
+    collarTaper: 1.3,
+  },
+  vogelspinne: {
+    locomotion: 'arachnid_insect',
+    hipSocketX: 246.0,
+    hipSocketY: 141.0,
+    stageScale: computeCollarNormalizedLegScale(142, 1.34),
+    collarTaper: 1.3,
+  },
+  skorpion: {
+    locomotion: 'arachnid_insect',
+    hipSocketX: 250.0,
+    hipSocketY: 145.0,
+    stageScale: computeCollarNormalizedLegScale(146, 1.34),
+    collarTaper: 1.3,
+  },
+
+  // === Fraktion 4 (Mechanisch): 3/4-Front Caterpillar Tank Treads ===
   kettenpanzerlaeufer: {
     locomotion: 'tracked_mech',
-    // Outer V-collar [171..321] (mid=246) + swivel turret ring [196..304] (mid=250) -> 248.0 (w=150)
     hipSocketX: 248.0,
     hipSocketY: 146.0,
-    stageScale: computeCollarNormalizedLegScale(150, 1.38), // ~0.810 (+35% vs old 0.60!)
+    stageScale: computeCollarNormalizedLegScale(150, 1.38),
     collarTaper: 1.34,
   },
 };
@@ -256,7 +357,8 @@ function computeCanvasTightBounds(canvas: HTMLCanvasElement): OpaqueBounds {
 function buildMasterRigPartCanvas(
   img: HTMLImageElement,
   zone: BodyZoneId,
-  legRigConfig?: LegRigConfig
+  legRigConfig?: LegRigConfig,
+  partId?: string
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = FUSION_CANVAS_SIZE;
@@ -269,7 +371,8 @@ function buildMasterRigPartCanvas(
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
 
-  if (zone === 'head') {
+  const slug = partId?.split('_').pop() ?? '';
+  if (zone === 'head' && !DRAPING_FRONT_HEAD_ARCHETYPES.has(slug)) {
     try {
       const imgData = ctx.getImageData(0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
       const d = imgData.data;
@@ -610,7 +713,7 @@ export async function preloadPartSprite(
 
   const buildEntry = (img: HTMLImageElement, finalSrc: string): LoadedPartSprite => {
     if (masterRig) {
-      const preparedCanvas = buildMasterRigPartCanvas(img, zone, legRigConfig);
+      const preparedCanvas = buildMasterRigPartCanvas(img, zone, legRigConfig, partId);
       return {
         partId,
         zone,

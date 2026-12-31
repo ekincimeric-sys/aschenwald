@@ -27,6 +27,7 @@ import { autoCutoutPartToPngBlobAndUrl } from './localFusionAndInspectorUtils';
 import {
   getBundledCreatureAssetUrl,
   getBundledPartAssetUrl,
+  isBundledMasterRigV2PartAvailable,
   loadBundledSpielstandData,
   PART_SPRITE_ASSET_VERSION,
 } from './gameAssetsLoader';
@@ -744,11 +745,12 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
     ) {
       await new Promise<void>((resolve) => {
         const tx = db.transaction(
-          [STORE_PART_IMAGES, STORE_CHIMERA_IMAGES],
+          [STORE_PART_IMAGES, STORE_CHIMERA_IMAGES, STORE_CREATURE_IMAGES],
           'readwrite'
         );
         tx.objectStore(STORE_PART_IMAGES).clear();
         tx.objectStore(STORE_CHIMERA_IMAGES).clear();
+        tx.objectStore(STORE_CREATURE_IMAGES).clear();
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
       });
@@ -779,7 +781,9 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
       spriteCacheUpgraded
         ? Promise.resolve([])
         : readAllBlobEntriesFromStore(db, STORE_CHIMERA_IMAGES),
-      readAllBlobEntriesFromStore(db, STORE_CREATURE_IMAGES),
+      spriteCacheUpgraded
+        ? Promise.resolve([])
+        : readAllBlobEntriesFromStore(db, STORE_CREATURE_IMAGES),
     ]);
 
   db.close();
@@ -894,16 +898,24 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
         eqId &&
         ownedParts[eqId]?.unlocked &&
         BASE_PARTS_BY_ID.get(eqId)?.zone === z &&
-        Boolean(getCachedPartImageUrl(eqId))
+        isBundledMasterRigV2PartAvailable(eqId)
       ) {
         cleanEquipped[z] = eqId;
       } else {
-        const firstOwnedInZone = Object.values(ownedParts).find(
+        const firstV2OwnedInZone = Object.values(ownedParts).find(
           (entry) =>
             entry.unlocked &&
             BASE_PARTS_BY_ID.get(entry.partId)?.zone === z &&
-            Boolean(getCachedPartImageUrl(entry.partId))
+            isBundledMasterRigV2PartAvailable(entry.partId)
         );
+        const firstOwnedInZone =
+          firstV2OwnedInZone ??
+          Object.values(ownedParts).find(
+            (entry) =>
+              entry.unlocked &&
+              BASE_PARTS_BY_ID.get(entry.partId)?.zone === z &&
+              Boolean(getCachedPartImageUrl(entry.partId))
+          );
         cleanEquipped[z] = firstOwnedInZone?.partId ?? null;
       }
     }
@@ -1136,6 +1148,18 @@ export function planSmartChimeraCombinations(options: {
     if (!ownedParts[def.partId]?.unlocked) continue;
     if (!partImageRamCache.has(def.partId)) continue;
     ownedByZone[def.zone].push(def);
+  }
+
+  // Prioritize finished Master-Rig v2 sprites for Zufalls-Mix & Auto-Schmiede!
+  const v2Head = ownedByZone.head.filter((d) => isBundledMasterRigV2PartAvailable(d.partId));
+  const v2Torso = ownedByZone.torso.filter((d) => isBundledMasterRigV2PartAvailable(d.partId));
+  const v2Arms = ownedByZone.arms.filter((d) => isBundledMasterRigV2PartAvailable(d.partId));
+  const v2Legs = ownedByZone.legs.filter((d) => isBundledMasterRigV2PartAvailable(d.partId));
+  if (v2Head.length > 0 && v2Torso.length > 0 && v2Arms.length > 0 && v2Legs.length > 0) {
+    ownedByZone.head = v2Head;
+    ownedByZone.torso = v2Torso;
+    ownedByZone.arms = v2Arms;
+    ownedByZone.legs = v2Legs;
   }
 
   if (
