@@ -444,12 +444,11 @@ export function BestiaryModal({
     entry.dnaLabel?.includes('REINFORM') ||
     Boolean(entry.fieldTraits?.some((t) => t.includes('REINFORM')));
 
-  const starLabel = `${'★'.repeat(entry.stars)}${entry.awakening > 0 ? ` +${entry.awakening} Erweckt` : ''}`;
-  const genTitle = activeUrArchetypeId
-    ? `Ur-Kodex (${primaryRaceClean}) · ${starLabel}`
-    : entry.uid.startsWith('forged5_') || entry.isAiForged
-      ? `Kreaturen-Schmiede · ${starLabel}`
-      : `Grundrasse: ${primaryRaceClean} · ${starLabel}`;
+  const starLabel = `${'★'.repeat(entry.stars)}${entry.awakening > 0 ? ` +${entry.awakening}` : ''}`;
+  const genTitle = `${entry.name} · ${starLabel}`;
+  const subtitleLine = activeUrArchetypeId
+    ? `Ur-Kodex · ${primaryRaceClean} · ${entry.dnaLabel}`
+    : `${primaryRaceClean} · ${entry.dnaLabel}`;
 
   const headOrigin =
     BASE_SPECIES[entry.organSlots.head]?.name ??
@@ -495,12 +494,12 @@ export function BestiaryModal({
                 </h2>
                 {isPurebloodEntry && (
                   <span className="border border-[#5c3d14] bg-[#221a12] px-1.5 py-0.2 font-display text-[9px] font-bold tracking-wide text-[#fde047]">
-                    REINFORM (+15 % Alle Werte)
+                    REINFORM (+15 %)
                   </span>
                 )}
               </div>
               <p className="mt-0.5 truncate text-xs italic text-[#3b2e1e]">
-                Bestiarium-Studie: {entry.name} · {entry.dnaLabel}
+                {subtitleLine}
               </p>
             </div>
             <button
@@ -608,12 +607,12 @@ export function BestiaryModal({
                   }`}
                 >
                   <span>{mon.name}</span>
-                  {(mon.isAiForged || urCache?.allCached) && (
-                    <span className="border border-[#d4af63]/80 bg-[#142922] px-1 py-0.2 font-display text-[8px] font-bold text-[#6ee7b7]">
-                      {urCache ? '4/4' : '2D'}
+                  {urCache?.allCached && (
+                    <span className="border border-[#d4af63]/70 bg-[#142922] px-1 py-0.2 font-mono text-[8px] font-bold text-[#6ee7b7]">
+                      4/4
                     </span>
                   )}
-                  <span className="font-mono text-[9px] opacity-80">
+                  <span className="font-mono text-[9.5px] opacity-85">
                     {mon.stars}★{mon.awakening > 0 ? `+${mon.awakening}` : ''}
                   </span>
                 </button>
@@ -648,170 +647,115 @@ export function BestiaryModal({
         )}
 
         {/* ================================================================ */}
-        {/* 4-ZONE ANATOMICAL SPLIT (KOPF, RUMPF, ARME, BEINE) + 4 ARROWS    */}
+        {/* COMMANDING HERO PORTRAIT + NON-CROSSING MARGIN CALLOUTS          */}
         {/* ================================================================ */}
-        <div className="relative grid min-h-[218px] grid-cols-12 items-stretch gap-2 py-1 sm:min-h-[234px]">
-          <div className="z-10 col-span-5 grid grid-rows-4 items-center gap-1.5 pr-1.5 text-[10.5px] leading-snug text-[#1f170f] sm:text-[11.5px]">
-            {fourZoneNotes.map((note, idx) => (
-              <div key={`${note.title}_${idx}`}>
-                <p className="font-display font-bold underline decoration-[#231a10] decoration-1 underline-offset-2">
-                  {note.title}
-                </p>
-                <p className="mt-0.5 text-[#382b1c]">{note.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="relative z-20 col-span-7 flex flex-col items-center justify-center">
-            <div
-              data-testid="bestiary-badge-row"
-              className="mb-1 flex w-full max-w-[216px] flex-wrap items-center justify-between gap-1 sm:max-w-[226px]"
-            >
-              <div
-                data-testid="bestiary-race-badge"
-                className="flex items-center gap-1 border border-[#9b7a45]/90 bg-[#17120c]/92 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-[#fbbf24] shadow"
-              >
-                <span>{'★'.repeat(entry.stars)}</span>
-                <span className="text-[#e5d5b5]">· {primaryRaceClean}</span>
-              </div>
-
-              {entry.isAiForged && entry.imageUrl && (
-                <div
-                  data-testid="bestiary-type-badge"
-                  title="Lokale 2D-Chimäre aus der Kreaturen-Schmiede"
-                  className="flex items-center gap-1 border border-[#e5c171] bg-[#17120c]/95 px-1.5 py-0.5 font-display text-[8.5px] font-bold tracking-wide text-[#fde68a] shadow-md"
-                >
-                  <Sparkles className="h-2.5 w-2.5 shrink-0 text-[#fbbf24]" />
-                  <span>2D-Chimäre</span>
-                </div>
-              )}
-            </div>
-
+        <div className="relative flex flex-col items-center py-1.5">
+          <div className="relative flex w-full items-center justify-center">
             {resolvedEntryParts ? (
-              <div
-                data-testid="bestiary-chimera-stage"
-                className="flex aspect-square w-full max-w-[216px] items-center justify-center overflow-hidden bg-[#0c0907] shadow-[0_6px_18px_rgba(0,0,0,0.85)] sm:max-w-[226px]"
-              >
-                <ChimeraRenderer
-                  partIds={resolvedEntryParts}
-                  preferredUrls={{
-                    head: getCachedPartImageUrl(resolvedEntryParts.head),
-                    torso: getCachedPartImageUrl(resolvedEntryParts.torso),
-                    arms: getCachedPartImageUrl(resolvedEntryParts.arms),
-                    legs: getCachedPartImageUrl(resolvedEntryParts.legs),
-                  }}
-                  accentRace={primaryRaceClean}
-                  hasHighSetBonus={entry.stars >= 5 || entry.generation === 0}
-                  includeBackdrop
-                  includeFrame
-                  animated
-                  ariaLabel={`2D-Chimäre ${entry.name}`}
-                  className="h-full w-full object-contain"
-                />
+              <div className="relative flex w-full max-w-[336px] items-center justify-center px-6 sm:max-w-[368px] sm:px-7">
+                {/* Left-margin callout pins: I (Kopf) & III (Arme) — strictly horizontal, zero crossings */}
+                <div
+                  aria-hidden="true"
+                  data-testid="bestiary-pin-head"
+                  className="pointer-events-none absolute left-0 top-[21%] z-30 flex items-center"
+                >
+                  <span className="flex h-5 w-5 items-center justify-center border border-[#7c5e2c] bg-[#1a130b] font-display text-[9px] font-bold text-[#f3cf7a] shadow">
+                    I
+                  </span>
+                  <span className="h-[1.5px] w-7 bg-gradient-to-r from-[#b8924d] to-[#f3cf7a] shadow-sm sm:w-9" />
+                  <span className="h-1.5 w-1.5 rounded-full border border-[#16100a] bg-[#f3cf7a]" />
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  data-testid="bestiary-pin-arms"
+                  className="pointer-events-none absolute left-0 top-[54%] z-30 flex items-center"
+                >
+                  <span className="flex h-5 w-5 items-center justify-center border border-[#7c5e2c] bg-[#1a130b] font-display text-[9px] font-bold text-[#f3cf7a] shadow">
+                    III
+                  </span>
+                  <span className="h-[1.5px] w-7 bg-gradient-to-r from-[#b8924d] to-[#f3cf7a] shadow-sm sm:w-9" />
+                  <span className="h-1.5 w-1.5 rounded-full border border-[#16100a] bg-[#f3cf7a]" />
+                </div>
+
+                {/* Large Hero Portrait Stage (264x264 mobile / 288x288 sm+) */}
+                <div
+                  data-testid="bestiary-chimera-stage"
+                  className="relative flex aspect-square w-full max-w-[264px] items-center justify-center overflow-hidden bg-[#0c0907] shadow-[0_10px_28px_rgba(0,0,0,0.72)] sm:max-w-[288px]"
+                >
+                  <ChimeraRenderer
+                    partIds={resolvedEntryParts}
+                    preferredUrls={{
+                      head: getCachedPartImageUrl(resolvedEntryParts.head),
+                      torso: getCachedPartImageUrl(resolvedEntryParts.torso),
+                      arms: getCachedPartImageUrl(resolvedEntryParts.arms),
+                      legs: getCachedPartImageUrl(resolvedEntryParts.legs),
+                    }}
+                    accentRace={primaryRaceClean}
+                    hasHighSetBonus={entry.stars >= 5 || entry.generation === 0}
+                    includeBackdrop
+                    includeFrame
+                    animated
+                    ariaLabel={`Chimäre ${entry.name}`}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+
+                {/* Right-margin callout pins: II (Rumpf) & IV (Beine) — strictly horizontal, zero crossings */}
+                <div
+                  aria-hidden="true"
+                  data-testid="bestiary-pin-torso"
+                  className="pointer-events-none absolute right-0 top-[42%] z-30 flex items-center"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full border border-[#16100a] bg-[#f3cf7a]" />
+                  <span className="h-[1.5px] w-7 bg-gradient-to-l from-[#b8924d] to-[#f3cf7a] shadow-sm sm:w-9" />
+                  <span className="flex h-5 w-5 items-center justify-center border border-[#7c5e2c] bg-[#1a130b] font-display text-[9px] font-bold text-[#f3cf7a] shadow">
+                    II
+                  </span>
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  data-testid="bestiary-pin-legs"
+                  className="pointer-events-none absolute right-0 top-[79%] z-30 flex items-center"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full border border-[#16100a] bg-[#f3cf7a]" />
+                  <span className="h-[1.5px] w-7 bg-gradient-to-l from-[#b8924d] to-[#f3cf7a] shadow-sm sm:w-9" />
+                  <span className="flex h-5 w-5 items-center justify-center border border-[#7c5e2c] bg-[#1a130b] font-display text-[9px] font-bold text-[#f3cf7a] shadow">
+                    IV
+                  </span>
+                </div>
               </div>
             ) : null}
           </div>
 
-          {/* 4 Calibrated Antique-Gold & Dark-Bronze Callout Arrows */}
-          <svg
-            viewBox="0 0 400 240"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 z-30 h-full w-full"
-            aria-hidden="true"
+          {/* Calm, Noble 2x2 Parchment Anatomy Ledger matching Pins I–IV */}
+          <div
+            data-testid="bestiary-anatomy-ledger"
+            className="mt-2.5 grid w-full grid-cols-2 gap-1.5 text-[10.5px] leading-snug text-[#1f170f] sm:gap-2 sm:text-[11px]"
           >
-            <defs>
-              <marker
-                id="ink-arrow"
-                viewBox="0 0 10 10"
-                refX="7.5"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path
-                  d="M 1 1.5 L 8.5 5 L 1 8.5"
-                  fill="none"
-                  stroke="#120d08"
-                  strokeWidth="3.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M 1 1.5 L 8.5 5 L 1 8.5"
-                  fill="none"
-                  stroke="#f3cf7a"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </marker>
-            </defs>
-
-            <path
-              d="M 162 64 Q 210 72, 260 80"
-              fill="none"
-              stroke="#120d08"
-              strokeWidth="3.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 162 64 Q 210 72, 260 80"
-              fill="none"
-              stroke="#e5c171"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              markerEnd="url(#ink-arrow)"
-            />
-
-            <path
-              d="M 162 90 Q 238 86, 314 108"
-              fill="none"
-              stroke="#120d08"
-              strokeWidth="3.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 162 90 Q 238 86, 314 108"
-              fill="none"
-              stroke="#e5c171"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              markerEnd="url(#ink-arrow)"
-            />
-
-            <path
-              d="M 162 150 Q 196 146, 232 128"
-              fill="none"
-              stroke="#120d08"
-              strokeWidth="3.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 162 150 Q 196 146, 232 128"
-              fill="none"
-              stroke="#e5c171"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              markerEnd="url(#ink-arrow)"
-            />
-
-            <path
-              d="M 162 208 Q 222 214, 280 192"
-              fill="none"
-              stroke="#120d08"
-              strokeWidth="3.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 162 208 Q 222 214, 280 192"
-              fill="none"
-              stroke="#e5c171"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              markerEnd="url(#ink-arrow)"
-            />
-          </svg>
+            {fourZoneNotes.map((note, idx) => {
+              const roman = ['I', 'II', 'III', 'IV'][idx] ?? String(idx + 1);
+              return (
+                <div
+                  key={`${note.title}_${idx}`}
+                  className="border border-[#3b2e1e]/45 bg-[#cbb68f]/55 px-2 py-1.5"
+                >
+                  <div className="flex items-start gap-1.5">
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border border-[#5c431f] bg-[#221a12] font-display text-[8.5px] font-bold text-[#f3cf7a]">
+                      {roman}
+                    </span>
+                    <p className="font-display text-[10px] font-bold leading-tight text-[#16100a] sm:text-[10.5px]">
+                      {note.title}
+                    </p>
+                  </div>
+                  <p className="mt-1 pl-[22px] text-[10px] leading-snug text-[#382b1c]">
+                    {note.detail}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
 
           {/* Local 2D Canvas Re-Forge Loading Overlay */}
           {isRegeneratingAi && (
@@ -850,15 +794,13 @@ export function BestiaryModal({
                 {regenActionLabel}
               </p>
               <div className="mt-1.5 border border-[#d4af63]/80 bg-[#141c22] px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#fff3cf]">
-                {(regenElapsedMs / 1000).toFixed(1)} s · Lokale 2D-Layer-Engine (0 Calls)
+                {(regenElapsedMs / 1000).toFixed(1)} s
               </div>
             </div>
           )}
         </div>
 
-        {/* ================================================================ */}
-        {/* ACTION ROW BELOW PORTRAIT & ARROWS (ZERO OVERLAP WITH BEINE!)    */}
-        {/* ================================================================ */}
+        {/* Discreet Parchment Refresh Action */}
         <div className="mt-1.5 flex flex-wrap items-center justify-end gap-1.5">
           {activeUrArchetypeId && (
             <button
@@ -867,10 +809,10 @@ export function BestiaryModal({
               onClick={() => {
                 void handleRefreshUrCodexLocalParts();
               }}
-              className="flex min-h-[34px] flex-1 items-center justify-center gap-1.5 border border-[#1d160e] bg-gradient-to-b from-[#493616] to-[#241909] px-3 py-1 text-center font-display text-[10px] font-bold tracking-wide text-[#fff3cf] shadow hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:text-[10.5px]"
+              className="flex min-h-[30px] items-center justify-center gap-1 border border-[#3b2e1e]/60 bg-[#bfa982] px-2.5 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#1f170f] hover:bg-[#b59f79] active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
             >
-              <Sparkles className="h-3 w-3 shrink-0 text-[#fbbf24]" />
-              <span>4 lokale PNG-Teile prüfen (0 Calls)</span>
+              <Sparkles className="h-3 w-3 shrink-0 text-[#5c3d14]" />
+              <span>Bauteile prüfen</span>
             </button>
           )}
 
@@ -880,14 +822,14 @@ export function BestiaryModal({
             onClick={() => {
               void handleRegenerateLocalFusion();
             }}
-            className="flex min-h-[34px] flex-1 items-center justify-center gap-1.5 border border-[#1d160e] bg-gradient-to-b from-[#3a2a16] to-[#21170c] px-3 py-1 text-center font-display text-[10px] font-bold tracking-wide text-[#fde68a] shadow transition-transform hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:text-[10.5px]"
+            className="flex min-h-[30px] items-center justify-center gap-1 border border-[#3b2e1e]/60 bg-[#bfa982] px-2.5 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#1f170f] transition-colors hover:bg-[#b59f79] active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
           >
             <RefreshCw
-              className={`h-3 w-3 shrink-0 text-[#fbbf24] ${
+              className={`h-3 w-3 shrink-0 text-[#4a3210] ${
                 isRegeneratingAi ? 'animate-spin' : ''
               }`}
             />
-            <span>2D-FUSION LOKAL NEU RENDERN (0 API-CALLS)</span>
+            <span>Porträt neu binden</span>
           </button>
         </div>
 
