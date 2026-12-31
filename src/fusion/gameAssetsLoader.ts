@@ -88,8 +88,8 @@ export function getLoadedSpielstandData(): BundledSpielstandDocument | null {
   return cachedDocument;
 }
 
-/** Version tag for Aschenwald Master-Rig v2 modular cutouts (busts stale browser/IndexedDB caches). */
-export const PART_SPRITE_ASSET_VERSION = 'master-rig-v2';
+/** Version tag for Aschenwald Master-Rig v3 modular cutouts & mount proportions (busts stale browser/IndexedDB caches). */
+export const PART_SPRITE_ASSET_VERSION = 'master-rig-v3';
 
 /**
  * Returns the static local PNG URL in `public/assets/parts/` for a given `partId`.

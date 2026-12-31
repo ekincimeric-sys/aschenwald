@@ -23,12 +23,18 @@ export type LegLocomotionType =
 
 export interface LegRigConfig {
   locomotion: LegLocomotionType;
-  /** X coordinate (in 512x512 sprite space) of the upward hollow V-pelvis socket cup center */
+  /** X coordinate (in 512x512 sprite space) of the outer V-pelvis collar midpoint */
   hipSocketX: number;
-  /** Y coordinate (in 512x512 sprite space) of the upward hollow V-pelvis socket cup center */
+  /** Y coordinate (in 512x512 sprite space) of the deep front V-collar seating line */
   hipSocketY: number;
-  /** Base stage scale (relative to 512x512) matching socket rim width to Torso V-waist */
+  /** Base stage scale (relative to 512x512) including heroic war-mount mass multiplier */
   stageScale: number;
+  /**
+   * Optional horizontal connector taper (`>= 1.0`) applied ONLY to the upper V-pelvis collar rim
+   * (`y < hipSocketY + 48`), keeping the top waist joint locked to ~90px Torso waist width while
+   * the lower mount body (elephant, tank treads, scorpion legs) stays at full 1.34x-1.38x scale!
+   */
+  collarTaper?: number;
   /** True for flying/hovering insect abdomens that float above the ground shadow pad */
   isHovering?: boolean;
 }
@@ -63,65 +69,89 @@ export const MASTER_RIG_ARCHETYPES: ReadonlySet<string> = new Set([
   'wyverndrache',
 ]);
 
-/** Target stage coordinates where every Master-Rig leg's hollow V-pelvis socket locks onto the Torso waist */
+/**
+ * Target stage coordinates where every Master-Rig leg's front V-collar closure locks onto the Torso waist
+ * (`y = 322` seats the wide Torso waist belt 10px deeper into the V-pelvis cup, sealing 100% of the dark socket bowl).
+ */
 export const TARGET_HIP_SOCKET_STAGE_X = 256;
-export const TARGET_HIP_SOCKET_STAGE_Y = 318;
+export const TARGET_HIP_SOCKET_STAGE_Y = 322;
+
+/** Canonical stage width (px) of a 1.0x pelvis collar matching Master-Rig Torso waist (~86-92px) */
+const BASE_PELVIS_COLLAR_STAGE_WIDTH = 88;
+
+function computeCollarNormalizedLegScale(
+  cupOuterWidth512: number,
+  massMultiplier: number
+): number {
+  return (BASE_PELVIS_COLLAR_STAGE_WIDTH / cupOuterWidth512) * massMultiplier;
+}
 
 /**
- * Explicit hip-socket anchors & locomotion profiles for all Master-Rig `legs` archetypes
- * (bipeds, 3/4-front quadruped centaurs, arachnids, hovering insect abdomens, caterpillar treads).
+ * Explicit hip-socket anchors & collar-normalized locomotion profiles for all Master-Rig `legs` archetypes:
+ * - `hipSocketX`: horizontal midpoint of the OUTER V-collar rim edges (immune to asymmetric 3/4 interior torchlight shadows!)
+ * - `hipSocketY`: deep front V-notch seating line so the Torso's V-wedge completely closes the dark socket opening
+ * - `stageScale`: normalized by actual `cupOuterWidth` * `massMultiplier` (~1.34x–1.38x for quadrupeds, tanks & arachnids)
+ * - `collarTaper`: keeps the upper pelvis connector ring matched 1:1 to Torso waist width (~90px) while flaring smoothly into the massive mount below!
  */
 export const MASTER_RIG_LEG_CONFIGS: Readonly<Record<string, LegRigConfig>> = {
   // Canonical Master-Rig Bipeds
   gottesanbeterin: {
     locomotion: 'biped',
     hipSocketX: 256,
-    hipSocketY: 106.5,
+    hipSocketY: 115.0,
     stageScale: 240 / 512,
   },
   dorneneiche: {
     locomotion: 'biped',
     hipSocketX: 256,
-    hipSocketY: 106.5,
+    hipSocketY: 115.0,
     stageScale: 240 / 512,
   },
   vampirfuerst: {
     locomotion: 'biped',
     hipSocketX: 256,
-    hipSocketY: 106.5,
+    hipSocketY: 115.0,
     stageScale: 240 / 512,
   },
   wyverndrache: {
     locomotion: 'biped',
     hipSocketX: 256,
-    hipSocketY: 106.5,
+    hipSocketY: 115.0,
     stageScale: 240 / 512,
   },
   // Special 3/4-Front Non-Bipedal Master-Rig Lower Bodies
   skorpion: {
     locomotion: 'arachnid_insect',
-    hipSocketX: 247.4,
-    hipSocketY: 125.0,
-    stageScale: 0.6,
+    // Outer V-collar [177..323] -> exact mid = 250.0 (w=146); V-notch closure @ y=148
+    hipSocketX: 250.0,
+    hipSocketY: 145.0,
+    stageScale: computeCollarNormalizedLegScale(146, 1.34), // ~0.808
+    collarTaper: 1.3,
   },
   hornisse: {
     locomotion: 'hover_insect',
-    hipSocketX: 247.0,
-    hipSocketY: 125.0,
-    stageScale: 0.59,
+    // Outer V-collar [171..322] -> mid = 248.5 (w=151); deep collar seat @ y=141
+    hipSocketX: 248.5,
+    hipSocketY: 141.0,
+    stageScale: computeCollarNormalizedLegScale(151, 1.06), // ~0.618
+    collarTaper: 1.05,
     isHovering: true,
   },
   elefant: {
     locomotion: 'quadruped_centaur',
-    hipSocketX: 305.5,
-    hipSocketY: 148.0,
-    stageScale: 0.65,
+    // Outer V-collar [231..361] -> exact mid = 295.0 (w=130); V-notch closure @ y=167
+    hipSocketX: 295.0,
+    hipSocketY: 164.0,
+    stageScale: computeCollarNormalizedLegScale(130, 1.36), // ~0.921 (+42% vs old 0.65!)
+    collarTaper: 1.3,
   },
   kettenpanzerlaeufer: {
     locomotion: 'tracked_mech',
-    hipSocketX: 247.0,
-    hipSocketY: 125.0,
-    stageScale: 0.6,
+    // Outer V-collar [171..321] (mid=246) + swivel turret ring [196..304] (mid=250) -> 248.0 (w=150)
+    hipSocketX: 248.0,
+    hipSocketY: 146.0,
+    stageScale: computeCollarNormalizedLegScale(150, 1.38), // ~0.810 (+35% vs old 0.60!)
+    collarTaper: 1.34,
   },
 };
 
@@ -225,7 +255,8 @@ function computeCanvasTightBounds(canvas: HTMLCanvasElement): OpaqueBounds {
  */
 function buildMasterRigPartCanvas(
   img: HTMLImageElement,
-  zone: BodyZoneId
+  zone: BodyZoneId,
+  legRigConfig?: LegRigConfig
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = FUSION_CANVAS_SIZE;
@@ -257,6 +288,78 @@ function buildMasterRigPartCanvas(
         }
       }
       ctx.putImageData(imgData, 0, 0);
+    } catch {
+      // Ignore if pixel read is unavailable
+    }
+  } else if (
+    zone === 'legs' &&
+    legRigConfig?.collarTaper &&
+    legRigConfig.collarTaper > 1.01
+  ) {
+    try {
+      const taper = legRigConfig.collarTaper;
+      const cx = legRigConfig.hipSocketX;
+      const yFadeStart = legRigConfig.hipSocketY - 8;
+      const yFadeEnd = legRigConfig.hipSocketY + 52;
+      const maxRow = Math.min(FUSION_CANVAS_SIZE - 1, Math.ceil(yFadeEnd));
+      const COLLAR_RADIUS_DST = 68;
+
+      const srcImage = ctx.getImageData(0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
+      const dstImage = ctx.getImageData(0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
+      const src = srcImage.data;
+      const dst = dstImage.data;
+
+      for (let y = 0; y <= maxRow; y++) {
+        let rowTaper = taper;
+        if (y > yFadeStart) {
+          const u = Math.min(1, (y - yFadeStart) / (yFadeEnd - yFadeStart));
+          const t = 0.5 * (1 + Math.cos(Math.PI * u));
+          rowTaper = 1 + (taper - 1) * t;
+        }
+        const rowBase = y * FUSION_CANVAS_SIZE;
+        for (let x = 0; x < FUSION_CANVAS_SIZE; x++) {
+          const deltaDst = x - cx;
+          const absD = Math.abs(deltaDst);
+          const deltaSrc =
+            absD <= COLLAR_RADIUS_DST
+              ? deltaDst * rowTaper
+              : Math.sign(deltaDst) *
+                (COLLAR_RADIUS_DST * rowTaper + (absD - COLLAR_RADIUS_DST));
+          const xSrc = cx + deltaSrc;
+          const outIdx = (rowBase + x) * 4;
+
+          if (xSrc < 0 || xSrc >= FUSION_CANVAS_SIZE - 1) {
+            dst[outIdx] = 0;
+            dst[outIdx + 1] = 0;
+            dst[outIdx + 2] = 0;
+            dst[outIdx + 3] = 0;
+            continue;
+          }
+
+          const x0 = Math.floor(xSrc);
+          const fx = xSrc - x0;
+          const i0 = (rowBase + x0) * 4;
+          const i1 = i0 + 4;
+          const a0 = src[i0 + 3] / 255;
+          const a1 = src[i1 + 3] / 255;
+          const aOut = a0 * (1 - fx) + a1 * fx;
+
+          if (aOut <= 0.004) {
+            dst[outIdx] = 0;
+            dst[outIdx + 1] = 0;
+            dst[outIdx + 2] = 0;
+            dst[outIdx + 3] = 0;
+          } else {
+            const w0 = a0 * (1 - fx);
+            const w1 = a1 * fx;
+            dst[outIdx] = Math.round((src[i0] * w0 + src[i1] * w1) / aOut);
+            dst[outIdx + 1] = Math.round((src[i0 + 1] * w0 + src[i1 + 1] * w1) / aOut);
+            dst[outIdx + 2] = Math.round((src[i0 + 2] * w0 + src[i1 + 2] * w1) / aOut);
+            dst[outIdx + 3] = Math.round(aOut * 255);
+          }
+        }
+      }
+      ctx.putImageData(dstImage, 0, 0);
     } catch {
       // Ignore if pixel read is unavailable
     }
@@ -507,7 +610,7 @@ export async function preloadPartSprite(
 
   const buildEntry = (img: HTMLImageElement, finalSrc: string): LoadedPartSprite => {
     if (masterRig) {
-      const preparedCanvas = buildMasterRigPartCanvas(img, zone);
+      const preparedCanvas = buildMasterRigPartCanvas(img, zone, legRigConfig);
       return {
         partId,
         zone,
@@ -609,9 +712,9 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-// 640x640 overscan assembly buffers (+/- 64px margin around 512x512) so wide centaurs,
-// scorpion legs, or tall horns are NEVER prematurely clipped before Auto-Fit scales them in!
-const OVERSCAN_PAD = 64;
+// 832x832 overscan assembly buffers (+/- 160px margin around 512x512) so full-scale war-mounts,
+// wide scorpion legs, and tall horns are NEVER prematurely clipped before Auto-Fit scales them in!
+const OVERSCAN_PAD = 160;
 const OVERSCAN_CANVAS_SIZE = FUSION_CANVAS_SIZE + OVERSCAN_PAD * 2;
 
 let scratchCreatureCanvas: HTMLCanvasElement | null = null;
@@ -1105,7 +1208,14 @@ export function renderChimeraLayersToCanvas(
       const fitScale = Math.min(1.0, SAFE_W / uw, SAFE_H / uh);
 
       const silMidX = 0.5 * (minLeft + maxRight);
-      let offsetX = 256 - silMidX * fitScale;
+      const legMidX =
+        Number.isFinite(legLeft) && Number.isFinite(legRight)
+          ? 0.5 * (legLeft + legRight)
+          : silMidX;
+      // Center the full assembled Chimera bounding box in the gold frame, weighted gently
+      // toward heavy asymmetric quadruped/centaur lower-body mass so centaurs stand dead-balanced!
+      const visualMidX = 0.74 * silMidX + 0.26 * legMidX;
+      let offsetX = 256 - visualMidX * fitScale;
       if (minLeft * fitScale + offsetX < SAFE_LEFT) {
         offsetX = SAFE_LEFT - minLeft * fitScale;
       } else if (maxRight * fitScale + offsetX > SAFE_RIGHT) {
@@ -1132,7 +1242,7 @@ export function renderChimeraLayersToCanvas(
       const fittedShadowRight = rawShadowRight * fitScale + offsetX;
       const shadowCx = 0.5 * (fittedShadowLeft + fittedShadowRight);
       const shadowSpan = Math.max(96, fittedShadowRight - fittedShadowLeft);
-      const shadowRx = Math.min(206, shadowSpan * (isHovering ? 0.38 : 0.52));
+      const shadowRx = Math.min(214, shadowSpan * (isHovering ? 0.38 : 0.52));
 
       autoFit = {
         scale: fitScale,
@@ -1166,9 +1276,9 @@ export function renderChimeraLayersToCanvas(
     drawZoneOnCreature('legs');
     if (placements.legs && placements.torso) {
       const hipAoY = placements.torso.sprite.isMasterRig
-        ? 330
+        ? 328
         : placements.torso.cy + placements.torso.dh * 0.44;
-      drawJointAmbientOcclusion(cCtx, TARGET_HIP_SOCKET_STAGE_X, hipAoY, 74, 28, 0.58);
+      drawJointAmbientOcclusion(cCtx, TARGET_HIP_SOCKET_STAGE_X, hipAoY, 78, 30, 0.62);
     }
 
     // 1b. Legacy arms draw behind torso; Master-Rig ball-joint arms draw right into Torso's concave shoulder sockets
@@ -1223,7 +1333,7 @@ export function renderChimeraLayersToCanvas(
     // Step 2: Shared Directional Light & Ground-Bounce Grading across the ENTIRE unified silhouette
     cCtx.save();
     cCtx.globalCompositeOperation = 'source-atop';
-    const lightGrad = cCtx.createLinearGradient(88, 36, 412, 488);
+    const lightGrad = cCtx.createLinearGradient(88, 36, 430, 595);
     lightGrad.addColorStop(0, 'rgba(255, 226, 186, 0.11)');
     lightGrad.addColorStop(0.45, 'rgba(255, 240, 220, 0.0)');
     lightGrad.addColorStop(0.82, 'rgba(12, 9, 8, 0.2)');
@@ -1236,11 +1346,11 @@ export function renderChimeraLayersToCanvas(
       OVERSCAN_CANVAS_SIZE
     );
 
-    const floorBounce = cCtx.createLinearGradient(0, 390, 0, 512);
+    const floorBounce = cCtx.createLinearGradient(0, 400, 0, 595);
     floorBounce.addColorStop(0, 'rgba(234, 88, 12, 0)');
     floorBounce.addColorStop(1, 'rgba(234, 88, 12, 0.11)');
     cCtx.fillStyle = floorBounce;
-    cCtx.fillRect(-OVERSCAN_PAD, 380, OVERSCAN_CANVAS_SIZE, 180);
+    cCtx.fillRect(-OVERSCAN_PAD, 390, OVERSCAN_CANVAS_SIZE, 280);
     cCtx.restore();
 
     // Exit overscan translation so Step 3 operates in direct 640x640 buffer pixel coordinates
