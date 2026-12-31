@@ -84,6 +84,7 @@ export function PvpArenaModal({
                           partIds={mon.forgedPartIds}
                           accentRace={mon.primaryRace}
                           includeFrame={false}
+                          animated={false}
                           className="h-full w-full object-contain"
                         />
                       ) : null}

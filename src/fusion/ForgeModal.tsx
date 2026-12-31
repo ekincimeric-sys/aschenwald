@@ -55,7 +55,7 @@ import {
   ConceptArtWastelandBackdrop,
   RACE_FRAME_THEMES,
 } from '../shared/MonsterPortrait';
-import { ChimeraLayerCanvas } from './ChimeraLayerCanvas';
+import { ChimeraRenderer } from './ChimeraRenderer';
 import { clearDecodedPartSpriteCache } from './localFusionRenderer';
 
 export type ForgeScreenMode = 'forge' | 'pull';
@@ -1036,25 +1036,25 @@ export function KreaturenSchmiedeModal({
       {/* ==================================================================== */}
       {/* TOP BAR: BACK, TITLE, QUICK [💾 SPEICHERN] [📂 LADEN] & `⚙️` MENU    */}
       {/* ==================================================================== */}
-      <header className="relative z-20 flex shrink-0 flex-col items-center px-3 pt-2 pb-1">
-        <div className="flex w-full max-w-xl items-center justify-between gap-1.5">
+      <header className="relative z-20 flex shrink-0 flex-col items-center px-2.5 pt-2 pb-1 sm:px-3">
+        <div className="flex w-full max-w-xl items-center justify-between gap-1 sm:gap-1.5">
           <button
             type="button"
             disabled={isPullGenerating || isFusingAwakening || autoForgeRunning}
             onClick={onClose}
             aria-label="Zurück zur Karte"
-            className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center border border-[#8c7143]/80 bg-[#12181d]/90 text-[#e6cf9e] active:scale-95 disabled:opacity-45"
+            className="flex h-8 w-8 shrink-0 items-center justify-center border border-[#8c7143]/80 bg-[#12181d]/90 text-[#e6cf9e] active:scale-95 disabled:opacity-45 sm:min-h-[40px] sm:min-w-[40px]"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
 
-          <div className="relative flex min-w-0 flex-1 items-center justify-center border-y border-[#a68750]/75 bg-gradient-to-r from-transparent via-[#161d22] to-transparent py-1.5">
-            <h1 className="truncate font-display text-xs font-bold tracking-[0.12em] text-[#ebd096] sm:text-base">
+          <div className="relative flex min-w-0 flex-1 items-center justify-center border-y border-[#a68750]/75 bg-gradient-to-r from-transparent via-[#161d22] to-transparent px-1 py-1 sm:px-1.5 sm:py-1.5">
+            <h1 className="truncate font-display text-[10.5px] font-bold tracking-[0.04em] text-[#ebd096] sm:text-base sm:tracking-[0.12em]">
               KREATUREN-SCHMIEDE
             </h1>
           </div>
 
-          {/* Quick Header Buttons: 💾 SPEICHERN, 📂 LADEN & ⚙️ */}
+          {/* Quick Header Buttons: compact icon buttons on 390px mobile, full text on sm+ */}
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
@@ -1062,19 +1062,23 @@ export function KreaturenSchmiedeModal({
               onClick={() => {
                 void handleExportBackupJson();
               }}
+              aria-label="Spielstand speichern"
               title="1-Klick-Komplettsicherung in IndexedDB & chimera-spielstand.json herunterladen"
-              className="flex min-h-[40px] items-center justify-center gap-1 border border-[#e5c278] bg-gradient-to-b from-[#4c3715] to-[#241908] px-2 font-display text-[10.5px] font-bold tracking-wide text-[#fff3cf] shadow hover:brightness-110 active:scale-95 disabled:opacity-45 whitespace-nowrap"
+              className="flex h-8 w-8 items-center justify-center gap-1 border border-[#e5c278] bg-gradient-to-b from-[#4c3715] to-[#241908] px-1 font-display text-[10.5px] font-bold tracking-wide text-[#fff3cf] shadow hover:brightness-110 active:scale-95 disabled:opacity-45 whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:px-2"
             >
-              <span>💾 SPEICHERN</span>
+              <span>💾</span>
+              <span className="hidden sm:inline">SPEICHERN</span>
             </button>
 
             <label
+              aria-label="Spielstand laden"
               title="Große Savegame-JSON über FileReader direkt in IndexedDB laden"
-              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 border border-[#c9a96e] bg-gradient-to-b from-[#2b2110] to-[#171209] px-2 font-display text-[10.5px] font-bold tracking-wide text-[#fde68a] shadow hover:border-[#fbbf24] hover:brightness-110 active:scale-95 whitespace-nowrap ${
+              className={`flex h-8 w-8 cursor-pointer items-center justify-center gap-1 border border-[#c9a96e] bg-gradient-to-b from-[#2b2110] to-[#171209] px-1 font-display text-[10.5px] font-bold tracking-wide text-[#fde68a] shadow hover:border-[#fbbf24] hover:brightness-110 active:scale-95 whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:px-2 ${
                 isBusyBlocking ? 'pointer-events-none opacity-45' : ''
               }`}
             >
-              <span>📂 LADEN</span>
+              <span>📂</span>
+              <span className="hidden sm:inline">LADEN</span>
               <input
                 type="file"
                 accept=".json,application/json"
@@ -1094,10 +1098,11 @@ export function KreaturenSchmiedeModal({
                   playSfx('step', muted);
                   onOpenDevInspector();
                 }}
+                aria-label="DEV Teile prüfen"
                 title="DEV: Geladene Teile auf Schachbrett prüfen, Auto-Freisteller & alle 256 Bilder als ZIP exportieren"
-                className="flex min-h-[40px] items-center justify-center border border-[#6ee7b7]/80 bg-[#0f2920] px-2 font-mono text-[9.5px] font-bold text-[#a7f3d0] shadow hover:border-[#34d399] hover:brightness-110 active:scale-95 disabled:opacity-45 whitespace-nowrap"
+                className="flex h-8 items-center justify-center border border-[#6ee7b7]/80 bg-[#0f2920] px-1.5 font-mono text-[9px] font-bold text-[#a7f3d0] shadow hover:border-[#34d399] hover:brightness-110 active:scale-95 disabled:opacity-45 whitespace-nowrap sm:min-h-[40px] sm:px-2 sm:text-[9.5px]"
               >
-                <span className="sm:hidden">DEV: Prüfen</span>
+                <span className="sm:hidden">DEV</span>
                 <span className="hidden sm:inline">
                   DEV: Geladene Teile prüfen
                 </span>
@@ -1113,9 +1118,9 @@ export function KreaturenSchmiedeModal({
               }}
               aria-label="Archiv, 256-Teile-Status und Einstellungen"
               title="Lokales 256-Teile-Archiv, Backup & Frischer Schmiede-Start"
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center border border-[#7d643d]/75 bg-[#12181d]/90 text-[#cbb489] transition-colors hover:border-[#ebd096] hover:text-[#ebd096] active:scale-95 disabled:opacity-45"
+              className="flex h-8 w-8 items-center justify-center border border-[#7d643d]/75 bg-[#12181d]/90 text-[#cbb489] transition-colors hover:border-[#ebd096] hover:text-[#ebd096] active:scale-95 disabled:opacity-45 sm:min-h-[40px] sm:min-w-[40px]"
             >
-              <Settings className="h-4 w-4" />
+              <Settings className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
           </div>
         </div>
@@ -1444,13 +1449,39 @@ export function KreaturenSchmiedeModal({
         </div>
       ) : (
         /* ================================================================== */
-        /* MODE 2: ⚒️ SCHMIEDE (ONLY PULLED PARTS + REINFORM + FUSION)        */
+        /* MODE 2: ⚒️ SCHMIEDE — CLEAN VERTICAL MOBILE LAYOUT (ZERO OVERLAP!) */
+        /* a) Freistehendes Status-Badge                                      */
+        /* b) Große Live-Vorschau-Bühne (>=264px) + Set-Bonus & Stats         */
+        /* c) 4-Spalten-Grid (KOPF, RUMPF, ARME, BEINE) mit Thumbnails        */
+        /* d) Gezogene Teile-Leiste + KREATUR ERWECKEN + Zufalls-/Auto-Tools  */
         /* ================================================================== */
-        <div className="pb-safe relative z-10 mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col justify-between px-3 pb-2">
-          {/* UPPER / CENTER ARENA: ALTAR PREVIEW CANVAS + 4 ZONE CALLOUT BUTTONS */}
-          <div className="relative flex min-h-0 flex-1 items-center justify-center py-0.5">
-            <div className="relative flex aspect-square h-full max-h-[43dvh] max-w-full items-center justify-center sm:max-h-[45dvh]">
-              <ChimeraLayerCanvas
+        <div
+          data-testid="forge-scroll-container"
+          className="pb-safe relative z-10 mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col gap-2.5 overflow-y-auto px-3 pt-1 pb-4"
+        >
+          {/* (a) FREISTEHENDES STATUS-BADGE OBEN (KEINE ÜBERLAPPUNG!) */}
+          <div
+            data-testid="forge-status-badge"
+            className="flex shrink-0 flex-wrap items-center justify-center gap-1.5"
+          >
+            <span className="inline-flex items-center gap-1.5 border border-[#6ee7b7]/75 bg-[#0f261f] px-2.5 py-1 font-mono text-[10px] font-bold tracking-wide text-[#6ee7b7] shadow-sm">
+              <Sparkles className="h-3 w-3 shrink-0 text-[#34d399]" />
+              <span>
+                {isCurrentComboAlreadyCached
+                  ? '2D-CHIMÄRE IM CACHE BEREIT · 0 API-CALLS'
+                  : '2D-FUSIONS-ENGINE AKTIV · 0 API-CALLS'}
+              </span>
+            </span>
+          </div>
+
+          {/* (b) GROSSE, FREIE LIVE-VORSCHAU-BÜHNE (MIND. 264px HOCH!) + SET-BONUS */}
+          <section
+            data-testid="forge-preview-stage"
+            aria-label="Live-Vorschau der zusammengesetzten Chimäre"
+            className="flex shrink-0 flex-col items-center gap-2"
+          >
+            <div className="relative h-[272px] w-[272px] max-w-full shrink-0 overflow-hidden bg-[#0c0907] shadow-[0_10px_28px_rgba(0,0,0,0.85)] sm:h-[304px] sm:w-[304px]">
+              <ChimeraRenderer
                 partIds={equipped}
                 preferredUrls={{
                   head: equipped.head ? getCachedPartImageUrl(equipped.head) : null,
@@ -1466,256 +1497,163 @@ export function KreaturenSchmiedeModal({
                 )}
                 includeBackdrop
                 includeFrame
+                animated
                 onSelectZone={handleSelectCanvasZone}
                 className={`h-full w-full cursor-pointer object-contain transition-transform duration-200 ${
                   equipFlash ? 'scale-[1.02] brightness-110' : 'scale-100'
                 }`}
               />
-
-              {/* Top Altar Badges: Active Race Set Bonuses (2/3/4 Teile) & Local 2D Engine */}
-              <div className="pointer-events-none absolute top-2 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1">
-                {forgedPreview?.isPureblood ? (
-                  <div className="border-2 border-[#fde047] bg-gradient-to-r from-[#4d350c] via-[#6e4c11] to-[#4d350c] px-2.5 py-0.5 font-display text-[10px] font-bold tracking-wider text-[#fef08a] shadow-[0_0_16px_rgba(250,204,21,0.55)] whitespace-nowrap">
-                    ★ {forgedPreview.synergyLabel} ★
-                  </div>
-                ) : forgedPreview && forgedPreview.raceSetBonuses.length > 0 ? (
-                  <div className="flex flex-wrap items-center justify-center gap-1">
-                    {forgedPreview.raceSetBonuses.map((setBonus) => (
-                      <div
-                        key={setBonus.race}
-                        className="border border-[#fbbf24] bg-[#2a1c08]/95 px-2 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#fde68a] shadow whitespace-nowrap"
-                      >
-                        {setBonus.count}/4 {setBonus.race} · {setBonus.tierLabel}
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-                {isCurrentComboAlreadyCached && (
-                  <div className="border border-[#6ee7b7]/80 bg-[#132620]/95 px-2.5 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#6ee7b7] shadow whitespace-nowrap">
-                    2D-Chimäre im Cache bereit (0 API-Calls)
-                  </div>
-                )}
-              </div>
-
-              {/* Angled Golden SVG Pointer Lines */}
-              <svg
-                viewBox="0 0 512 512"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                aria-hidden="true"
-              >
-                <polyline
-                  points="116,96 142,96 176,134"
-                  fill="none"
-                  stroke={activeZone === 'head' ? '#ffd978' : '#9c804e'}
-                  strokeWidth={activeZone === 'head' ? '2.6' : '1.7'}
-                />
-                <circle
-                  cx="176"
-                  cy="134"
-                  r={activeZone === 'head' ? '4.5' : '3.2'}
-                  fill={activeZone === 'head' ? '#fff3c4' : '#c9a96e'}
-                />
-
-                <polyline
-                  points="396,136 368,136 336,172"
-                  fill="none"
-                  stroke={activeZone === 'torso' ? '#ffd978' : '#9c804e'}
-                  strokeWidth={activeZone === 'torso' ? '2.6' : '1.7'}
-                />
-                <circle
-                  cx="336"
-                  cy="172"
-                  r={activeZone === 'torso' ? '4.5' : '3.2'}
-                  fill={activeZone === 'torso' ? '#fff3c4' : '#c9a96e'}
-                />
-
-                <polyline
-                  points="114,228 134,228 158,254"
-                  fill="none"
-                  stroke={activeZone === 'arms' ? '#ffd978' : '#9c804e'}
-                  strokeWidth={activeZone === 'arms' ? '2.6' : '1.7'}
-                />
-                <circle
-                  cx="158"
-                  cy="254"
-                  r={activeZone === 'arms' ? '4.5' : '3.2'}
-                  fill={activeZone === 'arms' ? '#fff3c4' : '#c9a96e'}
-                />
-
-                <polyline
-                  points="396,298 370,298 340,334"
-                  fill="none"
-                  stroke={activeZone === 'legs' ? '#ffd978' : '#9c804e'}
-                  strokeWidth={activeZone === 'legs' ? '2.6' : '1.7'}
-                />
-                <circle
-                  cx="340"
-                  cy="334"
-                  r={activeZone === 'legs' ? '4.5' : '3.2'}
-                  fill={activeZone === 'legs' ? '#fff3c4' : '#c9a96e'}
-                />
-              </svg>
-
-              {/* 4 Direct Zone Callout Buttons */}
-              <AnatomyZoneBadge
-                label={`KOPF${equipped.head ? '' : ' •'}`}
-                active={activeZone === 'head'}
-                positionClass="left-0.5 top-[12%]"
-                onClick={() => {
-                  playSfx('step', muted);
-                  setActiveZone('head');
-                }}
-              />
-              <AnatomyZoneBadge
-                label={`RUMPF${equipped.torso ? '' : ' •'}`}
-                active={activeZone === 'torso'}
-                positionClass="right-0.5 top-[20%]"
-                onClick={() => {
-                  playSfx('step', muted);
-                  setActiveZone('torso');
-                }}
-              />
-              <AnatomyZoneBadge
-                label={`ARME${equipped.arms ? '' : ' •'}`}
-                active={activeZone === 'arms'}
-                positionClass="left-0.5 top-[38%]"
-                onClick={() => {
-                  playSfx('step', muted);
-                  setActiveZone('arms');
-                }}
-              />
-              <AnatomyZoneBadge
-                label={`BEINE${equipped.legs ? '' : ' •'}`}
-                active={activeZone === 'legs'}
-                positionClass="right-0.5 top-[52%]"
-                onClick={() => {
-                  playSfx('step', muted);
-                  setActiveZone('legs');
-                }}
-              />
             </div>
-          </div>
 
-          {/* ================================================================ */}
-          {/* BOTTOM TRAY: ZUFALLS-MIX & AUTO-SCHMIEDE + PULLED PARTS + AWAKEN */}
-          {/* ================================================================ */}
-          <div className="shrink-0">
-            {/* Random-Mix (0 Calls), Unused-Parts Toggle & Sequential ⚡ AUTO-SCHMIEDE */}
-            <div className="mb-1 space-y-1 border border-[#7d643d]/75 bg-[#10161b]/95 px-2 py-1.5">
-              {/* Row 1: 🎲 ZUFALLS-MIX (0 Calls) + Toggle "Bevorzuge noch unverbaute Teile" */}
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <button
-                  type="button"
-                  disabled={isBusyBlocking || totalOwnedPartTypes === 0}
-                  onClick={handleRandomMixZeroCalls}
-                  title="Legt sofort 4 zufällige gezogene Körperteile in Kopf, Rumpf, Arme und Beine (0 API-Calls)"
-                  className="flex min-h-[30px] items-center justify-center gap-1 border border-[#e5c278] bg-gradient-to-b from-[#543c16] to-[#291c08] px-2.5 font-display text-[10.5px] font-bold tracking-wide text-[#fff3cf] shadow hover:brightness-110 active:scale-95 disabled:opacity-40 whitespace-nowrap"
-                >
-                  <span>🎲 ZUFALLS-MIX (0 Calls)</span>
-                </button>
+            {/* Set-Bonus & Live-Stats Block direkt unter der Bühne (sauber im Flow) */}
+            <div
+              data-testid="forge-set-bonus-bar"
+              className="flex w-full flex-col items-center gap-1 border border-[#7d643d]/65 bg-[#11171c]/95 px-2.5 py-1.5 text-center"
+            >
+              {forgedPreview ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-center gap-1">
+                    <span className="font-display text-xs font-bold tracking-wide text-[#fff3cf]">
+                      {forgedPreview.name}
+                    </span>
+                    <span className="font-mono text-[10px] font-bold text-[#fbbf24]">
+                      {'★'.repeat(forgedPreview.stars)}
+                    </span>
+                  </div>
 
+                  {forgedPreview.isPureblood ? (
+                    <span className="border border-[#fde047] bg-[#3a2809] px-2 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#fef08a]">
+                      ★ {forgedPreview.synergyLabel} ★
+                    </span>
+                  ) : forgedPreview.raceSetBonuses.length > 0 ? (
+                    <div className="flex flex-wrap items-center justify-center gap-1">
+                      {forgedPreview.raceSetBonuses.map((setBonus) => (
+                        <span
+                          key={setBonus.race}
+                          className="border border-[#fbbf24]/85 bg-[#2a1c08] px-2 py-0.5 font-mono text-[9.5px] font-bold text-[#fde68a]"
+                        >
+                          {setBonus.summary}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="font-mono text-[9.5px] text-[#a8946e]">
+                      {forgedPreview.synergyLabel}
+                    </span>
+                  )}
+
+                  <p className="font-mono text-[10.5px] font-semibold tabular-nums text-[#cbb78f]">
+                    {forgedPreview.hp} LP
+                    {forgedPreview.totalBonusPct.hp > 0 && (
+                      <span className="text-[#6ee7b7]">
+                        {' '}
+                        (+{forgedPreview.totalBonusPct.hp}%)
+                      </span>
+                    )}{' '}
+                    · {forgedPreview.atk} ATK
+                    {forgedPreview.totalBonusPct.atk > 0 && (
+                      <span className="text-[#6ee7b7]">
+                        {' '}
+                        (+{forgedPreview.totalBonusPct.atk}%)
+                      </span>
+                    )}{' '}
+                    · {forgedPreview.def} DEF
+                    {forgedPreview.totalBonusPct.def > 0 && (
+                      <span className="text-[#6ee7b7]">
+                        {' '}
+                        (+{forgedPreview.totalBonusPct.def}%)
+                      </span>
+                    )}{' '}
+                    · {forgedPreview.spd} SPD
+                    {forgedPreview.totalBonusPct.spd > 0 && (
+                      <span className="text-[#6ee7b7]">
+                        {' '}
+                        (+{forgedPreview.totalBonusPct.spd}%)
+                      </span>
+                    )}{' '}
+                    · {forgedPreview.critChance}% Krit
+                  </p>
+                </>
+              ) : (
+                <p className="font-mono text-[10.5px] text-[#a8946e]">
+                  Wähle 4 gezogene Körperteile (Kopf, Rumpf, Arme &amp; Beine),
+                  um eine Chimäre zu erwecken
+                </p>
+              )}
+            </div>
+          </section>
+
+          {/* (c) 4 SLOT-BUTTONS ALS SAUBERES 4-SPALTEN-GRID (repeat(4, 1fr)) */}
+          <div
+            data-testid="forge-slot-grid"
+            className="grid shrink-0 grid-cols-4 gap-1.5"
+            style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}
+          >
+            {ALL_BODY_ZONES.map((zone) => {
+              const partId = equipped[zone];
+              const def = partId ? BASE_PARTS_BY_ID.get(partId) : undefined;
+              const owned = partId ? ownedParts[partId] : undefined;
+              const thumbUrl = partId ? getCachedPartImageUrl(partId) : null;
+              const isSelected = activeZone === zone;
+              const raceCode = def
+                ? (RACE_FRAME_THEMES[def.race]?.shortCode ?? def.race)
+                : null;
+
+              return (
                 <button
+                  key={zone}
                   type="button"
-                  role="switch"
-                  aria-checked={preferUnusedParts}
-                  disabled={isBusyBlocking}
+                  data-testid={`forge-slot-${zone}`}
                   onClick={() => {
                     playSfx('step', muted);
-                    setPreferUnusedParts((prev) => !prev);
+                    setActiveZone(zone);
                   }}
-                  title="Bevorzugt beim Zufalls-Mix und in der Auto-Schmiede gezogene Teile, die noch in keiner Kreatur unter MEINE WESEN verbaut wurden"
-                  className={`flex min-h-[30px] items-center gap-1.5 border px-2 py-0.5 text-left font-mono text-[10px] font-semibold transition-colors active:scale-[0.99] disabled:opacity-45 ${
-                    preferUnusedParts
-                      ? 'border-[#34d399]/75 bg-[#10261f] text-[#a7f3d0]'
-                      : 'border-[#5e4c30] bg-[#141b21] text-[#b9a47e]'
+                  className={`flex min-w-0 flex-col items-center gap-1 border p-1.5 transition-all active:scale-95 ${
+                    isSelected
+                      ? 'border-2 border-[#ffe08a] bg-gradient-to-b from-[#4a3615] to-[#231808] text-[#fff6d6] shadow-[0_0_14px_rgba(251,191,36,0.5)]'
+                      : 'border-[#7d643d]/80 bg-[#12181d]/95 text-[#cbb489] hover:border-[#c9a96e]'
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`relative inline-flex h-3.5 w-6 shrink-0 items-center border transition-colors ${
-                      preferUnusedParts
-                        ? 'border-[#6ee7b7] bg-[#065f46]'
-                        : 'border-[#7d643d] bg-[#0c1014]'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-2.5 w-2.5 bg-[#fff3cf] transition-transform ${
-                        preferUnusedParts ? 'translate-x-2.5' : 'translate-x-0.5'
-                      }`}
-                    />
-                  </span>
-                  <span className="truncate">
-                    Bevorzuge noch unverbaute Teile ({unusedStats.unusedCount})
-                  </span>
-                </button>
-              </div>
-
-              {/* Row 2: ⚡ AUTO-SCHMIEDE (1x, 3x, 5x Sequential Batch Fusion + Stopp + MEINE WESEN link) */}
-              <div className="flex flex-wrap items-center justify-between gap-1 border-t border-[#6b5635]/45 pt-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="flex items-center gap-1 font-display text-[10.5px] font-bold tracking-wide text-[#fbbf24] whitespace-nowrap">
-                    <Zap className="h-3 w-3 shrink-0 fill-[#fbbf24] text-[#fbbf24]" />
-                    <span>⚡ AUTO-SCHMIEDE</span>
+                  <span className="font-display text-[10px] font-bold tracking-[0.1em]">
+                    {ZONE_SHORT_LABELS[zone]}
                   </span>
 
-                  {onOpenBestiary && archiveState.gameSave.roster.length > 0 && (
-                    <button
-                      type="button"
-                      disabled={isBusyBlocking}
-                      onClick={() => onOpenBestiary()}
-                      title="Erweckte Kreaturen unter MEINE WESEN ansehen"
-                      className="flex min-h-[24px] items-center gap-1 border border-[#7d643d]/80 bg-[#172027] px-1.5 font-mono text-[9.5px] font-bold text-[#ebd096] hover:border-[#fbbf24] disabled:opacity-40 whitespace-nowrap"
-                    >
-                      <BookOpen className="h-2.5 w-2.5 shrink-0 text-[#fbbf24]" />
-                      <span>
-                        Wesen ({archiveState.gameSave.roster.length})
+                  <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden border border-[#9b7a45]/80 bg-[#120d09]">
+                    <ConceptArtWastelandBackdrop emberIntensity="subtle" />
+                    {thumbUrl ? (
+                      <img
+                        src={thumbUrl}
+                        alt={def?.partName ?? ZONE_SHORT_LABELS[zone]}
+                        referrerPolicy="no-referrer"
+                        className="relative z-10 h-full w-full object-contain p-0.5"
+                      />
+                    ) : (
+                      <span className="relative z-10 font-mono text-[9px] text-[#9c804e]">
+                        Leer
                       </span>
-                    </button>
-                  )}
-                </div>
+                    )}
+                    {raceCode && (
+                      <span className="pointer-events-none absolute top-0 left-0 z-20 bg-[#110c08]/90 px-1 font-mono text-[7px] font-bold text-[#e5c171]">
+                        {raceCode}
+                      </span>
+                    )}
+                  </div>
 
-                {autoForgeRunning ? (
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[10px] font-bold tabular-nums text-[#fde68a]">
-                      {autoForgeProgress
-                        ? `${autoForgeProgress.current}/${autoForgeProgress.total} (${(
-                            autoForgeElapsedMs / 1000
-                          ).toFixed(1)}s)`
-                        : 'Startet…'}
+                  <span className="w-full truncate text-center font-mono text-[8.5px] leading-tight text-[#ebd096]">
+                    {def ? def.archetypeName : 'Wählen…'}
+                  </span>
+                  {owned?.stars ? (
+                    <span className="font-mono text-[8px] leading-none text-[#fbbf24]">
+                      {'★'.repeat(owned.stars)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={handleStopAutoForge}
-                      disabled={autoForgeStopping}
-                      className="flex min-h-[26px] items-center gap-1 border border-[#f87171] bg-[#451318] px-2 font-display text-[10px] font-bold text-[#fecaca] hover:bg-[#5c1920] active:scale-95 disabled:opacity-60 whitespace-nowrap"
-                    >
-                      <Square className="h-2.5 w-2.5 fill-current" />
-                      <span>{autoForgeStopping ? 'Stoppt…' : 'Stopp'}</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1">
-                    {([1, 3, 5] as const).map((batchCount) => (
-                      <button
-                        key={batchCount}
-                        type="button"
-                        disabled={isBusyBlocking || !hasAllFourZonesOwned}
-                        onClick={() => {
-                          void handleStartAutoForge(batchCount);
-                        }}
-                        title={`Stellt ${batchCount} neue, noch nicht existierende 4er-Kombination${
-                          batchCount === 1 ? '' : 'en'
-                        } zusammen, setzt sie sofort lokal im 2D-Renderer zusammen (0 API-Calls) und speichert jede unter MEINE WESEN`}
-                        className="min-h-[27px] border border-[#d4af63] bg-gradient-to-b from-[#493412] to-[#241908] px-2 font-display text-[10px] font-bold text-[#fff3cf] shadow hover:border-[#fde047] hover:brightness-110 active:scale-95 disabled:opacity-40 whitespace-nowrap"
-                      >
-                        {batchCount}× Auto-Fusion
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
 
+          {/* (d) GEZOGENE TEILE-AUSWAHLLEISTE FÜR AKTIVEN SLOT */}
+          <div className="shrink-0">
             <div className="mb-1 flex items-center justify-center gap-2">
               <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#9e814d]/75 to-[#c9a96e]" />
               <span className="font-display text-[10.5px] font-bold tracking-widest text-[#ebd096]">
@@ -1725,8 +1663,7 @@ export function KreaturenSchmiedeModal({
               <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent via-[#9e814d]/75 to-[#c9a96e]" />
             </div>
 
-            {/* Horizontal 84x84 Selection Strip — EXCLUSIVELY Genuinely Pulled Parts! */}
-            <div className="flex min-h-[94px] items-center justify-start gap-2.5 overflow-x-auto border-y border-[#8c7143]/55 bg-[#0e1318]/90 px-2.5 py-1.5 sm:justify-center">
+            <div className="flex min-h-[96px] items-center justify-start gap-2.5 overflow-x-auto border-y border-[#8c7143]/55 bg-[#0e1318]/90 px-2.5 py-1.5">
               {pulledZoneCards.length === 0 ? (
                 <button
                   type="button"
@@ -1776,7 +1713,6 @@ export function KreaturenSchmiedeModal({
                         className="pointer-events-none absolute inset-[3px] h-[calc(100%-6px)] w-[calc(100%-6px)] object-contain"
                       />
 
-                      {/* Top Bar: Race Tag & Upgrade / FREI Badge */}
                       <div className="relative z-20 flex w-full items-center justify-between bg-gradient-to-b from-[#110c08]/95 via-[#110c08]/65 to-transparent px-1.5 pt-1 pb-1">
                         <span className="font-mono text-[7.5px] font-bold text-[#e5c171] drop-shadow">
                           {raceCode}
@@ -1792,7 +1728,6 @@ export function KreaturenSchmiedeModal({
                         ) : null}
                       </div>
 
-                      {/* Bottom Dark-Bronze Plaque: Stars & Truncated Part Name */}
                       <div className="relative z-20 w-full border-t border-[#9b7a45]/75 bg-[#150f0a]/92 px-1 py-0.5 text-center">
                         <span className="block font-mono text-[8.5px] leading-none tracking-tight text-[#fbbf24]">
                           {'★'.repeat(card.stars)}
@@ -1812,81 +1747,140 @@ export function KreaturenSchmiedeModal({
                 })
               )}
             </div>
+          </div>
 
-            {/* Live Stats + Race Set Bonus Readout + Monumental Golden "KREATUR ERWECKEN" Button */}
-            <div className="mt-1 flex flex-col items-center">
-              {forgedPreview ? (
-                <div className="flex max-w-full flex-col items-center gap-0.5 text-center">
-                  <p className="max-w-full truncate font-mono text-[10.5px] font-semibold tabular-nums text-[#cbb78f]">
-                    <span className="font-display font-bold text-[#fff3cf]">
-                      {forgedPreview.name}:
-                    </span>{' '}
-                    {forgedPreview.hp} LP
-                    {forgedPreview.totalBonusPct.hp > 0 && (
-                      <span className="text-[#6ee7b7]">
-                        {' '}
-                        (+{forgedPreview.totalBonusPct.hp}%)
-                      </span>
-                    )}{' '}
-                    · {forgedPreview.atk} ATK
-                    {forgedPreview.totalBonusPct.atk > 0 && (
-                      <span className="text-[#6ee7b7]">
-                        {' '}
-                        (+{forgedPreview.totalBonusPct.atk}%)
-                      </span>
-                    )}{' '}
-                    · {forgedPreview.def} DEF
-                    {forgedPreview.totalBonusPct.def > 0 && (
-                      <span className="text-[#6ee7b7]">
-                        {' '}
-                        (+{forgedPreview.totalBonusPct.def}%)
-                      </span>
-                    )}{' '}
-                    · {forgedPreview.spd} SPD
-                    {forgedPreview.totalBonusPct.spd > 0 && (
-                      <span className="text-[#6ee7b7]">
-                        {' '}
-                        (+{forgedPreview.totalBonusPct.spd}%)
-                      </span>
-                    )}
-                  </p>
-                  <p
-                    className={`max-w-full truncate font-mono text-[9.5px] ${
-                      forgedPreview.isPureblood
-                        ? 'font-bold text-[#fde047]'
-                        : forgedPreview.raceSetBonuses.length > 0
-                          ? 'font-semibold text-[#fde68a]'
-                          : 'text-[#a8946e]'
-                    }`}
-                  >
-                    {forgedPreview.synergyLabel} · Krit {forgedPreview.critChance} %
-                  </p>
-                </div>
-              ) : (
-                <p className="max-w-full truncate font-mono text-[10.5px] text-[#a8946e]">
-                  Wähle 4 gezogene Körperteile (Kopf, Rumpf, Arme &amp; Beine),
-                  um eine Chimäre zu erwecken
-                </p>
-              )}
+          {/* (e) MONUMENTALER KREATUR-ERWECKEN BUTTON */}
+          <div className="flex shrink-0 flex-col items-center">
+            <button
+              type="button"
+              data-testid="forge-awaken-btn"
+              disabled={isBusyBlocking || !forgedPreview}
+              onClick={() => {
+                void handleAwakenCreature();
+              }}
+              className="relative flex min-h-[46px] w-full max-w-[348px] items-center justify-center border-2 border-[#f2d28b] bg-gradient-to-b from-[#d1a758] via-[#a37930] to-[#6e4c17] px-6 font-display text-sm font-bold tracking-[0.12em] text-[#1a1104] shadow-[0_6px_22px_rgba(0,0,0,0.8)] whitespace-nowrap transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:text-base"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[3px] border border-[#2b1d07]/45"
+              />
+              <span className="relative z-10">
+                {isFusingAwakening
+                  ? 'VERSCHMELZUNG LÄUFT…'
+                  : 'KREATUR ERWECKEN'}
+              </span>
+            </button>
+          </div>
+
+          {/* (f) ZUFALLS-MIX & AUTO-SCHMIEDE WERKZEUGE */}
+          <div className="shrink-0 space-y-1.5 border border-[#7d643d]/75 bg-[#10161b]/95 px-2.5 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <button
+                type="button"
+                disabled={isBusyBlocking || totalOwnedPartTypes === 0}
+                onClick={handleRandomMixZeroCalls}
+                title="Legt sofort 4 zufällige gezogene Körperteile in Kopf, Rumpf, Arme und Beine (0 API-Calls)"
+                className="flex min-h-[32px] items-center justify-center gap-1 border border-[#e5c278] bg-gradient-to-b from-[#543c16] to-[#291c08] px-2.5 font-display text-[10.5px] font-bold tracking-wide text-[#fff3cf] shadow hover:brightness-110 active:scale-95 disabled:opacity-40 whitespace-nowrap"
+              >
+                <span>🎲 ZUFALLS-MIX (0 Calls)</span>
+              </button>
 
               <button
                 type="button"
-                disabled={isBusyBlocking || !forgedPreview}
+                role="switch"
+                aria-checked={preferUnusedParts}
+                disabled={isBusyBlocking}
                 onClick={() => {
-                  void handleAwakenCreature();
+                  playSfx('step', muted);
+                  setPreferUnusedParts((prev) => !prev);
                 }}
-                className="relative mt-1 flex min-h-[44px] w-full max-w-[336px] items-center justify-center border-2 border-[#f2d28b] bg-gradient-to-b from-[#d1a758] via-[#a37930] to-[#6e4c17] px-6 font-display text-sm font-bold tracking-[0.12em] text-[#1a1104] shadow-[0_6px_22px_rgba(0,0,0,0.8)] whitespace-nowrap transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[46px] sm:text-base"
+                title="Bevorzugt beim Zufalls-Mix und in der Auto-Schmiede gezogene Teile, die noch in keiner Kreatur unter MEINE WESEN verbaut wurden"
+                className={`flex min-h-[32px] items-center gap-1.5 border px-2 py-0.5 text-left font-mono text-[10px] font-semibold transition-colors active:scale-[0.99] disabled:opacity-45 ${
+                  preferUnusedParts
+                    ? 'border-[#34d399]/75 bg-[#10261f] text-[#a7f3d0]'
+                    : 'border-[#5e4c30] bg-[#141b21] text-[#b9a47e]'
+                }`}
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-[3px] border border-[#2b1d07]/45"
-                />
-                <span className="relative z-10">
-                  {isFusingAwakening
-                    ? 'VERSCHMELZUNG LÄUFT…'
-                    : 'KREATUR ERWECKEN'}
+                  className={`relative inline-flex h-3.5 w-6 shrink-0 items-center border transition-colors ${
+                    preferUnusedParts
+                      ? 'border-[#6ee7b7] bg-[#065f46]'
+                      : 'border-[#7d643d] bg-[#0c1014]'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-2.5 w-2.5 bg-[#fff3cf] transition-transform ${
+                      preferUnusedParts ? 'translate-x-2.5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </span>
+                <span className="truncate">
+                  Unverbaute Teile ({unusedStats.unusedCount})
                 </span>
               </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[#6b5635]/45 pt-1.5">
+              <div className="flex items-center gap-1.5">
+                <span className="flex items-center gap-1 font-display text-[10.5px] font-bold tracking-wide text-[#fbbf24] whitespace-nowrap">
+                  <Zap className="h-3 w-3 shrink-0 fill-[#fbbf24] text-[#fbbf24]" />
+                  <span>AUTO-SCHMIEDE</span>
+                </span>
+
+                {onOpenBestiary && archiveState.gameSave.roster.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={isBusyBlocking}
+                    onClick={() => onOpenBestiary()}
+                    title="Erweckte Kreaturen unter MEINE WESEN ansehen"
+                    className="flex min-h-[26px] items-center gap-1 border border-[#7d643d]/80 bg-[#172027] px-2 font-mono text-[9.5px] font-bold text-[#ebd096] hover:border-[#fbbf24] disabled:opacity-40 whitespace-nowrap"
+                  >
+                    <BookOpen className="h-2.5 w-2.5 shrink-0 text-[#fbbf24]" />
+                    <span>Wesen ({archiveState.gameSave.roster.length})</span>
+                  </button>
+                )}
+              </div>
+
+              {autoForgeRunning ? (
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-[10px] font-bold tabular-nums text-[#fde68a]">
+                    {autoForgeProgress
+                      ? `${autoForgeProgress.current}/${autoForgeProgress.total} (${(
+                          autoForgeElapsedMs / 1000
+                        ).toFixed(1)}s)`
+                      : 'Startet…'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleStopAutoForge}
+                    disabled={autoForgeStopping}
+                    className="flex min-h-[28px] items-center gap-1 border border-[#f87171] bg-[#451318] px-2 font-display text-[10px] font-bold text-[#fecaca] hover:bg-[#5c1920] active:scale-95 disabled:opacity-60 whitespace-nowrap"
+                  >
+                    <Square className="h-2.5 w-2.5 fill-current" />
+                    <span>{autoForgeStopping ? 'Stoppt…' : 'Stopp'}</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-1">
+                  {([1, 3, 5] as const).map((batchCount) => (
+                    <button
+                      key={batchCount}
+                      type="button"
+                      disabled={isBusyBlocking || !hasAllFourZonesOwned}
+                      onClick={() => {
+                        void handleStartAutoForge(batchCount);
+                      }}
+                      title={`Stellt ${batchCount} neue, noch nicht existierende 4er-Kombination${
+                        batchCount === 1 ? '' : 'en'
+                      } zusammen, setzt sie sofort lokal im 2D-Renderer zusammen (0 API-Calls) und speichert jede unter MEINE WESEN`}
+                      className="min-h-[28px] border border-[#d4af63] bg-gradient-to-b from-[#493412] to-[#241908] px-2 font-display text-[10px] font-bold text-[#fff3cf] shadow hover:border-[#fde047] hover:brightness-110 active:scale-95 disabled:opacity-40 whitespace-nowrap"
+                    >
+                      {batchCount}× Fusion
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -2488,31 +2482,5 @@ function PulledConceptArtCard({
 
       <ConceptArtBronzeFrameSvg tone={isFiveStar ? 'gold' : 'bronze'} />
     </div>
-  );
-}
-
-function AnatomyZoneBadge({
-  label,
-  active,
-  positionClass,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  positionClass: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`absolute z-10 flex min-h-[44px] min-w-[82px] items-center justify-center px-3 font-display text-xs font-bold tracking-[0.12em] transition-all active:scale-95 ${positionClass} ${
-        active
-          ? 'border-2 border-[#ffe08a] bg-gradient-to-b from-[#4f3a17] to-[#261a08] text-[#fff6d6] shadow-[0_0_18px_rgba(251,191,36,0.75)]'
-          : 'border border-[#9c804e] bg-[#12181d]/92 text-[#cbb489] hover:border-[#d6b87c] hover:text-[#f5e4be]'
-      }`}
-    >
-      <span>{label}</span>
-    </button>
   );
 }

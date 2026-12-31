@@ -22,17 +22,13 @@ import {
   UR_CHARACTERS_BY_ID,
 } from '../fusion/partCatalog';
 import {
-  CharacterCachedPartsStatus,
   fuseLocalChimera,
   getCachedChimeraImageUrl,
+  getCachedPartImageUrl,
   getCharacterCachedParts,
   resolveUrCharacterLocalParts,
 } from '../fusion/forgeArchiveStore';
-import {
-  ConceptArtBronzeFrameSvg,
-  ConceptArtWastelandBackdrop,
-  CutoutSprite,
-} from '../shared/MonsterPortrait';
+import { ChimeraRenderer } from '../fusion/ChimeraRenderer';
 
 interface BestiaryModalProps {
   roster: CreatureSpecimen[];
@@ -145,176 +141,6 @@ function resolveFourZoneAnatomyNotes(
   ];
 }
 
-function UrCodexAnatomyPreview({
-  characterParts,
-  creatureName,
-  stars,
-}: {
-  characterParts: CharacterCachedPartsStatus | null;
-  creatureName: string;
-  stars: 3 | 4 | 5;
-}) {
-  const headUrl = characterParts?.urls.head ?? null;
-  const torsoUrl = characterParts?.urls.torso ?? null;
-  const armsUrl = characterParts?.urls.arms ?? null;
-  const legsUrl = characterParts?.urls.legs ?? null;
-
-  return (
-    <div className="relative flex h-[212px] w-full flex-col items-center justify-between overflow-hidden bg-[#120e0b] p-2 shadow-[0_6px_18px_rgba(0,0,0,0.85)] sm:h-[226px]">
-      <ConceptArtWastelandBackdrop
-        emberIntensity={stars >= 5 ? 'high' : 'normal'}
-      />
-
-      {/* 4-Chamber Dark Bronze Reliquary Aligned with KOPF / ARME / RUMPF / BEINE Callout Arrows */}
-      <div className="relative z-10 grid h-[174px] w-full grid-rows-3 gap-1 sm:h-[188px]">
-        {/* Row 1: KOPF (Top Center) */}
-        <div className="relative mx-auto flex h-full w-[56%] items-center justify-center overflow-hidden border border-[#9b7a45]/75 bg-[#140f0b]/90">
-          <ConceptArtWastelandBackdrop emberIntensity="subtle" />
-          {headUrl ? (
-            <img
-              src={headUrl}
-              alt={`${creatureName} Kopf`}
-              referrerPolicy="no-referrer"
-              className="relative z-10 h-full w-full object-cover"
-            />
-          ) : (
-            <svg
-              viewBox="0 0 80 50"
-              className="relative z-10 h-full w-full opacity-80"
-              aria-hidden="true"
-            >
-              <path
-                d="M 24 10 Q 40 3 56 10 L 60 34 Q 40 45 20 34 Z"
-                fill="#241a12"
-                stroke="#d6b26a"
-                strokeWidth="1.4"
-              />
-              <circle cx="33" cy="24" r="2.2" fill="#f59e0b" />
-              <circle cx="47" cy="24" r="2.2" fill="#f59e0b" />
-            </svg>
-          )}
-          <span className="pointer-events-none absolute right-1 bottom-0.5 z-20 bg-[#120d09]/85 px-1 font-mono text-[7.5px] font-bold text-[#e5c171]">
-            KOPF
-          </span>
-        </div>
-
-        {/* Row 2: ARME (Left) & RUMPF (Right) */}
-        <div className="grid grid-cols-2 gap-1">
-          <div className="relative flex h-full w-full items-center justify-center overflow-hidden border border-[#9b7a45]/75 bg-[#140f0b]/90">
-            <ConceptArtWastelandBackdrop emberIntensity="subtle" />
-            {armsUrl ? (
-              <img
-                src={armsUrl}
-                alt={`${creatureName} Arme`}
-                referrerPolicy="no-referrer"
-                className="relative z-10 h-full w-full object-cover"
-              />
-            ) : (
-              <svg
-                viewBox="0 0 80 50"
-                className="relative z-10 h-full w-full opacity-80"
-                aria-hidden="true"
-              >
-                <path
-                  d="M 26 8 L 10 26 L 16 44 L 26 38 L 24 24 L 32 16 Z M 54 8 L 70 26 L 64 44 L 54 38 L 56 24 L 48 16 Z"
-                  fill="#241a12"
-                  stroke="#d6b26a"
-                  strokeWidth="1.3"
-                />
-              </svg>
-            )}
-            <span className="pointer-events-none absolute left-1 bottom-0.5 z-20 bg-[#120d09]/85 px-1 font-mono text-[7.5px] font-bold text-[#e5c171]">
-              ARME
-            </span>
-          </div>
-
-          <div className="relative flex h-full w-full items-center justify-center overflow-hidden border border-[#9b7a45]/75 bg-[#140f0b]/90">
-            <ConceptArtWastelandBackdrop emberIntensity="subtle" />
-            {torsoUrl ? (
-              <img
-                src={torsoUrl}
-                alt={`${creatureName} Rumpf`}
-                referrerPolicy="no-referrer"
-                className="relative z-10 h-full w-full object-cover"
-              />
-            ) : (
-              <svg
-                viewBox="0 0 80 50"
-                className="relative z-10 h-full w-full opacity-80"
-                aria-hidden="true"
-              >
-                <path
-                  d="M 20 8 Q 40 3 60 8 L 54 43 Q 40 47 26 43 Z"
-                  fill="#241a12"
-                  stroke="#d6b26a"
-                  strokeWidth="1.4"
-                />
-              </svg>
-            )}
-            <span className="pointer-events-none absolute right-1 bottom-0.5 z-20 bg-[#120d09]/85 px-1 font-mono text-[7.5px] font-bold text-[#e5c171]">
-              RUMPF
-            </span>
-          </div>
-        </div>
-
-        {/* Row 3: BEINE (Bottom Center) */}
-        <div className="relative mx-auto flex h-full w-[64%] items-center justify-center overflow-hidden border border-[#9b7a45]/75 bg-[#140f0b]/90">
-          <ConceptArtWastelandBackdrop emberIntensity="subtle" />
-          {legsUrl ? (
-            <img
-              src={legsUrl}
-              alt={`${creatureName} Beine`}
-              referrerPolicy="no-referrer"
-              className="relative z-10 h-full w-full object-cover"
-            />
-          ) : (
-            <svg
-              viewBox="0 0 80 50"
-              className="relative z-10 h-full w-full opacity-80"
-              aria-hidden="true"
-            >
-              <path
-                d="M 24 6 L 16 42 L 28 45 L 36 22 L 44 22 L 52 45 L 64 42 L 56 6 Z"
-                fill="#241a12"
-                stroke="#d6b26a"
-                strokeWidth="1.4"
-              />
-            </svg>
-          )}
-          <span className="pointer-events-none absolute right-1 bottom-0.5 z-20 bg-[#120d09]/85 px-1 font-mono text-[7.5px] font-bold text-[#e5c171]">
-            BEINE
-          </span>
-        </div>
-      </div>
-
-      {/* 4-Slot Cache Status Bar Inside Dark Bronze Card Footer */}
-      <div className="relative z-10 flex flex-wrap items-center justify-center gap-1 font-mono text-[8.5px] font-bold">
-        {(
-          [
-            ['Kopf', Boolean(headUrl)],
-            ['Rumpf', Boolean(torsoUrl)],
-            ['Arme', Boolean(armsUrl)],
-            ['Beine', Boolean(legsUrl)],
-          ] as const
-        ).map(([label, ready]) => (
-          <span
-            key={label}
-            className={`border px-1 py-0.2 ${
-              ready
-                ? 'border-[#c9a461] bg-[#1e170e] text-[#fde68a]'
-                : 'border-[#5c482c] bg-[#140f0b] text-[#9c8663]'
-            }`}
-          >
-            {label} {ready ? '✓' : '○'}
-          </span>
-        ))}
-      </div>
-
-      <ConceptArtBronzeFrameSvg tone={stars >= 5 ? 'gold' : 'bronze'} />
-    </div>
-  );
-}
-
 export function BestiaryModal({
   roster,
   ownedParts = {},
@@ -422,12 +248,9 @@ export function BestiaryModal({
     return UR_CHARACTERS_BY_ID.has(archId) ? archId : null;
   }, [entry]);
 
-  const activeUrCachedParts = useMemo(
-    () =>
-      activeUrArchetypeId
-        ? getCharacterCachedParts(activeUrArchetypeId)
-        : null,
-    [activeUrArchetypeId, cacheRefreshTick]
+  const resolvedEntryParts = useMemo(
+    () => (entry ? resolveCatalogPartIdsForSpecimen(entry).equipped : null),
+    [entry, cacheRefreshTick]
   );
 
   // Instant 0-API local Ur-Kodex parts verification & cache refresh
@@ -541,7 +364,7 @@ export function BestiaryModal({
                 Bestiarium · Schmiede-Archiv
               </h2>
               <p className="mt-0.5 text-xs italic text-[#3b2e1e]">
-                Deine erweckten KI-Chimären (0 erweckt)
+                Deine erweckten 2D-Chimären (0 erweckt)
               </p>
             </div>
             <button
@@ -787,7 +610,7 @@ export function BestiaryModal({
                   <span>{mon.name}</span>
                   {(mon.isAiForged || urCache?.allCached) && (
                     <span className="border border-[#d4af63]/80 bg-[#142922] px-1 py-0.2 font-display text-[8px] font-bold text-[#6ee7b7]">
-                      {urCache ? '4/4' : 'KI'}
+                      {urCache ? '4/4' : '2D'}
                     </span>
                   )}
                   <span className="font-mono text-[9px] opacity-80">
@@ -840,42 +663,53 @@ export function BestiaryModal({
           </div>
 
           <div className="relative z-20 col-span-7 flex flex-col items-center justify-center">
-            {entry.isAiForged && entry.imageUrl && (
+            <div
+              data-testid="bestiary-badge-row"
+              className="mb-1 flex w-full max-w-[216px] flex-wrap items-center justify-between gap-1 sm:max-w-[226px]"
+            >
               <div
-                title="Lokale 2D-Chimäre aus der Kreaturen-Schmiede"
-                className="absolute right-1.5 top-1.5 z-30 flex items-center gap-1 border border-[#e5c171] bg-[#17120c]/95 px-2 py-0.5 font-display text-[9.5px] font-bold tracking-wide text-[#fde68a] shadow-md"
+                data-testid="bestiary-race-badge"
+                className="flex items-center gap-1 border border-[#9b7a45]/90 bg-[#17120c]/92 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-[#fbbf24] shadow"
               >
-                <Sparkles className="h-3 w-3 shrink-0 text-[#fbbf24]" />
-                <span>2D-Chimäre</span>
+                <span>{'★'.repeat(entry.stars)}</span>
+                <span className="text-[#e5d5b5]">· {primaryRaceClean}</span>
               </div>
-            )}
 
-            {/* Rarity & Faction Plaque docked inside top-left corner of the Dark Bronze Concept Art Card */}
-            <div className="pointer-events-none absolute left-1.5 top-1.5 z-30 flex items-center gap-1 border border-[#9b7a45]/90 bg-[#17120c]/92 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#fbbf24] shadow">
-              <span>{'★'.repeat(entry.stars)}</span>
-              <span className="text-[#e5d5b5]">· {primaryRaceClean}</span>
+              {entry.isAiForged && entry.imageUrl && (
+                <div
+                  data-testid="bestiary-type-badge"
+                  title="Lokale 2D-Chimäre aus der Kreaturen-Schmiede"
+                  className="flex items-center gap-1 border border-[#e5c171] bg-[#17120c]/95 px-1.5 py-0.5 font-display text-[8.5px] font-bold tracking-wide text-[#fde68a] shadow-md"
+                >
+                  <Sparkles className="h-2.5 w-2.5 shrink-0 text-[#fbbf24]" />
+                  <span>2D-Chimäre</span>
+                </div>
+              )}
             </div>
 
-            {activeUrArchetypeId && !entry.imageUrl ? (
-              <UrCodexAnatomyPreview
-                characterParts={activeUrCachedParts}
-                creatureName={entry.name}
-                stars={entry.stars}
-              />
-            ) : (
-              <div className="flex w-full flex-1 items-center justify-center">
-                <CutoutSprite
-                  imageUrl={entry.imageUrl}
-                  specimen={entry}
-                  alt={entry.name}
-                  breathing
-                  framed
-                  frameTone={entry.stars >= 5 ? 'gold' : 'bronze'}
-                  glowTone="none"
-                  className="aspect-square h-[212px] w-full max-w-[226px] sm:h-[226px]"
+            {resolvedEntryParts ? (
+              <div
+                data-testid="bestiary-chimera-stage"
+                className="flex aspect-square w-full max-w-[216px] items-center justify-center overflow-hidden bg-[#0c0907] shadow-[0_6px_18px_rgba(0,0,0,0.85)] sm:max-w-[226px]"
+              >
+                <ChimeraRenderer
+                  partIds={resolvedEntryParts}
+                  preferredUrls={{
+                    head: getCachedPartImageUrl(resolvedEntryParts.head),
+                    torso: getCachedPartImageUrl(resolvedEntryParts.torso),
+                    arms: getCachedPartImageUrl(resolvedEntryParts.arms),
+                    legs: getCachedPartImageUrl(resolvedEntryParts.legs),
+                  }}
+                  accentRace={primaryRaceClean}
+                  hasHighSetBonus={entry.stars >= 5 || entry.generation === 0}
+                  includeBackdrop
+                  includeFrame
+                  animated
+                  ariaLabel={`2D-Chimäre ${entry.name}`}
+                  className="h-full w-full object-contain"
                 />
               </div>
-            )}
+            ) : null}
           </div>
 
           {/* 4 Calibrated Antique-Gold & Dark-Bronze Callout Arrows */}
@@ -915,14 +749,14 @@ export function BestiaryModal({
             </defs>
 
             <path
-              d="M 162 30 Q 222 18, 282 44"
+              d="M 162 64 Q 210 72, 260 80"
               fill="none"
               stroke="#120d08"
               strokeWidth="3.6"
               strokeLinecap="round"
             />
             <path
-              d="M 162 30 Q 222 18, 282 44"
+              d="M 162 64 Q 210 72, 260 80"
               fill="none"
               stroke="#e5c171"
               strokeWidth="1.8"
