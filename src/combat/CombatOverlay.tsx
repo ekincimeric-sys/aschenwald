@@ -1059,7 +1059,7 @@ export function CombatOverlay({
                     imageUrl={u.specimen.imageUrl}
                     specimen={u.specimen}
                     alt={u.specimen.name}
-                    flipHorizontal
+                    flipHorizontal={!u.specimen.forgedPartIds}
                     breathing={!isDead}
                     shaking={shakeUids.includes(u.specimen.uid)}
                     lungeDirection={lungeUid === u.specimen.uid ? 'right' : null}
@@ -1099,7 +1099,7 @@ export function CombatOverlay({
             })}
           </div>
 
-          {/* Right Side: 1-3 Enemy Monsters (Facing Left in Dark Bronze/Gold Concept Art Frames; Tap to Focus Target!) */}
+          {/* Right Side: 1-3 Enemy Monsters (Mirrored via scaleX(-1) for 3/4-right Altar Chimeras; Tap to Focus Target!) */}
           <div className="flex flex-col gap-1.5">
             {enemies.map((e) => {
               const isFocused = battle.selectedEnemyUid === e.specimen.uid;
@@ -1157,7 +1157,7 @@ export function CombatOverlay({
                     imageUrl={e.specimen.imageUrl}
                     specimen={e.specimen.isBoss ? undefined : e.specimen}
                     alt={e.specimen.name}
-                    flipHorizontal={false}
+                    flipHorizontal={Boolean(e.specimen.forgedPartIds)}
                     breathing={!isDead}
                     shaking={shakeUids.includes(e.specimen.uid)}
                     lungeDirection={lungeUid === e.specimen.uid ? 'left' : null}

@@ -67,6 +67,20 @@ export const RACE_FLAVOR_PROFILES: Record<RaceId, RaceFlavorProfile> = {
     accentHex: '#fb923c',
     setThemeName: 'Drachenglut',
   },
+  [RaceId.Himmlisch]: {
+    race: RaceId.Himmlisch,
+    primaryStat: 'def',
+    primaryStatLabel: 'DEF',
+    accentHex: '#fde68a',
+    setThemeName: 'Gloriolen-Wacht',
+  },
+  [RaceId.Daemonisch]: {
+    race: RaceId.Daemonisch,
+    primaryStat: 'atk',
+    primaryStatLabel: 'ATK',
+    accentHex: '#f43f5e',
+    setThemeName: 'Abgrund-Pakt',
+  },
 };
 
 export interface ActiveRaceSetBonus {

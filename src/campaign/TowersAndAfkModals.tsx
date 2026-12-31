@@ -195,6 +195,8 @@ const COUNTER_TIPS: Record<RaceId, string> = {
   [RaceId.Mechanisch]: 'Empfohlener Konter: Untot (+25 % Schaden)',
   [RaceId.Aquatisch]: 'Urgewalten-Dualität: Drakonisch (+30 % Schaden beidseitig)',
   [RaceId.Drakonisch]: 'Urgewalten-Dualität: Aquatisch (+30 % Schaden beidseitig)',
+  [RaceId.Himmlisch]: 'Sphären-Dualität: Dämonisch (+30 % Schaden beidseitig)',
+  [RaceId.Daemonisch]: 'Sphären-Dualität: Himmlisch (+30 % Schaden beidseitig)',
 };
 
 export function FactionTowersModal({

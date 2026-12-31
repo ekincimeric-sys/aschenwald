@@ -506,6 +506,24 @@ export const RACE_FRAME_THEMES: Record<RaceId, RaceFrameTheme> = {
     crestFill: '#132d2b',
     shortCode: 'BIO',
   },
+  [RaceId.Himmlisch]: {
+    bgGradTop: '#242118',
+    bgGradBottom: '#13110c',
+    outerStroke: '#ebd08a',
+    innerStroke: '#fef3c7',
+    accentGlow: '#fde68a',
+    crestFill: '#3b3016',
+    shortCode: 'HIM',
+  },
+  [RaceId.Daemonisch]: {
+    bgGradTop: '#241217',
+    bgGradBottom: '#12080b',
+    outerStroke: '#b94e63',
+    innerStroke: '#fb7185',
+    accentGlow: '#f43f5e',
+    crestFill: '#38101a',
+    shortCode: 'DÄM',
+  },
 };
 
 export interface MonsterCardProps {

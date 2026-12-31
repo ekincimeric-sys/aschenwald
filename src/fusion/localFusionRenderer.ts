@@ -1,10 +1,25 @@
 import { RaceId } from '../shared/gameData';
 import type { BodyZoneId } from './partCatalog';
 import { ZONE_SHORT_LABELS } from './partCatalog';
-import { getBundledPartAssetUrl } from './gameAssetsLoader';
+import {
+  getBundled5LayerAssetUrl,
+  getBundledPartAssetUrl,
+  isBundledMasterRigV2PartAvailable,
+} from './gameAssetsLoader';
 import { RACE_FLAVOR_PROFILES } from './statCalculator';
+import rigSockets34Config from './rigSockets34Config.json';
 
 export const FUSION_CANVAS_SIZE = 512;
+
+export type ChimeraFacingDirection = 'right' | 'left';
+
+export type ChimeraShaderOverlay =
+  | 'none'
+  | 'rarity_4star'
+  | 'rarity_5star'
+  | 'status_poison'
+  | 'status_burn'
+  | 'status_aegis';
 
 export interface OpaqueBounds {
   sx: number;
@@ -13,13 +28,28 @@ export interface OpaqueBounds {
   sh: number;
 }
 
+export interface StageBoxRect {
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
+}
+
 export type LegLocomotionType =
   | 'biped'
+  | 'biped_34'
   | 'arachnid_insect'
+  | 'arachnid_walker_34'
   | 'hover_insect'
+  | 'hover_rings_smoke_34'
   | 'quadruped_centaur'
+  | 'quadruped_centaur_34'
   | 'tracked_mech'
-  | 'serpentine_tailed';
+  | 'tracked_crawler_34'
+  | 'serpentine_tailed'
+  | 'serpentine_naga_34'
+  | 'root_canopy_34'
+  | 'tentacle_mantle_34';
 
 export interface LegRigConfig {
   locomotion: LegLocomotionType;
@@ -29,13 +59,9 @@ export interface LegRigConfig {
   hipSocketY: number;
   /** Base stage scale (relative to 512x512) including heroic war-mount mass multiplier */
   stageScale: number;
-  /**
-   * Optional horizontal connector taper (`>= 1.0`) applied ONLY to the upper V-pelvis collar rim
-   * (`y < hipSocketY + 48`), keeping the top waist joint locked to ~90px Torso waist width while
-   * the lower mount body (elephant, tank treads, scorpion legs) stays at full 1.34x-1.38x scale!
-   */
+  /** Optional horizontal connector taper (`>= 1.0`) applied to upper V-pelvis collar rim */
   collarTaper?: number;
-  /** True for flying/hovering insect abdomens that float above the ground shadow pad */
+  /** True for flying/hovering lower bodies (rings, smoke, jellyfish, phoenix, abdomens) */
   isHovering?: boolean;
 }
 
@@ -47,334 +73,114 @@ export interface LoadedPartSprite {
   bounds: OpaqueBounds;
   /** Tight bounding box (alpha > 20) inside preparedCanvas coordinate space for O(1) Auto-Fit */
   opaqueBounds: OpaqueBounds;
-  /** True when the sprite was generated & rigged on the canonical 512x512 Aschenwald Master-Rig */
+  /** True when the sprite renders on the canonical 512x512 Ashfall 5-Layer 3/4-Right Rig */
   isMasterRig: boolean;
-  /** Present on Master-Rig lower bodies (`legs`) for exact centaur/arachnid/hover/turret hip docking */
+  /** Present on lower bodies (`2_lower_body`) for exact centaur/arachnid/root/tracked/hover hip docking */
   legRigConfig?: LegRigConfig;
-  /**
-   * Prepared offscreen sprite with crisp outer silhouette, shared Aschenwald lighting grade,
-   * and anatomical joint seating.
-   */
+  /** Explicit stage box override from `rigSockets34Config.json` for `head` or `torso` */
+  stageBoxOverride?: StageBoxRect;
+  /** True for floating heads (halos, Ophanim rings) that should not trim neck tenon or draw neck plug */
+  isFloatingHead?: boolean;
+  /** Primary prepared offscreen sprite (`4_head`, `3_torso`, `2_lower_body`, or `5_arm_front` for `arms`) */
   preparedCanvas: HTMLCanvasElement;
+  /** Layer 5 (`5_arm_front`) stage placement computed from `rigSockets34Config.json` */
+  armFrontPlacement?: StageBoxRect;
+  /** Layer 1 (`1_arm_back`) prepared offscreen sprite behind torso & lower body */
+  backArmCanvas?: HTMLCanvasElement;
+  /** Tight bounding box of Layer 1 (`1_arm_back`) for Auto-Fit clamp */
+  backArmOpaqueBounds?: OpaqueBounds;
+  /** Layer 1 (`1_arm_back`) stage placement computed from `rigSockets34Config.json` */
+  armBackPlacement?: StageBoxRect;
 }
 
-/**
- * Archetypes with complete 4-zone kits (`head`, `torso`, `arms`, `legs`) rigged onto
- * the canonical 512x512 Aschenwald Master-Rig v2 socket grid.
- */
-export const MASTER_RIG_ARCHETYPES: ReadonlySet<string> = new Set([
-  // Fraktion 1: Natürlich (8/8)
-  'fuchs',
-  'zebra',
-  'giraffe',
-  'schlange',
-  'nashorn',
-  'gorilla',
-  'loewe',
-  'elefant',
-  // Fraktion 2: Insekt (8/8)
-  'nachtmotte',
-  'ameisenloewe',
-  'tausendfuessler',
-  'hornisse',
-  'hirschkaefer',
-  'vogelspinne',
-  'gottesanbeterin',
-  'skorpion',
-  // Fraktion 3: Pflanzlich (8/8)
-  'sporenpilz',
-  'wuestenkaktus',
-  'wurzeldorn',
-  'trauerweide',
-  'lianenwuerger',
-  'blutrose',
-  'venusfliegenfalle',
-  'dorneneiche',
-  // Fraktion 4: Mechanisch (8/8)
-  'schweissbrennerdrohne',
-  'kettenpanzerlaeufer',
-  'uhrwerkassassine',
-  'kreissaegenautomaton',
-  'geschuetzzenturio',
-  'lichtbogenwaechter',
-  'dampfkolbenkoloss',
-  'hochofengolem',
-  // Flagships (Factions 6, 8)
-  'vampirfuerst',
-  'wyverndrache',
-]);
+interface ArchetypeSocketEntry34 {
+  raceSlug: string;
+  mood?: string;
+  locomotion?: LegLocomotionType;
+  head?: {
+    neckPlugX?: number;
+    neckPlugY?: number;
+    stageBox?: StageBoxRect;
+    isFloating?: boolean;
+  };
+  torso?: {
+    stageBox?: StageBoxRect;
+  };
+  arm_back?: {
+    shoulderSocketX: number;
+    shoulderSocketY: number;
+    stageScale: number;
+  };
+  arm_front?: {
+    shoulderSocketX: number;
+    shoulderSocketY: number;
+    stageScale: number;
+  };
+  lower_body?: {
+    locomotion: LegLocomotionType;
+    hipSocketX: number;
+    hipSocketY: number;
+    cupOuterWidth: number;
+    massMultiplier: number;
+    collarTaper?: number;
+    isHovering?: boolean;
+  };
+}
+
+const ACTIVE_34_ARCHETYPES = rigSockets34Config.active5LayerArchetypes as Record<
+  string,
+  ArchetypeSocketEntry34
+>;
+
+export const MASTER_RIG_ARCHETYPES: ReadonlySet<string> = new Set(
+  Object.keys(ACTIVE_34_ARCHETYPES)
+);
 
 /** Heads with long front-draping trunks/beards/tentacles that overlap in front of the Torso collar */
 const DRAPING_FRONT_HEAD_ARCHETYPES: ReadonlySet<string> = new Set(['elefant']);
 
-/**
- * Target stage coordinates where every Master-Rig leg's front V-collar closure locks onto the Torso waist
- * (`y = 322` seats the wide Torso waist belt 10px deeper into the V-pelvis cup, sealing 100% of the dark socket bowl).
- */
-export const TARGET_HIP_SOCKET_STAGE_X = 256;
-export const TARGET_HIP_SOCKET_STAGE_Y = 322;
+export const TARGET_HIP_SOCKET_STAGE_X = rigSockets34Config.stageReceivers34.hipPelvis.x;
+export const TARGET_HIP_SOCKET_STAGE_Y = rigSockets34Config.stageReceivers34.hipPelvis.y;
 
-/** Canonical stage width (px) of a 1.0x pelvis collar matching Master-Rig Torso waist (~86-92px) */
-const BASE_PELVIS_COLLAR_STAGE_WIDTH = 88;
+const BASE_PELVIS_COLLAR_STAGE_WIDTH =
+  rigSockets34Config.stageReceivers34.basePelvisCollarStageWidth;
 
 function computeCollarNormalizedLegScale(
   cupOuterWidth512: number,
   massMultiplier: number
 ): number {
-  return (BASE_PELVIS_COLLAR_STAGE_WIDTH / cupOuterWidth512) * massMultiplier;
+  return (BASE_PELVIS_COLLAR_STAGE_WIDTH / Math.max(48, cupOuterWidth512)) * massMultiplier;
 }
 
-/**
- * Explicit hip-socket anchors & collar-normalized locomotion profiles for all Master-Rig v2 `legs` archetypes.
- */
-export const MASTER_RIG_LEG_CONFIGS: Readonly<Record<string, LegRigConfig>> = {
-  // === Canonical Master-Rig Bipeds ===
-  fuchs: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  gorilla: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  loewe: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  gottesanbeterin: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  sporenpilz: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  wuestenkaktus: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  blutrose: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  venusfliegenfalle: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  dorneneiche: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  uhrwerkassassine: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  kreissaegenautomaton: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  geschuetzzenturio: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  lichtbogenwaechter: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  hochofengolem: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  vampirfuerst: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-  wyverndrache: {
-    locomotion: 'biped',
-    hipSocketX: 256,
-    hipSocketY: 115.0,
-    stageScale: 240 / 512,
-  },
-
-  // === Fraktion 1 (Natürlich): 3/4-Front Centaurs & Coiled Serpent Naga ===
-  zebra: {
-    locomotion: 'quadruped_centaur',
-    hipSocketX: 295.0,
-    hipSocketY: 118.0,
-    stageScale: computeCollarNormalizedLegScale(150, 1.32),
-    collarTaper: 1.28,
-  },
-  giraffe: {
-    // 3/4 front-left savanna centaur: V-collar on left (x=175), spotted hindquarters behind-right
-    locomotion: 'quadruped_centaur',
-    hipSocketX: 175.0,
-    hipSocketY: 98.0,
-    stageScale: computeCollarNormalizedLegScale(150, 1.32),
-    collarTaper: 1.28,
-  },
-  schlange: {
-    locomotion: 'serpentine_tailed',
-    hipSocketX: 256.0,
-    hipSocketY: 107.0,
-    stageScale: computeCollarNormalizedLegScale(182, 1.26),
-    collarTaper: 1.24,
-  },
-  nashorn: {
-    locomotion: 'quadruped_centaur',
-    hipSocketX: 296.0,
-    hipSocketY: 135.0,
-    stageScale: computeCollarNormalizedLegScale(152, 1.36),
-    collarTaper: 1.3,
-  },
-  elefant: {
-    locomotion: 'quadruped_centaur',
-    hipSocketX: 295.0,
-    hipSocketY: 164.0,
-    stageScale: computeCollarNormalizedLegScale(130, 1.36),
-    collarTaper: 1.3,
-  },
-
-  // === Fraktion 2 (Insekt): Hovering Abdomens, Coiled Centipede & 6-8 Legged Arachnids ===
-  nachtmotte: {
-    locomotion: 'hover_insect',
-    hipSocketX: 248.5,
-    hipSocketY: 124.0,
-    stageScale: computeCollarNormalizedLegScale(147, 1.06),
-    collarTaper: 1.05,
-    isHovering: true,
-  },
-  ameisenloewe: {
-    locomotion: 'arachnid_insect',
-    hipSocketX: 246.0,
-    hipSocketY: 140.0,
-    stageScale: computeCollarNormalizedLegScale(144, 1.32),
-    collarTaper: 1.28,
-  },
-  tausendfuessler: {
-    locomotion: 'serpentine_tailed',
-    hipSocketX: 256.0,
-    hipSocketY: 107.0,
-    stageScale: computeCollarNormalizedLegScale(182, 1.26),
-    collarTaper: 1.24,
-  },
-  hornisse: {
-    locomotion: 'hover_insect',
-    hipSocketX: 248.5,
-    hipSocketY: 141.0,
-    stageScale: computeCollarNormalizedLegScale(151, 1.06),
-    collarTaper: 1.05,
-    isHovering: true,
-  },
-  hirschkaefer: {
-    locomotion: 'arachnid_insect',
-    hipSocketX: 246.0,
-    hipSocketY: 141.0,
-    stageScale: computeCollarNormalizedLegScale(142, 1.34),
-    collarTaper: 1.3,
-  },
-  vogelspinne: {
-    locomotion: 'arachnid_insect',
-    hipSocketX: 246.0,
-    hipSocketY: 141.0,
-    stageScale: computeCollarNormalizedLegScale(142, 1.34),
-    collarTaper: 1.3,
-  },
-  skorpion: {
-    locomotion: 'arachnid_insect',
-    hipSocketX: 250.0,
-    hipSocketY: 145.0,
-    stageScale: computeCollarNormalizedLegScale(146, 1.34),
-    collarTaper: 1.3,
-  },
-
-  // === Fraktion 3 (Pflanzlich): Briar Arachnid, Swamp-Willow Root Base & Coiled Strangler-Vine Naga ===
-  wurzeldorn: {
-    locomotion: 'arachnid_insect',
-    hipSocketX: 246.0,
-    hipSocketY: 143.0,
-    stageScale: computeCollarNormalizedLegScale(140, 1.34),
-    collarTaper: 1.3,
-  },
-  trauerweide: {
-    locomotion: 'serpentine_tailed',
-    hipSocketX: 254.0,
-    hipSocketY: 136.0,
-    stageScale: computeCollarNormalizedLegScale(152, 1.32),
-    collarTaper: 1.28,
-  },
-  lianenwuerger: {
-    locomotion: 'serpentine_tailed',
-    hipSocketX: 255.0,
-    hipSocketY: 146.0,
-    stageScale: computeCollarNormalizedLegScale(146, 1.28),
-    collarTaper: 1.25,
-  },
-
-  // === Fraktion 4 (Mechanisch): Spider-Stilt Walker, Caterpillar Tank Treads & Quad-Piston Siege Walker ===
-  schweissbrennerdrohne: {
-    locomotion: 'arachnid_insect',
-    hipSocketX: 247.0,
-    hipSocketY: 121.0,
-    stageScale: computeCollarNormalizedLegScale(144, 1.34),
-    collarTaper: 1.48,
-  },
-  kettenpanzerlaeufer: {
-    locomotion: 'tracked_mech',
-    hipSocketX: 248.0,
-    hipSocketY: 146.0,
-    stageScale: computeCollarNormalizedLegScale(150, 1.38),
-    collarTaper: 1.34,
-  },
-  dampfkolbenkoloss: {
-    locomotion: 'tracked_mech',
-    hipSocketX: 255.0,
-    hipSocketY: 142.0,
-    stageScale: computeCollarNormalizedLegScale(152, 1.38),
-    collarTaper: 1.34,
-  },
-};
+export function getArchetypeSocketEntry34(
+  partId: string
+): ArchetypeSocketEntry34 | undefined {
+  const slug = partId.split('_').pop() ?? '';
+  return ACTIVE_34_ARCHETYPES[slug];
+}
 
 export function getMasterRigLegConfig(partId: string): LegRigConfig | undefined {
-  const slug = partId.split('_').pop() ?? '';
-  return MASTER_RIG_LEG_CONFIGS[slug];
+  const entry = getArchetypeSocketEntry34(partId);
+  if (entry?.lower_body) {
+    const lb = entry.lower_body;
+    return {
+      locomotion: lb.locomotion,
+      hipSocketX: lb.hipSocketX,
+      hipSocketY: lb.hipSocketY,
+      stageScale: computeCollarNormalizedLegScale(lb.cupOuterWidth, lb.massMultiplier),
+      collarTaper: lb.collarTaper,
+      isHovering: Boolean(lb.isHovering),
+    };
+  }
+  return {
+    locomotion: 'biped_34',
+    hipSocketX: 254,
+    hipSocketY: 116,
+    stageScale: rigSockets34Config.stageBoxes34.lower_body_biped.dw / FUSION_CANVAS_SIZE,
+  };
 }
 
-export function computeLegRigPlacement(cfg: LegRigConfig): {
-  dx: number;
-  dy: number;
-  dw: number;
-  dh: number;
-} {
+export function computeLegRigPlacement(cfg: LegRigConfig): StageBoxRect {
   const dw = Math.round(FUSION_CANVAS_SIZE * cfg.stageScale);
   const dh = dw;
   const dx = Math.round(TARGET_HIP_SOCKET_STAGE_X - cfg.hipSocketX * cfg.stageScale);
@@ -382,28 +188,40 @@ export function computeLegRigPlacement(cfg: LegRigConfig): {
   return { dx, dy, dw, dh };
 }
 
-export function isMasterRigPartId(partId: string, zone?: BodyZoneId): boolean {
-  const slug = partId.split('_').pop() ?? '';
-  const resolvedZone = zone ?? inferZoneFromPartId(partId);
-  if (resolvedZone === 'legs' && slug in MASTER_RIG_LEG_CONFIGS) {
-    return true;
+export function computeArmSocketPlacement34(
+  partId: string,
+  layer: 'arm_back' | 'arm_front'
+): StageBoxRect {
+  const entry = getArchetypeSocketEntry34(partId);
+  const armCfg = entry?.[layer];
+  const receiver =
+    layer === 'arm_back'
+      ? rigSockets34Config.stageReceivers34.backShoulder
+      : rigSockets34Config.stageReceivers34.frontShoulder;
+
+  if (armCfg) {
+    const dw = Math.round(FUSION_CANVAS_SIZE * armCfg.stageScale);
+    const dh = dw;
+    const dx = Math.round(receiver.x - armCfg.shoulderSocketX * armCfg.stageScale);
+    const dy = Math.round(receiver.y - armCfg.shoulderSocketY * armCfg.stageScale);
+    return { dx, dy, dw, dh };
   }
-  return MASTER_RIG_ARCHETYPES.has(slug);
+
+  return layer === 'arm_back'
+    ? rigSockets34Config.stageBoxes34.arm_back
+    : rigSockets34Config.stageBoxes34.arm_front;
 }
 
-/**
- * Exact locked stage placements on the 512x512 fusion stage for Master-Rig parts.
- * Note: `head` is scaled ~23% tighter (`204x204` + solid-cranium normalization) to eliminate
- * any "Bobblehead" effect while seating the neck tenon 17px deep inside the Torso collar cup.
- */
-export const MASTER_RIG_STAGE_BOXES: Record<
-  BodyZoneId,
-  { dx: number; dy: number; dw: number; dh: number }
-> = {
-  legs: { dx: 136, dy: 268, dw: 240, dh: 240 },
-  torso: { dx: 136, dy: 128, dw: 240, dh: 240 },
-  arms: { dx: 129, dy: 131, dw: 254, dh: 254 },
-  head: { dx: 154, dy: 28, dw: 204, dh: 204 },
+export function isMasterRigPartId(_partId: string, _zone?: BodyZoneId): boolean {
+  // All active 5-layer 3/4 PNGs and 5-layer 3/4 Sanctum Blueprint wireframes share the 512x512 3/4 Rig grid
+  return true;
+}
+
+export const MASTER_RIG_STAGE_BOXES: Record<BodyZoneId, StageBoxRect> = {
+  legs: rigSockets34Config.stageBoxes34.lower_body_biped,
+  torso: rigSockets34Config.stageBoxes34.torso,
+  arms: rigSockets34Config.stageBoxes34.arm_front,
+  head: rigSockets34Config.stageBoxes34.head,
 };
 
 const decodedSpriteCache = new Map<string, LoadedPartSprite>();
@@ -803,11 +621,21 @@ export async function preloadPartSprite(
   preferredUrl?: string | null,
   explicitZone?: BodyZoneId
 ): Promise<LoadedPartSprite | null> {
-  const src = preferredUrl || getBundledPartAssetUrl(partId);
   const zone = explicitZone ?? inferZoneFromPartId(partId);
-  const masterRig = isMasterRigPartId(partId, zone);
+  const hasNative5Layer = isBundledMasterRigV2PartAvailable(partId);
+  // Active 5-layer 3/4 assets ALWAYS load their canonical 5-layer PNGs (never stale 4-layer IndexedDB blobs)
+  const src =
+    hasNative5Layer || !preferredUrl
+      ? zone === 'arms'
+        ? getBundled5LayerAssetUrl(partId, 'arm_front')
+        : zone === 'legs'
+          ? getBundled5LayerAssetUrl(partId, 'lower_body')
+          : getBundledPartAssetUrl(partId)
+      : preferredUrl;
+
   const legRigConfig = zone === 'legs' ? getMasterRigLegConfig(partId) : undefined;
-  const cacheKey = preferredUrl ? `${partId}::${preferredUrl.slice(0, 64)}` : partId;
+  const socketEntry = getArchetypeSocketEntry34(partId);
+  const cacheKey = hasNative5Layer || !preferredUrl ? partId : `${partId}::${preferredUrl.slice(0, 64)}`;
 
   const existing = decodedSpriteCache.get(cacheKey);
   if (existing) {
@@ -819,50 +647,81 @@ export async function preloadPartSprite(
     return inflight;
   }
 
-  const buildEntry = (img: HTMLImageElement, finalSrc: string): LoadedPartSprite => {
-    if (masterRig) {
-      const preparedCanvas = buildMasterRigPartCanvas(img, zone, legRigConfig, partId);
-      return {
-        partId,
-        zone,
-        src: finalSrc,
-        img,
-        bounds: { sx: 0, sy: 0, sw: FUSION_CANVAS_SIZE, sh: FUSION_CANVAS_SIZE },
-        opaqueBounds: computeCanvasTightBounds(preparedCanvas),
-        isMasterRig: true,
-        legRigConfig,
-        preparedCanvas,
-      };
+  const buildEntry = (
+    img: HTMLImageElement,
+    finalSrc: string,
+    backArmImg?: HTMLImageElement | null
+  ): LoadedPartSprite => {
+    const isFloatingHead = Boolean(zone === 'head' && socketEntry?.head?.isFloating);
+    const preparedCanvas = buildMasterRigPartCanvas(
+      img,
+      zone,
+      legRigConfig,
+      isFloatingHead ? `${partId}_floating` : partId
+    );
+    const stageBoxOverride =
+      zone === 'head'
+        ? socketEntry?.head?.stageBox
+        : zone === 'torso'
+          ? socketEntry?.torso?.stageBox
+          : undefined;
+
+    let backArmCanvas: HTMLCanvasElement | undefined;
+    let backArmOpaqueBounds: OpaqueBounds | undefined;
+    let armBackPlacement: StageBoxRect | undefined;
+    let armFrontPlacement: StageBoxRect | undefined;
+
+    if (zone === 'arms') {
+      armFrontPlacement = computeArmSocketPlacement34(partId, 'arm_front');
+      armBackPlacement = computeArmSocketPlacement34(partId, 'arm_back');
+      if (backArmImg) {
+        backArmCanvas = buildMasterRigPartCanvas(backArmImg, 'arms', undefined, partId);
+        backArmOpaqueBounds = computeCanvasTightBounds(backArmCanvas);
+      }
     }
-    const bounds = computeOpaqueBounds(img);
-    const preparedCanvas = buildPreparedPartCanvas(img, bounds, zone);
+
     return {
       partId,
       zone,
       src: finalSrc,
       img,
-      bounds,
+      bounds: { sx: 0, sy: 0, sw: FUSION_CANVAS_SIZE, sh: FUSION_CANVAS_SIZE },
       opaqueBounds: computeCanvasTightBounds(preparedCanvas),
-      isMasterRig: false,
+      isMasterRig: true,
+      legRigConfig,
+      stageBoxOverride,
+      isFloatingHead,
       preparedCanvas,
+      armFrontPlacement,
+      backArmCanvas,
+      backArmOpaqueBounds,
+      armBackPlacement,
     };
   };
 
   const promise = (async (): Promise<LoadedPartSprite | null> => {
     try {
-      const img = await loadHtmlImage(src);
-      const entry = buildEntry(img, src);
+      const [img, backArmImg] = await Promise.all([
+        loadHtmlImage(src),
+        zone === 'arms'
+          ? loadHtmlImage(getBundled5LayerAssetUrl(partId, 'arm_back')).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      const entry = buildEntry(img, src, backArmImg);
       decodedSpriteCache.set(cacheKey, entry);
-      if (!preferredUrl) {
-        decodedSpriteCache.set(partId, entry);
-      }
+      decodedSpriteCache.set(partId, entry);
       return entry;
     } catch {
-      if (preferredUrl) {
+      if (preferredUrl && !hasNative5Layer) {
         try {
           const fallbackSrc = getBundledPartAssetUrl(partId);
-          const img = await loadHtmlImage(fallbackSrc);
-          const entry = buildEntry(img, fallbackSrc);
+          const [img, backArmImg] = await Promise.all([
+            loadHtmlImage(fallbackSrc),
+            zone === 'arms'
+              ? loadHtmlImage(getBundled5LayerAssetUrl(partId, 'arm_back')).catch(() => null)
+              : Promise.resolve(null),
+          ]);
+          const entry = buildEntry(img, fallbackSrc, backArmImg);
           decodedSpriteCache.set(partId, entry);
           return entry;
         } catch {
@@ -1235,15 +1094,18 @@ export interface RenderChimeraOptions {
   variationSeed?: number;
   /** Continuous radian phase for smooth idle breathing animation (0 = static pose) */
   animPhase?: number;
+  /** 3/4 stance orientation: 'right' (player default) or 'left' (enemy team mirrored via scaleX(-1)) */
+  facing?: ChimeraFacingDirection;
+  /** Zero-asset code/shader rarity & combat status filter */
+  shaderOverlay?: ChimeraShaderOverlay;
 }
 
 /**
- * Unified Dark-Fantasy 2D Monster Renderer (`ChimeraRenderer` core):
- * 1. Composites all 4 crisply cut-out, color-harmonized parts onto an offscreen creature buffer
- *    with anatomical Ambient Occlusion contact shadows at waist, shoulders, and neck collar.
- * 2. Applies a shared directional light gradient + unified silhouette Rim-Light across the entire
- *    4-part creature so all parts belong to ONE cohesive physical being in the same room.
- * 3. Blits the unified creature cleanly over the dark ashen stage with grounded contact shadow.
+ * Deterministic 5-Layer 3/4-Right Ashfall Monster Renderer (`ChimeraRenderer` core):
+ * Strictly composites:
+ *   `1_arm_back` -> `2_lower_body` -> `3_torso` -> `4_head` -> `5_arm_front`
+ * with external JSON socket docking (`rigSockets34Config.json`), `scaleX(-1)` enemy mirroring,
+ * and zero-asset Canvas2D rarity/status shaders (0 runtime API calls).
  */
 export function renderChimeraLayersToCanvas(
   ctx: CanvasRenderingContext2D,
@@ -1252,6 +1114,8 @@ export function renderChimeraLayersToCanvas(
   const size = options.size ?? FUSION_CANVAS_SIZE;
   const scaleFactor = size / FUSION_CANVAS_SIZE;
   const phase = options.animPhase ?? 0;
+  const facing: ChimeraFacingDirection = options.facing ?? 'right';
+  const shaderOverlay: ChimeraShaderOverlay = options.shaderOverlay ?? 'none';
   const accentHex = options.accentRace
     ? RACE_FLAVOR_PROFILES[options.accentRace].accentHex
     : '#f59e0b';
@@ -1273,60 +1137,44 @@ export function renderChimeraLayersToCanvas(
   const breathTorso = Math.sin(phase);
   const breathHead = Math.sin(phase - 0.35);
   const breathArms = Math.sin(phase - 0.2);
+  const breathBackArm = Math.sin(phase - 0.32);
 
-  // Compute anatomical placements first so AO shadows, Auto-Fit bounds & active zone rings align identically
+  interface LayerPlacement5 {
+    canvas: HTMLCanvasElement;
+    opaqueBounds: OpaqueBounds;
+    restDx: number;
+    restDy: number;
+    cx: number;
+    cy: number;
+    dw: number;
+    dh: number;
+    animScaleX: number;
+    animScaleY: number;
+  }
+
   const placements: Partial<
     Record<
       BodyZoneId,
-      {
+      LayerPlacement5 & {
         sprite: LoadedPartSprite;
-        restDx: number;
-        restDy: number;
-        cx: number;
-        cy: number;
-        dw: number;
-        dh: number;
-        animScaleX: number;
-        animScaleY: number;
       }
     >
   > = {};
+  let backArmLayer: LayerPlacement5 | null = null;
 
   for (const zone of CHIMERA_DRAW_ORDER) {
     const sprite = options.sprites[zone];
     if (!sprite) continue;
 
-    let dx: number;
-    let dy: number;
-    let dw: number;
-    let dh: number;
-
+    let box: StageBoxRect;
     if (zone === 'legs' && sprite.legRigConfig) {
-      const legBox = computeLegRigPlacement(sprite.legRigConfig);
-      dx = legBox.dx;
-      dy = legBox.dy;
-      dw = legBox.dw;
-      dh = legBox.dh;
-    } else if (sprite.isMasterRig) {
-      const box = MASTER_RIG_STAGE_BOXES[zone];
-      dx = box.dx;
-      dy = box.dy;
-      dw = box.dw;
-      dh = box.dh;
+      box = computeLegRigPlacement(sprite.legRigConfig);
+    } else if (zone === 'arms' && sprite.armFrontPlacement) {
+      box = sprite.armFrontPlacement;
+    } else if (sprite.stageBoxOverride) {
+      box = sprite.stageBoxOverride;
     } else {
-      const slot = CHIMERA_LAYER_SLOTS[zone];
-      const fw = sprite.preparedCanvas.width;
-      const fh = sprite.preparedCanvas.height;
-      const fitScale = Math.min(slot.w / fw, slot.h / fh);
-      dw = Math.max(24, Math.round(fw * fitScale));
-      dh = Math.max(24, Math.round(fh * fitScale));
-      dx = Math.round(slot.x + (slot.w - dw) / 2);
-      dy = Math.round(slot.y + (slot.h - dh) / 2);
-      if (zone === 'head') {
-        dy = Math.round(slot.y + slot.h - dh + 10);
-      } else if (zone === 'legs') {
-        dy = Math.round(slot.y + 2);
-      }
+      box = MASTER_RIG_STAGE_BOXES[zone];
     }
 
     let animDy = 0;
@@ -1338,12 +1186,12 @@ export function renderChimeraLayersToCanvas(
         animScaleX = 1 + 0.011 * breathTorso;
         animScaleY = 1 + 0.015 * breathTorso;
       } else if (zone === 'head') {
-        animDy = -2.6 * breathHead;
+        animDy = sprite.isFloatingHead ? -3.4 * breathHead : -2.5 * breathHead;
         animScaleX = 1 + 0.006 * breathHead;
         animScaleY = 1 + 0.006 * breathHead;
       } else if (zone === 'arms') {
-        animDy = -2.0 * breathArms;
-        animScaleX = 1 + 0.012 * breathArms;
+        animDy = -2.1 * breathArms;
+        animScaleX = 1 + 0.011 * breathArms;
       } else if (zone === 'legs' && sprite.legRigConfig?.isHovering) {
         animDy = -3.2 * Math.sin(phase - 0.12);
       }
@@ -1351,18 +1199,41 @@ export function renderChimeraLayersToCanvas(
 
     placements[zone] = {
       sprite,
-      restDx: dx,
-      restDy: dy,
-      cx: dx + dw / 2,
-      cy: dy + dh / 2 + animDy,
-      dw,
-      dh,
+      canvas: sprite.preparedCanvas,
+      opaqueBounds: sprite.opaqueBounds,
+      restDx: box.dx,
+      restDy: box.dy,
+      cx: box.dx + box.dw / 2,
+      cy: box.dy + box.dh / 2 + animDy,
+      dw: box.dw,
+      dh: box.dh,
       animScaleX,
       animScaleY,
     };
+
+    if (
+      zone === 'arms' &&
+      sprite.backArmCanvas &&
+      sprite.backArmOpaqueBounds &&
+      sprite.armBackPlacement
+    ) {
+      const bBox = sprite.armBackPlacement;
+      const backDy = phase !== 0 ? -1.8 * breathBackArm : 0;
+      backArmLayer = {
+        canvas: sprite.backArmCanvas,
+        opaqueBounds: sprite.backArmOpaqueBounds,
+        restDx: bBox.dx,
+        restDy: bBox.dy,
+        cx: bBox.dx + bBox.dw / 2,
+        cy: bBox.dy + bBox.dh / 2 + backDy,
+        dw: bBox.dw,
+        dh: bBox.dh,
+        animScaleX: phase !== 0 ? 1 + 0.009 * breathBackArm : 1,
+        animScaleY: 1,
+      };
+    }
   }
 
-  // Step 1: Composite entire 4-part Chimera onto unified 640x640 overscan offscreen canvas
   const creatureCanvas = getScratchCanvas('creature');
   const cCtx = creatureCanvas.getContext('2d');
   const hasAnySprite = Boolean(
@@ -1370,8 +1241,7 @@ export function renderChimeraLayersToCanvas(
   );
 
   if (cCtx && hasAnySprite) {
-    // Compute deterministic O(1) Auto-Fit Bounding-Box Safety Clamp (cached per equipped part quartet)
-    const comboKey = `${placements.head?.sprite.partId ?? '-'}|${placements.torso?.sprite.partId ?? '-'}|${placements.arms?.sprite.partId ?? '-'}|${placements.legs?.sprite.partId ?? '-'}`;
+    const comboKey = `v3|${placements.head?.sprite.partId ?? '-'}|${placements.torso?.sprite.partId ?? '-'}|${placements.arms?.sprite.partId ?? '-'}|${placements.legs?.sprite.partId ?? '-'}`;
     let autoFit = autoFitCache.get(comboKey);
     if (!autoFit) {
       let minLeft = Infinity;
@@ -1381,12 +1251,10 @@ export function renderChimeraLayersToCanvas(
       let legLeft = Infinity;
       let legRight = -Infinity;
 
-      for (const zone of CHIMERA_DRAW_ORDER) {
-        const p = placements[zone];
-        if (!p) continue;
-        const ob = p.sprite.opaqueBounds;
-        const sx = p.dw / Math.max(1, p.sprite.preparedCanvas.width);
-        const sy = p.dh / Math.max(1, p.sprite.preparedCanvas.height);
+      const expandBounds = (p: LayerPlacement5, isLegLayer: boolean) => {
+        const ob = p.opaqueBounds;
+        const sx = p.dw / Math.max(1, p.canvas.width);
+        const sy = p.dh / Math.max(1, p.canvas.height);
         const zl = p.restDx + ob.sx * sx;
         const zt = p.restDy + ob.sy * sy;
         const zr = p.restDx + (ob.sx + ob.sw) * sx;
@@ -1395,13 +1263,18 @@ export function renderChimeraLayersToCanvas(
         if (zt < minTop) minTop = zt;
         if (zr > maxRight) maxRight = zr;
         if (zb > maxBottom) maxBottom = zb;
-        if (zone === 'legs') {
+        if (isLegLayer) {
           legLeft = zl;
           legRight = zr;
         }
+      };
+
+      if (backArmLayer) expandBounds(backArmLayer, false);
+      for (const zone of CHIMERA_DRAW_ORDER) {
+        const p = placements[zone];
+        if (p) expandBounds(p, zone === 'legs');
       }
 
-      // Include breathing headroom margin so idle animation never touches frame borders
       minLeft -= 4;
       maxRight += 4;
       minTop -= 5;
@@ -1423,8 +1296,6 @@ export function renderChimeraLayersToCanvas(
         Number.isFinite(legLeft) && Number.isFinite(legRight)
           ? 0.5 * (legLeft + legRight)
           : silMidX;
-      // Center the full assembled Chimera bounding box in the gold frame, weighted gently
-      // toward heavy asymmetric quadruped/centaur lower-body mass so centaurs stand dead-balanced!
       const visualMidX = 0.74 * silMidX + 0.26 * legMidX;
       let offsetX = 256 - visualMidX * fitScale;
       if (minLeft * fitScale + offsetX < SAFE_LEFT) {
@@ -1439,12 +1310,10 @@ export function renderChimeraLayersToCanvas(
         if (minTop * fitScale + offsetY < SAFE_TOP) {
           offsetY = SAFE_TOP - minTop * fitScale;
         }
-      } else {
-        if (minTop * fitScale < SAFE_TOP) {
-          offsetY = SAFE_TOP - minTop * fitScale;
-        } else if (maxBottom * fitScale > 484) {
-          offsetY = 484 - maxBottom * fitScale;
-        }
+      } else if (minTop * fitScale < SAFE_TOP) {
+        offsetY = SAFE_TOP - minTop * fitScale;
+      } else if (maxBottom * fitScale > 484) {
+        offsetY = 484 - maxBottom * fitScale;
       }
 
       const rawShadowLeft = Number.isFinite(legLeft) ? legLeft : minLeft;
@@ -1471,84 +1340,85 @@ export function renderChimeraLayersToCanvas(
     cCtx.save();
     cCtx.translate(OVERSCAN_PAD, OVERSCAN_PAD);
 
-    const drawZoneOnCreature = (zone: BodyZoneId) => {
-      const p = placements[zone];
+    const drawLayer5 = (p: LayerPlacement5 | undefined | null, farPlaneDim = false) => {
       if (!p) return;
       cCtx.save();
       cCtx.translate(p.cx, p.cy);
       cCtx.scale(p.animScaleX, p.animScaleY);
-      cCtx.drawImage(p.sprite.preparedCanvas, -p.dw / 2, -p.dh / 2, p.dw, p.dh);
+      if (farPlaneDim) {
+        cCtx.filter = 'brightness(0.88)';
+      }
+      cCtx.drawImage(p.canvas, -p.dw / 2, -p.dh / 2, p.dw, p.dh);
       cCtx.restore();
     };
 
-    const armsBallInSocket = Boolean(placements.arms?.sprite.isMasterRig);
+    // =========================================================================
+    // DETERMINISTIC 5-LAYER 3/4-RIGHT COMPOSITING PIPELINE:
+    //   1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front
+    // =========================================================================
 
-    // 1a. Draw legs + cast torso-to-pelvis Ambient Occlusion shadow onto upper pelvis bowl
-    drawZoneOnCreature('legs');
+    // LAYER 1: `1_arm_back` (far/left arm tucked behind lower_body & torso)
+    drawLayer5(backArmLayer, true);
+
+    // LAYER 2: `2_lower_body` (3/4 legs / treads / centaur / roots / naga / hover rings)
+    drawLayer5(placements.legs);
     if (placements.legs && placements.torso) {
-      const hipAoY = placements.torso.sprite.isMasterRig
-        ? 328
-        : placements.torso.cy + placements.torso.dh * 0.44;
-      drawJointAmbientOcclusion(cCtx, TARGET_HIP_SOCKET_STAGE_X, hipAoY, 78, 30, 0.62);
+      drawJointAmbientOcclusion(
+        cCtx,
+        TARGET_HIP_SOCKET_STAGE_X,
+        TARGET_HIP_SOCKET_STAGE_Y + 6,
+        74,
+        26,
+        0.52
+      );
     }
 
-    // 1b. Legacy arms draw behind torso; Master-Rig ball-joint arms draw right into Torso's concave shoulder sockets
-    if (!armsBallInSocket) {
-      drawZoneOnCreature('arms');
-      if (placements.arms && placements.torso) {
-        const shY = placements.torso.cy - placements.torso.dh * 0.16;
-        const shHalfW = Math.min(82, placements.torso.dw * 0.36);
-        drawJointAmbientOcclusion(cCtx, 256 - shHalfW, shY, 44, 52, 0.62);
-        drawJointAmbientOcclusion(cCtx, 256 + shHalfW, shY, 44, 52, 0.62);
-      }
-    }
-
-    // 1c. Subtle tight interior neck-shadow plug behind collar/head
-    if (placements.head && placements.torso) {
-      const neckY = placements.torso.sprite.isMasterRig
-        ? 176
-        : placements.torso.cy - placements.torso.dh * 0.36;
+    // Subtle interior neck socket shadow before drawing Torso & Head
+    if (placements.head && placements.torso && !placements.head.sprite.isFloatingHead) {
+      const neckPos = rigSockets34Config.stageReceivers34.neckCollar;
       cCtx.save();
-      const neckPlug = cCtx.createRadialGradient(256, neckY, 4, 256, neckY, 30);
-      neckPlug.addColorStop(0, 'rgba(10, 7, 5, 0.94)');
-      neckPlug.addColorStop(0.65, 'rgba(12, 8, 6, 0.56)');
+      const neckPlug = cCtx.createRadialGradient(
+        neckPos.x,
+        neckPos.y + 12,
+        4,
+        neckPos.x,
+        neckPos.y + 12,
+        28
+      );
+      neckPlug.addColorStop(0, 'rgba(10, 7, 5, 0.9)');
+      neckPlug.addColorStop(0.65, 'rgba(12, 8, 6, 0.5)');
       neckPlug.addColorStop(1, 'rgba(12, 8, 6, 0)');
       cCtx.fillStyle = neckPlug;
       cCtx.beginPath();
-      cCtx.ellipse(256, neckY, 30, 20, 0, 0, Math.PI * 2);
+      cCtx.ellipse(neckPos.x, neckPos.y + 12, 28, 18, 0, 0, Math.PI * 2);
       cCtx.fill();
       cCtx.restore();
     }
 
-    // 1d. Draw torso
-    drawZoneOnCreature('torso');
+    // LAYER 3: `3_torso` (3/4-right chest / harness / mantle)
+    drawLayer5(placements.torso);
 
-    // 1e. Master-Rig ball-joint arms lock into concave shoulder cups + subtle pauldron-hood AO
-    if (armsBallInSocket) {
-      drawZoneOnCreature('arms');
-      if (placements.torso) {
-        drawJointAmbientOcclusion(cCtx, 187, 178, 28, 18, 0.48);
-        drawJointAmbientOcclusion(cCtx, 325, 178, 28, 18, 0.48);
-      }
+    // LAYER 4: `4_head` (3/4-right head / mask / crown / optics / blossom)
+    if (placements.head && placements.torso && !placements.head.sprite.isFloatingHead) {
+      const neckPos = rigSockets34Config.stageReceivers34.neckCollar;
+      drawJointAmbientOcclusion(cCtx, neckPos.x, neckPos.y + 18, 40, 18, 0.48);
     }
+    drawLayer5(placements.head);
 
-    // 1f. Cast chin/gorget Ambient Occlusion onto upper collar & draw Head
-    if (placements.head && placements.torso) {
-      const chinY = placements.head.sprite.isMasterRig
-        ? 183
-        : placements.head.cy + placements.head.dh * 0.44;
-      drawJointAmbientOcclusion(cCtx, 256, chinY, 44, 20, 0.6);
+    // LAYER 5: `5_arm_front` (near/right arm overlapping in front of torso & hip!)
+    if (placements.arms && placements.torso) {
+      const frontSh = rigSockets34Config.stageReceivers34.frontShoulder;
+      drawJointAmbientOcclusion(cCtx, frontSh.x + 6, frontSh.y + 8, 28, 22, 0.42);
     }
-    drawZoneOnCreature('head');
+    drawLayer5(placements.arms);
 
-    // Step 2: Shared Directional Light & Ground-Bounce Grading across the ENTIRE unified silhouette
+    // Step 2: Clean Natural Studio Key-Light + Code/Shader Rarity & Status Filter (preserves vibrant rich colors!)
     cCtx.save();
     cCtx.globalCompositeOperation = 'source-atop';
-    const lightGrad = cCtx.createLinearGradient(88, 36, 430, 595);
-    lightGrad.addColorStop(0, 'rgba(255, 226, 186, 0.11)');
-    lightGrad.addColorStop(0.45, 'rgba(255, 240, 220, 0.0)');
-    lightGrad.addColorStop(0.82, 'rgba(12, 9, 8, 0.2)');
-    lightGrad.addColorStop(1, 'rgba(8, 5, 4, 0.3)');
+    const lightGrad = cCtx.createLinearGradient(96, 32, 420, 580);
+    lightGrad.addColorStop(0, 'rgba(255, 242, 214, 0.09)');
+    lightGrad.addColorStop(0.55, 'rgba(255, 245, 230, 0.0)');
+    lightGrad.addColorStop(1, 'rgba(10, 8, 10, 0.15)');
     cCtx.fillStyle = lightGrad;
     cCtx.fillRect(
       -OVERSCAN_PAD,
@@ -1557,50 +1427,76 @@ export function renderChimeraLayersToCanvas(
       OVERSCAN_CANVAS_SIZE
     );
 
-    const floorBounce = cCtx.createLinearGradient(0, 400, 0, 595);
-    floorBounce.addColorStop(0, 'rgba(234, 88, 12, 0)');
-    floorBounce.addColorStop(1, 'rgba(234, 88, 12, 0.11)');
-    cCtx.fillStyle = floorBounce;
-    cCtx.fillRect(-OVERSCAN_PAD, 390, OVERSCAN_CANVAS_SIZE, 280);
+    if (shaderOverlay !== 'none') {
+      const shaderColors: Record<Exclude<ChimeraShaderOverlay, 'none'>, string> = {
+        rarity_4star: 'rgba(167, 139, 250, 0.18)',
+        rarity_5star: 'rgba(251, 191, 36, 0.22)',
+        status_poison: 'rgba(52, 211, 153, 0.28)',
+        status_burn: 'rgba(249, 115, 22, 0.28)',
+        status_aegis: 'rgba(56, 189, 248, 0.25)',
+      };
+      cCtx.fillStyle = shaderColors[shaderOverlay];
+      cCtx.fillRect(
+        -OVERSCAN_PAD,
+        -OVERSCAN_PAD,
+        OVERSCAN_CANVAS_SIZE,
+        OVERSCAN_CANVAS_SIZE
+      );
+    }
     cCtx.restore();
 
-    // Exit overscan translation so Step 3 operates in direct 640x640 buffer pixel coordinates
     cCtx.restore();
 
-    // Step 3: Shared Outer Rim-Light hugging ONLY the outer edge of the unified silhouette
+    // Step 3: Shared Outer Rim-Light hugging ONLY the outer edge of the unified 5-layer silhouette
     const rimCanvas = getScratchCanvas('rim');
     const rCtx = rimCanvas.getContext('2d');
     if (rCtx) {
       rCtx.clearRect(0, 0, OVERSCAN_CANVAS_SIZE, OVERSCAN_CANVAS_SIZE);
       rCtx.drawImage(creatureCanvas, 0, 0);
       rCtx.globalCompositeOperation = 'source-in';
+      const rimAccent =
+        shaderOverlay === 'rarity_5star'
+          ? '#fde047'
+          : shaderOverlay === 'status_aegis'
+            ? '#38bdf8'
+            : shaderOverlay === 'status_poison'
+              ? '#34d399'
+              : shaderOverlay === 'status_burn'
+                ? '#fb923c'
+                : accentHex;
       const rimGrad = rCtx.createLinearGradient(
         96 + OVERSCAN_PAD,
         24 + OVERSCAN_PAD,
         410 + OVERSCAN_PAD,
         440 + OVERSCAN_PAD
       );
-      rimGrad.addColorStop(0, 'rgba(254, 232, 186, 0.5)');
-      rimGrad.addColorStop(0.48, hexToRgba(accentHex, 0.28));
-      rimGrad.addColorStop(1, 'rgba(251, 146, 60, 0.12)');
+      rimGrad.addColorStop(0, 'rgba(255, 244, 214, 0.52)');
+      rimGrad.addColorStop(0.48, hexToRgba(rimAccent, 0.34));
+      rimGrad.addColorStop(1, hexToRgba(rimAccent, 0.14));
       rCtx.fillStyle = rimGrad;
       rCtx.fillRect(0, 0, OVERSCAN_CANVAS_SIZE, OVERSCAN_CANVAS_SIZE);
 
       rCtx.globalCompositeOperation = 'destination-out';
-      rCtx.drawImage(creatureCanvas, 3.0, 3.6);
+      rCtx.drawImage(creatureCanvas, 2.8, 3.2);
       rCtx.globalCompositeOperation = 'source-over';
 
       cCtx.save();
       cCtx.globalCompositeOperation = 'screen';
-      cCtx.globalAlpha = 0.58;
+      cCtx.globalAlpha = shaderOverlay !== 'none' ? 0.74 : 0.54;
       cCtx.drawImage(rimCanvas, 0, 0);
       cCtx.restore();
     }
 
-    // Adaptive Ground Contact Shadow Pad underneath the Auto-Fitted Chimera stance
+    // Apply `scaleX(-1)` horizontal mirror when rendering enemy stance (`facing === 'left'`)
+    ctx.save();
+    if (facing === 'left') {
+      ctx.translate(FUSION_CANVAS_SIZE, 0);
+      ctx.scale(-1, 1);
+    }
+
     if (options.includeBackdrop !== false && placements.legs) {
       ctx.save();
-      const shStrength = autoFit.isHovering ? 0.52 : 0.88;
+      const shStrength = autoFit.isHovering ? 0.52 : 0.86;
       const shRy = autoFit.isHovering ? 16 : 24;
       const stanceShadow = ctx.createRadialGradient(
         autoFit.shadowCx,
@@ -1628,13 +1524,11 @@ export function renderChimeraLayersToCanvas(
       ctx.restore();
     }
 
-    // Blit the Auto-Fitted unified Chimera onto the 512x512 main stage with crisp contact drop shadow
     const destX = autoFit.offsetX - OVERSCAN_PAD * autoFit.scale;
     const destY = autoFit.offsetY - OVERSCAN_PAD * autoFit.scale;
     const destSize = OVERSCAN_CANVAS_SIZE * autoFit.scale;
 
-    ctx.save();
-    ctx.shadowColor = 'rgba(2, 1, 1, 0.84)';
+    ctx.shadowColor = 'rgba(2, 1, 1, 0.82)';
     ctx.shadowBlur = 16;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 7;

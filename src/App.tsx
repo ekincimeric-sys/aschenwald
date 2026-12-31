@@ -552,13 +552,14 @@ export default function App() {
             </button>
           </div>
 
-          {/* Center Primary Tab: ⚒️ SCHMIEDE */}
+          {/* Center Primary Tab: ⚗️ THE SANCTUM (Altar & Lab) */}
           <button
             type="button"
+            data-testid="open-sanctum-btn"
             onClick={() => openSchmiede('forge')}
             className="flex min-h-[34px] shrink-0 items-center gap-1 border-2 border-[#e5c278] bg-gradient-to-b from-[#6e4f1f] via-[#4a3312] to-[#291b07] px-2.5 font-display text-[11px] font-bold tracking-[0.08em] text-[#fff3cf] shadow-[0_0_14px_rgba(251,191,36,0.32)] whitespace-nowrap active:scale-95 sm:px-3.5 sm:text-xs"
           >
-            <span>⚒️ SCHMIEDE</span>
+            <span>⚗️ THE SANCTUM</span>
           </button>
 
           {/* Right Zone: Sound + Bestiarium + Quick [💾 SPEICHERN] [📂 LADEN] + ⚙️ */}

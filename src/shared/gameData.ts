@@ -19,13 +19,15 @@ import illustMoosfangImg from '../assets/images/monster_moosfang_1796225968387.j
 
 export enum RaceId {
   Natuerlich = 'Natürlich',
-  Insekt = 'Insekt',
   Pflanzlich = 'Pflanzlich',
   Mechanisch = 'Mechanisch',
-  Untot = 'Untot',
-  Biohacked = 'Biohacked',
+  Insekt = 'Insekt',
   Aquatisch = 'Aquatisch',
   Drakonisch = 'Drakonisch',
+  Biohacked = 'Biohacked',
+  Untot = 'Untot',
+  Himmlisch = 'Himmlisch',
+  Daemonisch = 'Dämonisch',
 }
 
 export function normalizeLegacyRace(raw: unknown): RaceId {
@@ -34,8 +36,8 @@ export function normalizeLegacyRace(raw: unknown): RaceId {
     if (validValues.includes(raw)) {
       return raw as RaceId;
     }
-    if (raw === 'Himmlisch' || raw === 'Dämonisch') {
-      return RaceId.Drakonisch;
+    if (raw === 'Biohack') {
+      return RaceId.Biohacked;
     }
   }
   return RaceId.Natuerlich;
@@ -1980,13 +1982,45 @@ const EXPANDED_CATALOG_SPECS: CompactSpeciesSpec[] = [
     dorsalNote: ['Glühende Bauchschuppen', 'Schwarze Basaltschuppen umschließen einen Kern aus Feuer.'],
     limbNote: ['Lodernde Schweifspitze', 'Peitscht wie eine brennende Fackel durch die Feindreihe.'],
   },
+  {
+    key: 'seraphwaechter',
+    name: 'Gloriolen-Erzengelwächter',
+    race: RaceId.Himmlisch,
+    imageUrl: spriteHimmlischImg,
+    hp: 176, atk: 32, def: 30, spd: 108, crit: 16,
+    prefix: 'Gloriolen', suffix: 'seraph',
+    traits: ['Porzellanmaske', 'Ophanim-Schild'],
+    passiveName: 'Heiligtums-Gloriole', passiveSummary: 'Gewährt zu Kampfbeginn einen schützenden Lichtschild', passiveType: 'radiant_ward', passiveVal: 28,
+    a1Name: 'Sonnenlanzen-Urteil', a1Dmg: 30, a1DefBreak: 1,
+    a2Name: 'Ophanim-Lichtkranz', a2Dmg: 37, a2Shield: 26, a2Aoe: true,
+    headNote: ['Stille Porzellanmaske', 'Erhabene Elfenbeinmaske unter strahlender Goldgloriole.'],
+    dorsalNote: ['Vierfache Goldschwingen', 'Makellose Federschwingen mit feinen Goldfiligran-Rändern.'],
+    limbNote: ['Marmor-Beinschienen', 'Schreitet würdevoll über die Asche des Sanctums.'],
+  },
+  {
+    key: 'abgrundmarquis',
+    name: 'Karmesin-Abgrundmarquis',
+    race: RaceId.Daemonisch,
+    imageUrl: spriteDaemonischImg,
+    hp: 158, atk: 39, def: 22, spd: 114, crit: 24,
+    prefix: 'Karmesin', suffix: 'marquis',
+    traits: ['Höllenadel', 'Blutsamt'],
+    passiveName: 'Abgrund-Dekadenz', passiveSummary: '+28 % Exekutions-Schaden gegen geschwächte Ziele', passiveType: 'ember_exec', passiveVal: 28,
+    a1Name: 'Scharlachdegen-Stich', a1Dmg: 33, a1Dot: 15,
+    a2Name: 'Abgrundpakt-Finale', a2Dmg: 42, a2DefBreak: 2,
+    headNote: ['Gekrönte Adelshörner', 'Arroganter, ruhiger Blick unter vergoldeten Obsidianhörnern.'],
+    dorsalNote: ['Karmesinsamt-Mantel', 'Reich bestickter Hofmantel über dunklem Plattenharnisch.'],
+    limbNote: ['Obsidian-Sporenstiefel', 'Kalt glänzende Klauenstiefel des tiefen Hofes.'],
+  },
 ];
 
 for (const spec of EXPANDED_CATALOG_SPECS) {
   const defaultAccent: 'amber' | 'cyan' | 'dual' =
-    spec.race === RaceId.Mechanisch || spec.race === RaceId.Drakonisch
+    spec.race === RaceId.Mechanisch ||
+    spec.race === RaceId.Drakonisch ||
+    spec.race === RaceId.Himmlisch
       ? 'amber'
-      : spec.race === RaceId.Biohacked
+      : spec.race === RaceId.Biohacked || spec.race === RaceId.Daemonisch
         ? 'dual'
         : 'cyan';
 
@@ -2053,18 +2087,21 @@ export const ALL_BASE_KEYS = Object.keys(BASE_SPECIES);
 
 export const ALL_RACES: RaceId[] = [
   RaceId.Natuerlich,
-  RaceId.Insekt,
   RaceId.Pflanzlich,
   RaceId.Mechanisch,
-  RaceId.Untot,
-  RaceId.Biohacked,
+  RaceId.Insekt,
   RaceId.Aquatisch,
   RaceId.Drakonisch,
+  RaceId.Biohacked,
+  RaceId.Untot,
+  RaceId.Himmlisch,
+  RaceId.Daemonisch,
 ];
 
-// 8-Race Counter Cycle:
+// 10-Race Counter Cycle:
 // 6-Cycle (+25%): Mechanisch > Natürlich > Pflanzlich > Insekt > Biohacked > Untot > Mechanisch
 // Urgewalten Duality (+30% mutual): Aquatisch ⚔️ Drakonisch
+// Sphären Duality (+30% mutual): Himmlisch ⚔️ Dämonisch
 const SIX_CYCLE_TARGET: Partial<Record<RaceId, RaceId>> = {
   [RaceId.Mechanisch]: RaceId.Natuerlich,
   [RaceId.Natuerlich]: RaceId.Pflanzlich,
@@ -2083,6 +2120,12 @@ export function getRaceCounterInfo(
     (attackerRace === RaceId.Drakonisch && defenderRace === RaceId.Aquatisch)
   ) {
     return { multiplier: 1.3, label: 'Urgewalten-Konter +30 %' };
+  }
+  if (
+    (attackerRace === RaceId.Himmlisch && defenderRace === RaceId.Daemonisch) ||
+    (attackerRace === RaceId.Daemonisch && defenderRace === RaceId.Himmlisch)
+  ) {
+    return { multiplier: 1.3, label: 'Sphären-Konter +30 %' };
   }
   if (SIX_CYCLE_TARGET[attackerRace] === defenderRace) {
     return { multiplier: 1.25, label: 'Konter +25 %' };
@@ -2718,14 +2761,16 @@ export interface GachaPullResult {
 }
 
 const STANDARD_RACE_POOL_WEIGHTS: Array<{ race: RaceId; weight: number }> = [
-  { race: RaceId.Natuerlich, weight: 13 },
-  { race: RaceId.Insekt, weight: 13 },
-  { race: RaceId.Pflanzlich, weight: 13 },
-  { race: RaceId.Mechanisch, weight: 13 },
-  { race: RaceId.Untot, weight: 12 },
-  { race: RaceId.Biohacked, weight: 12 },
-  { race: RaceId.Aquatisch, weight: 12 },
-  { race: RaceId.Drakonisch, weight: 12 },
+  { race: RaceId.Natuerlich, weight: 10 },
+  { race: RaceId.Pflanzlich, weight: 10 },
+  { race: RaceId.Mechanisch, weight: 10 },
+  { race: RaceId.Insekt, weight: 10 },
+  { race: RaceId.Aquatisch, weight: 10 },
+  { race: RaceId.Drakonisch, weight: 10 },
+  { race: RaceId.Biohacked, weight: 10 },
+  { race: RaceId.Untot, weight: 10 },
+  { race: RaceId.Himmlisch, weight: 10 },
+  { race: RaceId.Daemonisch, weight: 10 },
 ];
 
 function rollSpeciesKey(mode: 'standard' | 'astral', wishRace: RaceId, stars: 3 | 4 | 5): string {
@@ -3259,7 +3304,17 @@ export const RACE_LORE_CODEX: Record<
   [RaceId.Mechanisch]: {
     allegiance: 'Menschliche Verzweiflung · Kriegsautomaten',
     originText:
-      'Aus Not geschmiedete Kampfautomaten der Menschheit. Ihre vernichtenden Automaten-Waffen brachen die Dämonenherrschaft, verbrannten jedoch die Welt und ihre himmlischen Retter.',
+      'Aus Not geschmiedete Automaten, Bergungsdroiden und Uhrwerkwächter der Menschheit – von stoischen Helfern bis zu kalten Belagerungsmaschinen.',
+  },
+  [RaceId.Himmlisch]: {
+    allegiance: 'Obere Sphäre · Heiligtums-Wacht',
+    originText:
+      'Strenge, erhabene Hüter des Himmels in Elfenbein, Marmor, Porzellanmasken und goldenen Ophanim-Ringen, die über die Ordnung über Ashfall wachen.',
+  },
+  [RaceId.Daemonisch]: {
+    allegiance: 'Tiefer Hof · Abgrund-Adel & Unholde',
+    originText:
+      'Dekadente Fürsten in Karmesinsamt und Goldfiligran Seite an Seite mit bizarren Kreaturen der bodenlosen Schluchten unter Ashfall.',
   },
 };
 
@@ -3282,7 +3337,7 @@ export const WORLD_POIS: PoiDef[] = [
   {
     id: PoiId.Gate,
     title: 'TOR DER FRAKTIONEN',
-    hubSubtitle: '8 Rassen-Prüfungen',
+    hubSubtitle: '10 Fraktions-Prüfungen',
     actionWord: 'Fraktionen',
     nx: 0.535,
     ny: 0.395,
@@ -3317,9 +3372,9 @@ export const WORLD_POIS: PoiDef[] = [
   },
   {
     id: PoiId.Camp,
-    title: 'KREATUREN-SCHMIEDE',
-    hubSubtitle: 'Körperteile schmieden & erwecken',
-    actionWord: 'Kreaturen-Schmiede',
+    title: 'THE SANCTUM · ALTAR',
+    hubSubtitle: 'Chimären am Altar montieren',
+    actionWord: 'The Sanctum',
     nx: 0.255,
     ny: 0.648,
     labelNx: 0.255,
@@ -3387,13 +3442,15 @@ export function createInitialGameSave(): GameSaveData {
     relayMaxStage: 1,
     factionStages: {
       [RaceId.Natuerlich]: 1,
-      [RaceId.Insekt]: 1,
       [RaceId.Pflanzlich]: 1,
       [RaceId.Mechanisch]: 1,
-      [RaceId.Untot]: 1,
-      [RaceId.Biohacked]: 1,
+      [RaceId.Insekt]: 1,
       [RaceId.Aquatisch]: 1,
       [RaceId.Drakonisch]: 1,
+      [RaceId.Biohacked]: 1,
+      [RaceId.Untot]: 1,
+      [RaceId.Himmlisch]: 1,
+      [RaceId.Daemonisch]: 1,
     },
     trainerClass: TrainerClassId.Schamane,
     trainerTalents: {

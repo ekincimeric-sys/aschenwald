@@ -91,71 +91,50 @@ export function getLoadedSpielstandData(): BundledSpielstandDocument | null {
   return cachedDocument;
 }
 
-/** Version tag for Aschenwald Master-Rig v2 Etappe 2 (136 slim-compressed v2 parts across 4 full factions). */
-export const PART_SPRITE_ASSET_VERSION = 'master-rig-etappe2-v6';
+import rigSockets34Config from './rigSockets34Config.json';
+
+export type RenderLayer5Id =
+  | 'arm_back'
+  | 'lower_body'
+  | 'torso'
+  | 'head'
+  | 'arm_front';
+
+/** Version tag for Ashfall Master-Rig v3 (5-Layer 3/4-Right deterministic compositing). */
+export const PART_SPRITE_ASSET_VERSION = 'ashfall-5layer-34-v1';
 
 /**
- * Complete 4/4 archetypes already generated & rigged on Master-Rig v2 (`#C8D0D8` studio pipeline):
- * - Fraktion 1 (`Natürlich`): all 8 species (32 parts)
- * - Fraktion 2 (`Insekt`): all 8 species (32 parts)
- * - Fraktion 3 (`Pflanzlich`): all 8 species (32 parts)
- * - Fraktion 4 (`Mechanisch`): all 8 species (32 parts)
- * - Flagships from Factions 6 & 8: `vampirfuerst`, `wyverndrache` (8 parts)
+ * Complete 5-Layer 3/4-Right archetypes registered in `rigSockets34Config.json`
+ * (`arm_back`, `lower_body`, `torso`, `head`, `arm_front`).
  */
-export const MASTER_RIG_V2_COMPLETE_ARCHETYPES: ReadonlySet<string> = new Set([
-  // 1. Natürlich (8/8)
-  'fuchs',
-  'zebra',
-  'giraffe',
-  'schlange',
-  'nashorn',
-  'gorilla',
-  'loewe',
-  'elefant',
-  // 2. Insekt (8/8)
-  'nachtmotte',
-  'ameisenloewe',
-  'tausendfuessler',
-  'hornisse',
-  'hirschkaefer',
-  'vogelspinne',
-  'gottesanbeterin',
-  'skorpion',
-  // 3. Pflanzlich (8/8)
-  'sporenpilz',
-  'wuestenkaktus',
-  'wurzeldorn',
-  'trauerweide',
-  'lianenwuerger',
-  'blutrose',
-  'venusfliegenfalle',
-  'dorneneiche',
-  // 4. Mechanisch (8/8)
-  'schweissbrennerdrohne',
-  'kettenpanzerlaeufer',
-  'uhrwerkassassine',
-  'kreissaegenautomaton',
-  'geschuetzzenturio',
-  'lichtbogenwaechter',
-  'dampfkolbenkoloss',
-  'hochofengolem',
-  // Flagships (2)
-  'vampirfuerst',
-  'wyverndrache',
-]);
+export const MASTER_RIG_V2_COMPLETE_ARCHETYPES: ReadonlySet<string> = new Set(
+  Object.keys(rigSockets34Config.active5LayerArchetypes)
+);
 
-/** Standalone Master-Rig v2 parts (all current standalone parts are now full 4/4 kits!) */
 export const MASTER_RIG_V2_STANDALONE_PARTS: ReadonlySet<string> = new Set([]);
+
+export function parseCanonicalPartId(
+  partId: string
+): { raceSlug: string; zone: BodyZoneId; archetypeId: string } | null {
+  const m = partId.match(/^part_([a-z0-9]+)_(head|torso|arms|legs)_([a-z0-9]+)$/);
+  if (!m) return null;
+  return {
+    raceSlug: m[1],
+    zone: m[2] as BodyZoneId,
+    archetypeId: m[3],
+  };
+}
 
 export function isBundledMasterRigV2PartAvailable(partId: string): boolean {
   if (MASTER_RIG_V2_STANDALONE_PARTS.has(partId)) {
     return true;
   }
-  const slug = partId.split('_').pop() ?? '';
+  const parsed = parseCanonicalPartId(partId);
+  const slug = parsed?.archetypeId ?? partId.split('_').pop() ?? '';
   return MASTER_RIG_V2_COMPLETE_ARCHETYPES.has(slug);
 }
 
-const blueprintSvgCache = new Map<BodyZoneId, string>();
+const blueprintSvgCache = new Map<RenderLayer5Id, string>();
 
 function inferZone(partId: string): BodyZoneId {
   if (partId.includes('_head_')) return 'head';
@@ -165,62 +144,90 @@ function inferZone(partId: string): BodyZoneId {
   return 'torso';
 }
 
+function zoneToDefaultLayer5(zone: BodyZoneId): RenderLayer5Id {
+  if (zone === 'head') return 'head';
+  if (zone === 'torso') return 'torso';
+  if (zone === 'arms') return 'arm_front';
+  return 'lower_body';
+}
+
 /**
- * Generates a 0-404 transparent 512x512 Dark-Iron Master-Rig Blueprint SVG data-URI
- * for pending Etappe 2-4 parts after purging all legacy cutout PNGs.
+ * Generates a 0-404 transparent 512x512 3/4-Right Ashfall Sanctum Blueprint SVG data-URI
+ * for archetypes queued in Neu-Etappe A/B/C after purging old flat-frontal PNGs.
  */
-export function getMasterRigBlueprintPlaceholderUrl(partId: string): string {
-  const zone = inferZone(partId);
-  const cached = blueprintSvgCache.get(zone);
+export function getMasterRigBlueprintPlaceholderUrl(
+  partId: string,
+  layerOverride?: RenderLayer5Id
+): string {
+  const layer = layerOverride ?? zoneToDefaultLayer5(inferZone(partId));
+  const cached = blueprintSvgCache.get(layer);
   if (cached) return cached;
 
   let shapeSvg = '';
-  if (zone === 'head') {
+  if (layer === 'head') {
     shapeSvg =
-      '<polygon points="256,118 340,178 326,336 256,386 186,336 172,178" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
-      '<ellipse cx="256" cy="396" rx="44" ry="26" fill="#120d09" stroke="#9b7a45" stroke-width="4"/>' +
-      '<text x="256" y="256" text-anchor="middle" fill="#ebd096" font-family="serif" font-weight="bold" font-size="28">V2 KOPF</text>' +
-      '<text x="256" y="290" text-anchor="middle" fill="#b99a64" font-family="sans-serif" font-size="18">IN SCHMIEDE</text>';
-  } else if (zone === 'torso') {
+      '<polygon points="266,114 348,172 336,334 264,390 192,338 180,178" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
+      '<ellipse cx="260" cy="402" rx="42" ry="24" fill="#120d09" stroke="#9b7a45" stroke-width="4"/>' +
+      '<text x="264" y="254" text-anchor="middle" fill="#ebd096" font-family="serif" font-weight="bold" font-size="25">3/4 KOPF</text>' +
+      '<text x="264" y="286" text-anchor="middle" fill="#b99a64" font-family="sans-serif" font-size="16">ALTAR-RIG</text>';
+  } else if (layer === 'torso') {
     shapeSvg =
-      '<polygon points="204,96 308,96 392,164 342,418 256,476 170,418 120,164" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
-      '<ellipse cx="256" cy="108" rx="52" ry="20" fill="#100b08" stroke="#9b7a45" stroke-width="4"/>' +
-      '<text x="256" y="266" text-anchor="middle" fill="#ebd096" font-family="serif" font-weight="bold" font-size="28">V2 RUMPF</text>' +
-      '<text x="256" y="300" text-anchor="middle" fill="#b99a64" font-family="sans-serif" font-size="18">IN SCHMIEDE</text>';
-  } else if (zone === 'arms') {
+      '<polygon points="208,96 316,102 390,168 340,418 254,474 172,414 128,162" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
+      '<ellipse cx="264" cy="110" rx="50" ry="19" fill="#100b08" stroke="#9b7a45" stroke-width="4"/>' +
+      '<text x="260" y="264" text-anchor="middle" fill="#ebd096" font-family="serif" font-weight="bold" font-size="25">3/4 RUMPF</text>' +
+      '<text x="260" y="296" text-anchor="middle" fill="#b99a64" font-family="sans-serif" font-size="16">ALTAR-RIG</text>';
+  } else if (layer === 'arm_back') {
     shapeSvg =
-      '<circle cx="118" cy="122" r="42" fill="#140f0b" stroke="#c89f53" stroke-width="4" stroke-dasharray="10 6"/>' +
-      '<polygon points="94,148 152,162 124,412 64,394" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
-      '<circle cx="394" cy="122" r="42" fill="#140f0b" stroke="#c89f53" stroke-width="4" stroke-dasharray="10 6"/>' +
-      '<polygon points="418,148 360,162 388,412 448,394" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
-      '<text x="256" y="274" text-anchor="middle" fill="#ebd096" font-family="serif" font-weight="bold" font-size="24">V2 ARME</text>';
+      '<circle cx="196" cy="144" r="38" fill="#120d09" stroke="#9b7a45" stroke-width="4" stroke-dasharray="9 6"/>' +
+      '<polygon points="184,166 244,158 342,358 286,386" fill="#17120d" fill-opacity="0.72" stroke="#9b7a45" stroke-width="4" stroke-dasharray="10 7"/>';
+  } else if (layer === 'arm_front') {
+    shapeSvg =
+      '<circle cx="222" cy="144" r="42" fill="#140f0b" stroke="#c89f53" stroke-width="4" stroke-dasharray="10 6"/>' +
+      '<polygon points="190,168 258,174 282,406 212,414" fill="#1b1510" fill-opacity="0.84" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
+      '<text x="238" y="296" text-anchor="middle" fill="#ebd096" font-family="serif" font-weight="bold" font-size="20">3/4 ARM</text>';
   } else {
     shapeSvg =
-      '<polygon points="174,80 338,80 326,154 256,192 186,154" fill="#140f0b" stroke="#c89f53" stroke-width="5" stroke-dasharray="10 6"/>' +
-      '<polygon points="184,158 242,188 214,454 136,454" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
-      '<polygon points="328,158 270,188 298,454 376,454" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
-      '<text x="256" y="138" text-anchor="middle" fill="#ebd096" font-family="serif" font-weight="bold" font-size="24">V2 BEINE</text>';
+      '<polygon points="176,84 334,88 324,156 254,194 186,154" fill="#140f0b" stroke="#c89f53" stroke-width="5" stroke-dasharray="10 6"/>' +
+      '<polygon points="182,160 242,190 226,452 152,452" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
+      '<polygon points="324,160 268,190 316,446 386,446" fill="#1b1510" fill-opacity="0.82" stroke="#c89f53" stroke-width="5" stroke-dasharray="12 7"/>' +
+      '<text x="256" y="138" text-anchor="middle" fill="#ebd096" font-family="serif" font-weight="bold" font-size="22">3/4 BEINE</text>';
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">${shapeSvg}</svg>`;
   const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  blueprintSvgCache.set(zone, uri);
+  blueprintSvgCache.set(layer, uri);
   return uri;
 }
 
 /**
- * Returns the static local Master-Rig v2 PNG URL in `public/assets/parts/` for ready parts,
- * or a zero-404 Dark-Iron Master-Rig Blueprint SVG data-URI for parts queued in Etappen 2-4.
+ * Resolves the exact 5-layer 3/4-Right PNG URL (`arm_back`, `lower_body`, `torso`, `head`, `arm_front`)
+ * for active Ashfall Master-Rig v3 archetypes, or a zero-404 Sanctum Blueprint SVG for queued species.
+ */
+export function getBundled5LayerAssetUrl(
+  partId: string,
+  layer: RenderLayer5Id
+): string {
+  const parsed = parseCanonicalPartId(partId);
+  if (!parsed || !isBundledMasterRigV2PartAvailable(partId)) {
+    return getMasterRigBlueprintPlaceholderUrl(partId, layer);
+  }
+  const fileName = `part_${parsed.raceSlug}_${layer}_${parsed.archetypeId}.png`;
+  const basePath = resolvePublicAssetUrl(`assets/parts/${fileName}`);
+  return `${basePath}?v=${PART_SPRITE_ASSET_VERSION}`;
+}
+
+/**
+ * Returns the static local PNG URL in `public/assets/parts/` for the 4 Altar UI slot cards
+ * (`head` -> `head`, `torso` -> `torso`, `arms` -> `arm_front`, `legs` -> `lower_body`),
+ * or a zero-404 Sanctum Blueprint SVG for archetypes queued in Neu-Etappe A/B/C.
  */
 export function getBundledPartAssetUrl(partId: string): string {
-  if (!isBundledMasterRigV2PartAvailable(partId)) {
+  const parsed = parseCanonicalPartId(partId);
+  if (!parsed || !isBundledMasterRigV2PartAvailable(partId)) {
     return getMasterRigBlueprintPlaceholderUrl(partId);
   }
-  const manifestEntry = cachedDocument?.partFiles?.[partId];
-  const basePath = manifestEntry?.file
-    ? normalizeAssetPath(manifestEntry.file)
-    : resolvePublicAssetUrl(`assets/parts/${partId}.png`);
-  return `${basePath}?v=${PART_SPRITE_ASSET_VERSION}`;
+  const layer = zoneToDefaultLayer5(parsed.zone);
+  return getBundled5LayerAssetUrl(partId, layer);
 }
 
 /**

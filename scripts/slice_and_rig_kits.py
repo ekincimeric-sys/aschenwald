@@ -368,7 +368,68 @@ def measure_non_biped_collar_socket(rgba: np.ndarray) -> Tuple[float, float, flo
     return (hip_x, hip_y, cup_w)
 
 
-def slice_and_rig_kit(
+def punch_enclosed_slate_holes(rgba: np.ndarray, bg_med: np.ndarray) -> np.ndarray:
+    """Punches out enclosed neutral #C8D0D8 background islands trapped inside claws, wheels, or root loops."""
+    arr = rgba.copy().astype(np.int16)
+    r, g, b, a = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2], arr[:, :, 3]
+    dist = np.sqrt(
+        (r - float(bg_med[0])) ** 2
+        + (g - float(bg_med[1])) ** 2
+        + (b - float(bg_med[2])) ** 2
+    )
+    chroma = np.maximum(np.maximum(np.abs(r - g), np.abs(g - b)), np.abs(r - b))
+    trapped = (a > 80) & (dist < 16.5) & (chroma < 16)
+    if int(trapped.sum()) > 18:
+        rgba = rgba.copy()
+        rgba[trapped, 3] = 0
+        rgba[trapped, :3] = 0
+    return rgba
+
+
+def rig_single_34_arm_cell(rgba: np.ndarray, layer: str) -> Tuple[np.ndarray, float, float]:
+    """
+    Normalizes an isolated single 3/4-right arm cell (`arm_back` or `arm_front`) onto 512x512
+    and pins its upper shoulder ball-joint center to canonical 3/4 coordinates:
+    - `arm_back`:  shoulder pivot at (182.0, 144.0)
+    - `arm_front`: shoulder pivot at (226.0, 144.0)
+    """
+    mask = main_body_mask(rgba, min_area=300)
+    ys, xs = np.where(mask)
+    if len(ys) == 0:
+        return (rgba, 200.0, 144.0)
+
+    y_min, y_max = float(ys.min()), float(ys.max())
+    top_band = mask[int(y_min) : min(512, int(y_min) + 92), :]
+    bys, bxs = np.where(top_band)
+    if len(bxs) > 20:
+        if layer == "arm_back":
+            # Shoulder peg/ball sits on the upper-left side of arm_back
+            bx = float(np.percentile(bxs, 36))
+        else:
+            # Shoulder ball sits under the pauldron cap on arm_front
+            bx = float(np.percentile(bxs, 54))
+        by = float(np.percentile(bys, 50)) + y_min if bys.max() < 100 and y_min > 0 else float(np.median(np.where(mask)[0][:200]))
+        # Use direct row coordinate inside full 512 mask:
+        full_bys, full_bxs = np.where(
+            mask & (np.arange(512)[:, None] < int(y_min) + 92)
+        )
+        bx = float(np.percentile(full_bxs, 38 if layer == "arm_back" else 54))
+        by = float(np.percentile(full_bys, 52))
+    else:
+        bx = 0.5 * (float(xs.min()) + float(xs.max()))
+        by = y_min + 44.0
+
+    target_x = 182.0 if layer == "arm_back" else 226.0
+    target_y = 144.0
+    span_h = max(180.0, y_max - y_min)
+    s = float(np.clip(336.0 / span_h, 0.84, 1.14))
+    tx = target_x - bx * s
+    ty = target_y - by * s
+    warped = warp_rgba_to_512(rgba, s, s, tx, ty)
+    return (warped, target_x, target_y)
+
+
+def slice_and_rig_5layer_34_kit(
     sheet_path: str,
     race_slug: str,
     archetype_id: str,
@@ -376,78 +437,66 @@ def slice_and_rig_kit(
     session,
     head_mode: str = "standard",
     leg_mode: str = "biped",
-    skip_legs: bool = False,
 ) -> Dict[str, str]:
-    """Slices a 1024x1024 2x2 kit sheet and writes slim rigged 512x512 RGBA PNGs to `out_dir`."""
+    """
+    Slices a 1536x1024 (3x2 square cells) Ashfall 5-Layer 3/4-Right kit sheet into:
+      - `part_<race>_head_<arch>.png`       (Cell 0,0)
+      - `part_<race>_torso_<arch>.png`      (Cell 1,0)
+      - `part_<race>_arm_back_<arch>.png`   (Cell 2,0)
+      - `part_<race>_arm_front_<arch>.png`  (Cell 0,1)
+      - `part_<race>_lower_body_<arch>.png` (Cell 1,1)
+    """
     im = Image.open(sheet_path).convert("RGB")
-    if im.size != (1024, 1024):
-        im = im.resize((1024, 1024), Image.LANCZOS)
+    if im.size != (1536, 1024):
+        im = im.resize((1536, 1024), Image.LANCZOS)
     arr = np.array(im)
 
+    # Sample background directly from border + empty calibration cell (2,1)
+    empty_cell = arr[540:990, 1060:1500].reshape(-1, 3)
     border = np.concatenate(
-        [arr[0, :], arr[-1, :], arr[:, 0], arr[:, -1], arr[510:514, :].reshape(-1, 3)],
+        [arr[0, :], arr[-1, :], arr[:, 0], arr[:, -1], empty_cell[::16]],
         axis=0,
     )
     bg_med = np.median(border, axis=0).astype(np.float32)
 
-    raw_quads = {
+    cells = {
         "head": arr[:512, :512],
-        "torso": arr[:512, 512:],
-        "arms": arr[512:, :512],
-        "legs": arr[512:, 512:],
+        "torso": arr[:512, 512:1024],
+        "arm_back": arr[:512, 1024:1536],
+        "arm_front": arr[512:1024, :512],
+        "lower_body": arr[512:1024, 512:1024],
     }
 
     os.makedirs(out_dir, exist_ok=True)
     saved: Dict[str, str] = {}
-    for zone, q_rgb in raw_quads.items():
-        if zone == "legs" and skip_legs:
-            continue
-        part_id = f"part_{race_slug}_{zone}_{archetype_id}"
-        out_path = os.path.join(out_dir, f"{part_id}.png")
-        if os.path.exists(out_path) and os.path.getsize(out_path) < 75000:
-            saved[zone] = out_path
-            continue
 
-        clean_rgba = extract_clean_alpha_from_studio_gray(q_rgb, bg_med, session)
-        if zone == "head":
+    for layer, cell_rgb in cells.items():
+        part_file = f"part_{race_slug}_{layer}_{archetype_id}.png"
+        out_path = os.path.join(out_dir, part_file)
+
+        clean_rgba = extract_clean_alpha_from_studio_gray(cell_rgb, bg_med, session)
+        clean_rgba = punch_enclosed_slate_holes(clean_rgba, bg_med)
+
+        if layer == "head":
             rigged_rgba = rig_head_quadrant(clean_rgba, head_mode=head_mode)
-        elif zone == "torso":
+        elif layer == "torso":
             rigged_rgba = rig_torso_quadrant(clean_rgba)
-        elif zone == "arms":
-            rigged_rgba = rig_arms_quadrant(clean_rgba)
+        elif layer in ("arm_back", "arm_front"):
+            rigged_rgba, sx, sy = rig_single_34_arm_cell(clean_rgba, layer)
+            print(
+                f"  [ARM-SOCKET]     {archetype_id}/{layer:10s}: shoulderSocket=({sx}, {sy})"
+            )
         else:
             rigged_rgba = rig_legs_quadrant(clean_rgba, leg_mode=leg_mode)
-            if leg_mode != "biped":
-                hx, hy, cw = measure_non_biped_collar_socket(rigged_rgba)
-                print(
-                    f"  [SOCKET-MEASURE] {archetype_id:20s}: hipSocketX={hx}, hipSocketY={hy}, cupOuterW={cw}"
-                )
+            hx, hy, cw = measure_non_biped_collar_socket(rigged_rgba)
+            print(
+                f"  [PELVIS-SOCKET]  {archetype_id}/lower_body: hipSocketX={hx}, hipSocketY={hy}, cupOuterW={cw}"
+            )
 
         save_slim_rgba_png(rigged_rgba, out_path)
-        saved[zone] = out_path
+        saved[layer] = out_path
+
     return saved
-
-
-def process_standalone_leg_sprite(
-    img_path: str,
-    race_slug: str,
-    archetype_id: str,
-    out_dir: str,
-    session,
-) -> str:
-    """Cuts out & slim-compresses a standalone 1:1 3/4-front lower-body sprite onto 512x512 RGBA."""
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, f"part_{race_slug}_legs_{archetype_id}.png")
-    if os.path.exists(out_path) and os.path.getsize(out_path) < 75000:
-        return out_path
-    im = Image.open(img_path).convert("RGB").resize((512, 512), Image.LANCZOS)
-    arr = np.array(im)
-    border = np.concatenate([arr[0, :], arr[-1, :], arr[:, 0], arr[:, -1]], axis=0)
-    bg_med = np.median(border, axis=0).astype(np.float32)
-    clean_rgba = extract_clean_alpha_from_studio_gray(arr, bg_med, session)
-    main_body_mask(clean_rgba, min_area=350)
-    save_slim_rgba_png(clean_rgba, out_path)
-    return out_path
 
 
 if __name__ == "__main__":
@@ -456,62 +505,24 @@ if __name__ == "__main__":
     OUT_PARTS = "public/assets/parts"
     OUT_CREATURES = "public/assets/creatures"
 
-    # (race_slug, archetype_id, jpg_filename, head_mode, leg_mode, skip_legs)
-    master_rig_v2_kits: List[Tuple[str, str, str, str, str, bool]] = [
-        # === FRAKTION 1: NATÜRLICH (8/8 COMPLETE = 32 PARTS) ===
-        ("natuerlich", "fuchs", "kit_natuerlich_fuchs_1798718335503.jpg", "standard", "biped", False),
-        ("natuerlich", "zebra", "kit_natuerlich_zebra_1798718342881.jpg", "standard", "non_biped", False),
-        ("natuerlich", "giraffe", "kit_natuerlich_giraffe_1798718345614.jpg", "standard", "non_biped", False),
-        ("natuerlich", "schlange", "kit_natuerlich_schlange_1798718351760.jpg", "standard", "non_biped", False),
-        ("natuerlich", "nashorn", "kit_natuerlich_nashorn_1798718366779.jpg", "standard", "non_biped", False),
-        ("natuerlich", "gorilla", "kit_natuerlich_gorilla_1798718360155.jpg", "standard", "biped", False),
-        ("natuerlich", "loewe", "kit_natuerlich_loewe_1798718366075.jpg", "standard", "biped", False),
-        ("natuerlich", "elefant", "kit_natuerlich_elefant_1798718372679.jpg", "draping_trunk", "biped", True),
-        # === FRAKTION 2: INSEKT (8/8 COMPLETE = 32 PARTS) ===
-        ("insekt", "nachtmotte", "kit_insekt_nachtmotte_1798718424107.jpg", "standard", "non_biped", False),
-        ("insekt", "ameisenloewe", "kit_insekt_ameisenloewe_1798718430375.jpg", "standard", "non_biped", False),
-        ("insekt", "tausendfuessler", "kit_insekt_tausendfuessler_1798718430409.jpg", "standard", "non_biped", False),
-        ("insekt", "hornisse", "kit_insekt_hornisse_1798718446366.jpg", "standard", "biped", True),
-        ("insekt", "hirschkaefer", "kit_insekt_hirschkaefer_1798718446310.jpg", "standard", "non_biped", False),
-        ("insekt", "vogelspinne", "kit_insekt_vogelspinne_1798718448087.jpg", "standard", "non_biped", False),
-        ("insekt", "gottesanbeterin", "kit_insekt_gottesanbeterin_1798682547250.jpg", "standard", "biped", False),
-        ("insekt", "skorpion", "kit_insekt_skorpion_1798718447933.jpg", "standard", "biped", True),
-        # === FRAKTION 3: PFLANZLICH (8/8 COMPLETE = 32 PARTS) ===
-        ("pflanzlich", "sporenpilz", "kit_pflanzlich_sporenpilz_1798720436643.jpg", "standard", "biped", False),
-        ("pflanzlich", "wuestenkaktus", "kit_pflanzlich_wuestenkaktus_1798720443365.jpg", "standard", "biped", False),
-        ("pflanzlich", "wurzeldorn", "kit_pflanzlich_wurzeldorn_1798720447386.jpg", "standard", "non_biped", False),
-        ("pflanzlich", "trauerweide", "kit_pflanzlich_trauerweide_1798720454548.jpg", "standard", "non_biped", False),
-        ("pflanzlich", "lianenwuerger", "kit_pflanzlich_lianenwuerger_1798720459133.jpg", "standard", "non_biped", False),
-        ("pflanzlich", "blutrose", "kit_pflanzlich_blutrose_1798720462264.jpg", "standard", "biped", False),
-        ("pflanzlich", "venusfliegenfalle", "kit_pflanzlich_venusfliegenfalle_1798720464386.jpg", "standard", "biped", False),
-        ("pflanzlich", "dorneneiche", "kit_pflanzlich_dorneneiche_1798682604842.jpg", "standard", "biped", False),
-        # === FRAKTION 4: MECHANISCH (8/8 COMPLETE = 32 PARTS) ===
-        ("mechanisch", "schweissbrennerdrohne", "kit_mechanisch_schweissbrennerdrohne_1798720533992.jpg", "standard", "non_biped", False),
-        ("mechanisch", "kettenpanzerlaeufer", "kit_mechanisch_kettenpanzerlaeufer_1798720543745.jpg", "standard", "biped", True),
-        ("mechanisch", "uhrwerkassassine", "kit_mechanisch_uhrwerkassassine_1798720543058.jpg", "standard", "biped", False),
-        ("mechanisch", "kreissaegenautomaton", "kit_mechanisch_kreissaegenautomaton_1798720548035.jpg", "standard", "biped", False),
-        ("mechanisch", "geschuetzzenturio", "kit_mechanisch_geschuetzzenturio_1798720552954.jpg", "standard", "biped", False),
-        ("mechanisch", "lichtbogenwaechter", "kit_mechanisch_lichtbogenwaechter_1798720561104.jpg", "standard", "biped", False),
-        ("mechanisch", "dampfkolbenkoloss", "kit_mechanisch_dampfkolbenkoloss_1798720566865.jpg", "standard", "non_biped", False),
-        ("mechanisch", "hochofengolem", "kit_mechanisch_hochofengolem_1798720564615.jpg", "standard", "biped", False),
-        # === VORAB-FLAGGSCHIFFE AUS FRAKTIONEN 6 & 8 (8 PARTS) ===
-        ("untot", "vampirfuerst", "kit_untot_vampirfuerst_1798682611673.jpg", "standard", "biped", False),
-        ("drakonisch", "wyverndrache", "kit_drakonisch_wyverndrache_1798682609362.jpg", "standard", "biped", False),
+    # === ASHFALL 5-LAYER 3/4-RIGHT ROLLOUT — SCHRITT 2: 1-KIT SMOKE-TEST ===
+    # (race_slug, archetype_id, jpg_filename, head_mode, leg_mode)
+    ashfall_5layer_34_kits: List[Tuple[str, str, str, str, str]] = [
+        (
+            "mechanisch",
+            "kettenpanzerlaeufer",
+            "kit34_mechanisch_salvagebot_1798724579268.jpg",
+            "standard",
+            "non_biped",
+        ),
     ]
 
-    standalone_leg_sprites: List[Tuple[str, str, str]] = [
-        ("natuerlich", "elefant", "legs_natuerlich_elefant_1798715171947.jpg"),
-        ("insekt", "skorpion", "legs_insekt_skorpion_1798714955201.jpg"),
-        ("insekt", "hornisse", "legs_insekt_hornisse_1798715181266.jpg"),
-        ("mechanisch", "kettenpanzerlaeufer", "legs_mechanisch_kettenpanzer_1798715171824.jpg"),
-    ]
+    valid_paths: Set[str] = set()
 
-    valid_v2_paths: Set[str] = set()
-
-    for race_slug, arch_id, fname, h_mode, l_mode, skip_l in master_rig_v2_kits:
+    for race_slug, arch_id, fname, h_mode, l_mode in ashfall_5layer_34_kits:
         kit_path = os.path.join(ARTIFACT_DIR, fname)
-        assert os.path.exists(kit_path), f"Missing kit sheet: {kit_path}"
-        res = slice_and_rig_kit(
+        assert os.path.exists(kit_path), f"Missing 5-layer 3/4 kit sheet: {kit_path}"
+        res = slice_and_rig_5layer_34_kit(
             kit_path,
             race_slug,
             arch_id,
@@ -519,32 +530,21 @@ if __name__ == "__main__":
             session,
             head_mode=h_mode,
             leg_mode=l_mode,
-            skip_legs=skip_l,
         )
-        for z, p in res.items():
-            valid_v2_paths.add(os.path.abspath(p))
-        print(f"Verified/Rigged {len(res)} parts for {race_slug}/{arch_id}")
+        for layer, p in res.items():
+            valid_paths.add(os.path.abspath(p))
+            print(f"  -> Saved {os.path.basename(p)} ({os.path.getsize(p) // 1024} KB)")
 
-    for race_slug, arch_id, fname in standalone_leg_sprites:
-        leg_path = os.path.join(ARTIFACT_DIR, fname)
-        assert os.path.exists(leg_path), f"Missing standalone leg sheet: {leg_path}"
-        p = process_standalone_leg_sprite(leg_path, race_slug, arch_id, OUT_PARTS, session)
-        valid_v2_paths.add(os.path.abspath(p))
-        print(f"Verified/Rigged standalone legs for {race_slug}/{arch_id} ({os.path.getsize(p)//1024} KB)")
-
-    removed_parts = 0
     for existing in glob.glob(os.path.join(OUT_PARTS, "*.png")):
-        if os.path.abspath(existing) not in valid_v2_paths:
+        if os.path.abspath(existing) not in valid_paths:
             os.remove(existing)
-            removed_parts += 1
 
-    removed_creatures = 0
     for old_c in glob.glob(os.path.join(OUT_CREATURES, "*.png")):
         os.remove(old_c)
-        removed_creatures += 1
 
-    total_kb = sum(os.path.getsize(p) for p in valid_v2_paths) // 1024
+    total_kb = sum(os.path.getsize(p) for p in valid_paths) // 1024
     print(
-        f"\nDONE! Active Master-Rig v2 sprites: {len(valid_v2_paths)} ({total_kb} KB total, avg {total_kb // max(1, len(valid_v2_paths))} KB/part)."
+        f"\nDONE! Active Ashfall 5-Layer 3/4 sprites: {len(valid_paths)} ({total_kb} KB total, avg {total_kb // max(1, len(valid_paths))} KB/layer)."
     )
+
 

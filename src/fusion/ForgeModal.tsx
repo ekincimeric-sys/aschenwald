@@ -56,7 +56,11 @@ import {
   RACE_FRAME_THEMES,
 } from '../shared/MonsterPortrait';
 import { ChimeraRenderer } from './ChimeraRenderer';
-import { clearDecodedPartSpriteCache } from './localFusionRenderer';
+import {
+  ChimeraFacingDirection,
+  ChimeraShaderOverlay,
+  clearDecodedPartSpriteCache,
+} from './localFusionRenderer';
 
 export type ForgeScreenMode = 'forge' | 'pull';
 
@@ -124,6 +128,10 @@ export function KreaturenSchmiedeModal({
   // Local 2D Canvas Chimera Awakening Fusion state
   const [isFusingAwakening, setIsFusingAwakening] = useState<boolean>(false);
   const [fusionElapsedMs, setFusionElapsedMs] = useState<number>(0);
+  const [previewFacing, setPreviewFacing] =
+    useState<ChimeraFacingDirection>('right');
+  const [previewShader, setPreviewShader] =
+    useState<ChimeraShaderOverlay>('none');
 
   // Gear Backup / Import / Fresh Start state
   const [gearOpen, setGearOpen] = useState<boolean>(initialOpenGear);
@@ -1050,7 +1058,7 @@ export function KreaturenSchmiedeModal({
 
           <div className="relative flex min-w-0 flex-1 items-center justify-center border-y border-[#a68750]/75 bg-gradient-to-r from-transparent via-[#161d22] to-transparent px-1 py-1 sm:px-1.5 sm:py-1.5">
             <h1 className="truncate font-display text-[10.5px] font-bold tracking-[0.04em] text-[#ebd096] sm:text-base sm:tracking-[0.12em]">
-              KREATUREN-SCHMIEDE
+              ASHFALL · THE SANCTUM
             </h1>
           </div>
 
@@ -1099,7 +1107,7 @@ export function KreaturenSchmiedeModal({
                   onOpenDevInspector();
                 }}
                 aria-label="DEV Teile prüfen"
-                title="DEV: Geladene Teile auf Schachbrett prüfen, Auto-Freisteller & alle 256 Bilder als ZIP exportieren"
+                title="DEV: Geladene Teile auf Schachbrett prüfen"
                 className="flex h-8 items-center justify-center border border-[#6ee7b7]/80 bg-[#0f2920] px-1.5 font-mono text-[9px] font-bold text-[#a7f3d0] shadow hover:border-[#34d399] hover:brightness-110 active:scale-95 disabled:opacity-45 whitespace-nowrap sm:min-h-[40px] sm:px-2 sm:text-[9.5px]"
               >
                 <span className="sm:hidden">DEV</span>
@@ -1116,8 +1124,8 @@ export function KreaturenSchmiedeModal({
                 setConfirmFreshResetOpen(false);
                 setGearOpen(true);
               }}
-              aria-label="Archiv, 256-Teile-Status und Einstellungen"
-              title="Lokales 256-Teile-Archiv, Backup & Frischer Schmiede-Start"
+              aria-label="Archiv, Teile-Status und Einstellungen"
+              title="Lokales Teile-Archiv, Backup & Frischer Sanctum-Start"
               className="flex h-8 w-8 items-center justify-center border border-[#7d643d]/75 bg-[#12181d]/90 text-[#cbb489] transition-colors hover:border-[#ebd096] hover:text-[#ebd096] active:scale-95 disabled:opacity-45 sm:min-h-[40px] sm:min-w-[40px]"
             >
               <Settings className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -1125,7 +1133,7 @@ export function KreaturenSchmiedeModal({
           </div>
         </div>
 
-        {/* Two Clean Mode Switch Tabs: [ 📜 TEILE ZIEHEN ] & [ ⚒️ SCHMIEDE ] */}
+        {/* Two Clean Mode Switch Tabs: [ 📜 TEILE ZIEHEN ] & [ 🔥 ALTAR ] */}
         <div className="mt-1.5 grid w-full max-w-sm grid-cols-2 gap-1.5">
           <button
             type="button"
@@ -1145,6 +1153,7 @@ export function KreaturenSchmiedeModal({
 
           <button
             type="button"
+            data-testid="sanctum-altar-tab"
             disabled={isPullGenerating || isFusingAwakening || autoForgeRunning}
             onClick={() => {
               playSfx('swap', muted);
@@ -1157,7 +1166,7 @@ export function KreaturenSchmiedeModal({
             }`}
           >
             <span>
-              ⚒️ SCHMIEDE ({knockoutStats.totalUnlockedGlobal}/
+              🔥 ALTAR ({knockoutStats.totalUnlockedGlobal}/
               {knockoutStats.totalCatalogGlobal})
             </span>
           </button>
@@ -1466,18 +1475,14 @@ export function KreaturenSchmiedeModal({
           >
             <span className="inline-flex items-center gap-1.5 border border-[#6ee7b7]/75 bg-[#0f261f] px-2.5 py-1 font-mono text-[10px] font-bold tracking-wide text-[#6ee7b7] shadow-sm">
               <Sparkles className="h-3 w-3 shrink-0 text-[#34d399]" />
-              <span>
-                {isCurrentComboAlreadyCached
-                  ? '2D-CHIMÄRE IM CACHE BEREIT · 0 API-CALLS'
-                  : '2D-FUSIONS-ENGINE AKTIV · 0 API-CALLS'}
-              </span>
+              <span>ALTAR · 5-EBENEN 3/4-RIG · 0 API-CALLS</span>
             </span>
           </div>
 
           {/* (b) GROSSE, FREIE LIVE-VORSCHAU-BÜHNE (MIND. 264px HOCH!) + SET-BONUS */}
           <section
             data-testid="forge-preview-stage"
-            aria-label="Live-Vorschau der zusammengesetzten Chimäre"
+            aria-label="Live-Vorschau der zusammengesetzten Chimäre am Altar"
             className="flex shrink-0 flex-col items-center gap-2"
           >
             <div className="relative h-[272px] w-[272px] max-w-full shrink-0 overflow-hidden bg-[#0c0907] shadow-[0_10px_28px_rgba(0,0,0,0.85)] sm:h-[304px] sm:w-[304px]">
@@ -1498,11 +1503,55 @@ export function KreaturenSchmiedeModal({
                 includeBackdrop
                 includeFrame
                 animated
+                facing={previewFacing}
+                shaderOverlay={previewShader}
                 onSelectZone={handleSelectCanvasZone}
                 className={`h-full w-full cursor-pointer object-contain transition-transform duration-200 ${
                   equipFlash ? 'scale-[1.02] brightness-110' : 'scale-100'
                 }`}
               />
+
+              {/* Compact 1-tap 3/4 Mirror & Shader Filter Test Controls (top corners inside Altar frame) */}
+              <button
+                type="button"
+                data-testid="altar-toggle-facing"
+                onClick={() =>
+                  setPreviewFacing((f) => (f === 'right' ? 'left' : 'right'))
+                }
+                title="3/4-Blickrichtung testen: Spieler (rechts) vs. Gegner scaleX(-1) (links)"
+                className="absolute top-2 left-2 z-20 border border-[#c9a96e]/70 bg-[#120e0a]/88 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-[#fde68a] hover:border-[#fbbf24]"
+              >
+                {previewFacing === 'right' ? '3/4 →' : '← GEGNER'}
+              </button>
+
+              <button
+                type="button"
+                data-testid="altar-toggle-shader"
+                onClick={() => {
+                  const order: ChimeraShaderOverlay[] = [
+                    'none',
+                    'rarity_5star',
+                    'status_aegis',
+                    'status_poison',
+                    'status_burn',
+                  ];
+                  setPreviewShader(
+                    (cur) => order[(order.indexOf(cur) + 1) % order.length]
+                  );
+                }}
+                title="Code-Shader für Rarität & Kampfstatus testen (0 Extra-Sprites)"
+                className="absolute top-2 right-2 z-20 border border-[#6ee7b7]/65 bg-[#0e1d19]/88 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-[#a7f3d0] hover:border-[#34d399]"
+              >
+                {previewShader === 'none'
+                  ? 'FX: BASIS'
+                  : previewShader === 'rarity_5star'
+                    ? 'FX: 5★ GOLD'
+                    : previewShader === 'status_aegis'
+                      ? 'FX: AEGIS'
+                      : previewShader === 'status_poison'
+                        ? 'FX: GIFT'
+                        : 'FX: GLUT'}
+              </button>
             </div>
 
             {/* Set-Bonus & Live-Stats Block direkt unter der Bühne (sauber im Flow) */}

@@ -1,0 +1,722 @@
+{
+  "natuerlich/fuchs": {
+    "materialIdentity": "weathered russet-red and charcoal forest fox fur with scarred dark leather straps and bone talismans",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): cunning grimdark red-and-charcoal fox head with sharp tall ears, scarred snout, amber predator eyes, and bared white fangs, clean neck cut",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): lean sinewy russet-and-ash fox fur chest with dark leather hunter harness and white chest ruff",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso, no head): agile charcoal-furred vulpine forearms ending in wicked black digging claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): digitigrade russet-and-black fox hindlegs with swift clawed paws and a thick bushy ash-tipped fox tail"
+    }
+  },
+  "natuerlich/zebra": {
+    "materialIdentity": "stark bone-white and soot-black striped wild zebra hide with battle scars and rawhide bindings",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): fierce grimdark war-zebra head with spiked upright mohawk mane, soot-black and bone-white stripes, scarred muzzle, and bared teeth",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): muscular black-and-white striped equine war-torso strapped with weathered rawhide belts and bone buckles",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right forelimbs side-by-side, no torso): powerful striped brawler forelimbs reinforced with iron-shod striking hooves",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): swift muscular black-and-white striped equine hindlegs with dark iron hooves and coarse tufted tail"
+    }
+  },
+  "natuerlich/giraffe": {
+    "materialIdentity": "ochre-tan hide patterned with dark jagged umber polygons, bone ossicones, and scarred savanna leather",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): battle-scarred grimdark giraffe head with armored bone-tipped ossicone horns, long muscular neck collar, and glaring dark eyes",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): tall sinewy ochre-and-umber spotted hide torso reinforced with bone-studded leather shoulder straps",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right limbs side-by-side, no torso): long powerful spotted beast forearms ending in heavy sharpened cloven striking hooves",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): tall sturdy spotted savanna pillar-hindlegs with heavy dark hooves and tasseled tail"
+    }
+  },
+  "natuerlich/schlange": {
+    "materialIdentity": "dark olive-black and bronze diamond-patterned viper scales with glistening venom fangs",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): menacing grimdark hooded king-viper serpent head with flared cobra-viper scales, slit golden eyes, and dripping curved venom fangs",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): muscular coiled dark olive-and-bronze serpent-scaled chest armor with ribbed ventral plates",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): sinewy viper-scaled reptilian arms with venomous hooked talons and coiled scale ridges",
+      "legs": "ISOLATED SERPENT TAIL LOWER BODY ONLY (waist down, no torso, no human legs): thick coiled muscular constrictor snake tail lower body with dark armored belly scutes and rattling tail-spike"
+    }
+  },
+  "natuerlich/nashorn": {
+    "materialIdentity": "thick slate-grey layered rhinoceros armor-hide folds with chipped battle-scarred keratin horns",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): colossal grimdark war-rhinoceros head with massive notched twin nose-horns, thick folded slate-grey armor hide, and furious small eyes",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): hulking layered slate-grey rhino-hide torso resembling natural plate armor with battle scars and iron rivets",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): massive thick-skinned rhinoceros brawler arms plated in heavy grey hide folds ending in three-toed crusher fists",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): stocky pillar-like armoured grey rhinoceros hindlegs with heavy three-toed feet and short tough tail"
+    }
+  },
+  "natuerlich/gorilla": {
+    "materialIdentity": "coarse dark charcoal-black and silverback gorilla fur over massive scarred primal musculature",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): snarling dark charcoal-furred silverback gorilla head with heavy brow ridge, scarred muzzle, and bared white fangs, clean neck cut",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): massive muscular charcoal-and-silver-furred silverback ape chest and broad primal shoulders with battle scars",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): colossal dark-furred gorilla knuckle-brawling arms with corded muscle and clenched crushing fists",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): sturdy dark-furred primal ape hindlegs from waist down with grasping clawed feet"
+    }
+  },
+  "natuerlich/loewe": {
+    "materialIdentity": "tawny golden-ochre lion hide crowned with a thick dark-umber and bronze battle-braided mane and deep claw scars",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): majestic ferocious grimdark apex lion head with massive flowing dark-umber and golden mane, battle-scarred nose, roaring jaws and long white fangs",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): powerful muscular golden-ochre lion chest draped with thick dark shoulder-mane ruff and bone-clasped war harness",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): muscular golden-furred lion forearms with dark fur tufts and razor-sharp extended ivory claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): powerful digitigrade golden lion hindlegs with heavy clawed paws and a long tufted lion tail"
+    }
+  },
+  "natuerlich/elefant": {
+    "materialIdentity": "weathered wrinkled ash-grey war-elephant hide with iron-banded ivory tusks and dark bronze war-chains",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): monumental grimdark war-elephant head with curled muscular trunk, wide tattered ears, and twin giant iron-banded ivory tusks",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): colossal wrinkled ash-grey elephant hide torso reinforced with dark iron chains and scarred leather war-plates",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): massive wrinkled grey pachyderm brawler arms banded with iron rings and heavy crushing knuckles",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): monumental tree-trunk war-elephant pillar legs with thick grey skin, heavy toenails, and iron ankle cuffs"
+    }
+  },
+  "insekt/nachtmotte": {
+    "materialIdentity": "velvety soot-brown and bone-ash moth fur-chitin with feathery antennae and skull-patterned dusty wings",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): eerie grimdark death-head moth insect head with large dark multifaceted eyes, wide feathery antennae, and fuzzy ash-grey collar",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): fuzzy dark-brown chitin thorax bearing spread tattered moth wings marked with bone-pale skull patterns",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): slender dark chitin-and-velvet insectoid arms ending in hooked barbed tarsal claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): segmented fuzzy ash-brown moth abdomen and delicate clawed insect legs"
+    }
+  },
+  "insekt/ameisenloewe": {
+    "materialIdentity": "gritty ochre-brown and dark slate sand-burrower chitin covered in coarse sensory bristles",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ferocious grimdark antlion predator head with enorme curved serrated sickle-mandibles and beady black eyes",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): broadsegmented dusty ochre-and-charcoal bristled chitin thorax plated for sand burrowing",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): stocky spiny insectoid digging forearms armed with serrated chitin spades and hooks",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): bulbous segmented sand-colored insect abdomen with six sturdy barbed burrowing legs"
+    }
+  },
+  "insekt/tausendfuessler": {
+    "materialIdentity": "glossy dark lacquer-crimson and black segmented centipede chitin with venomous orange-tipped spines",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): predatory grimdark giant centipede head in dark crimson-and-black chitin with long segmented antennae and venomous forcipule pincers",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): interlocking lacquer-black and dark-red centipede carapace plates lined with lateral chitin spines",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): segmented centipede-chitin arms lined with rows of sharp orange-tipped centipede legs and hooked claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): long curving segmented centipede lower body with dozens of sharp black-and-red walking legs"
+    }
+  },
+  "insekt/hornisse": {
+    "materialIdentity": "battle-worn amber-gold and obsidian-black striped hornet chitin with translucent smoky veined wings",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): fierce grimdark giant hornet head in obsidian-black and amber-yellow chitin with huge crimson compound eyes and sharp mandibles",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): armored black-and-amber striped wasp thorax with four smoky translucent veined insect wings on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): sleek black-and-yellow chitin forearms armed with long venomous stinger-lance blades",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): banded amber-and-black wasp abdomen tapering to a wicked dripping stinger with four barbed insect legs"
+    }
+  },
+  "insekt/hirschkaefer": {
+    "materialIdentity": "heavy burnished mahogany-bronze and black stag-beetle carapace with branching antler-mandibles",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): imposing grimdark stag-beetle head in burnished mahogany-black chitin sporting gigantic branched antler-like pincer mandibles",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): thick domed bronze-and-ebony beetle carapace thorax with heavy split armored elytra wing-shells",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): heavy segmented dark-bronze beetle arms ending in crushing serrated pincer claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): sturdy four-legged armored stag-beetle chitin lower body with hooked tarsal spurs"
+    }
+  },
+  "insekt/vogelspinne": {
+    "materialIdentity": "bristling dark charcoal-and-rust-orange tarantula fur-chitin with eight glossy black eyes and dripping fangs",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): terrifying grimdark giant tarantula head covered in coarse charcoal-and-rust bristles with cluster of eight glossy eyes and downward venom fangs",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): thick bristled black-and-amber arachnid cephalothorax armor with silk-webbing wraps",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): hairy rust-banded tarantula pedipalp arms ending in sharp curved arachnid claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): bulbous bristled tarantula abdomen with spinnerets supported by thick banded arachnid legs"
+    }
+  },
+  "insekt/gottesanbeterin": {
+    "materialIdentity": "razor-edged dark olive-emerald and bronze praying mantis chitin with amber compound eyes and translucent wings",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): predatory olive-emerald grimdark praying mantis head with triangular face, huge glowing amber compound eyes, and serrated mandibles",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): elongated segmented dark-emerald chitin mantis thorax with folded veined leaf-wings on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): folded raptorial mantis forearms armed with cruel barbed spines and razor scythe-blades",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): sleek segmented emerald-bronze mantis abdomen perched on four long bladed insectoid walking legs"
+    }
+  },
+  "insekt/skorpion": {
+    "materialIdentity": "heavy glossy obsidian-black and dark-amber emperor scorpion carapace with glowing venom stinger",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): armored obsidian-black emperor scorpion monster head with jagged chelicerae pincers, ridge-plated hood, and glowing amber eyes",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): heavy interlocking black-and-bronze scorpion carapace breastplate with spiked dorsal ridges",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): massive armored black scorpion limbs ending in colossal serrated crushing pincer claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): multi-legged black scorpion arachnid lower body with a high-arching segmented tail ending in a dripping venom stinger"
+    }
+  },
+  "pflanzlich/sporenpilz": {
+    "materialIdentity": "rotten swamp-wood and pale fibrous fungal mycelium crowned with dark violet-brown spotted toadstool caps and glowing green spores",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): grimdark fungal monster head crowned with a wide spotted dark mushroom cap, glowing bioluminescent green eyes, and wooden fang-maw",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): fibrous pale-grey mycelium and moss-covered bark torso sprouting shelf-fungi and glowing spore gills",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): knotted swamp-wood club arms overgrown with clusters of toxic mushrooms and moss",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): thick braided fungal-root pillar legs covered in shelf mushrooms and trailing mycelium tendrils"
+    }
+  },
+  "pflanzlich/wuestenkaktus": {
+    "materialIdentity": "ribbed dark desert-green saguaro cactus flesh bristling with long bone-white needles and dark crimson cactus blossoms",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): menacing grimdark ribbed cactus monster head topped with a dark blood-red desert flower, hollow carved eye sockets, and long needle-teeth",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): barrel-chested ribbed dark-green saguaro cactus torso armed with rows of long bone-white spines",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): thick segmented prickly-pear and saguaro cactus club arms bristling with long sharp needles",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): sturdy ribbed cactus lower body branching into gnarled desert taproot legs"
+    }
+  },
+  "pflanzlich/wurzeldorn": {
+    "materialIdentity": "gnarled dark ironwood roots tightly braided with black briar thorns and amber tree-sap",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): twisted grimdark deadwood briar-spirit head formed of knotted dark roots, glowing amber sap eyes, and jagged thorn-horns",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): interwoven dark hardwood roots and wicked black briar thorns forming a hollow ribcage filled with amber resin",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): braided ironwood root forearms bristling with hooked black thorns and splintered wooden claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): digitigrade legs woven from thick twisted roots and thorny brambles"
+    }
+  },
+  "pflanzlich/trauerweide": {
+    "materialIdentity": "ancient fissured swamp-grey weeping willow bark draped with curtains of pale-olive hanging willow fronds",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): haunting grimdark weeping-willow treant head carved in cracked grey bark with glowing pale-teal hollow eyes veiled by hanging willow branches",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): gnarled hollow grey willow-trunk chest draped with cascading curtains of hanging pale-green willow vines",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): long twisted grey willow-branch arms trailing whip-like bundles of thorny hanging shoots",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): wide arching swamp-willow root legs covered in damp moss and trailing bark strips"
+    }
+  },
+  "pflanzlich/lianenwuerger": {
+    "materialIdentity": "coiled sinewy jungle-green strangler vines with dark fibrous bark and hooked barb-thorns",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): predatory plant-horror head woven tightly from thick jungle strangler-vines with wooden fang jaws and fierce yellow eyes",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): anatomical musculature formed entirely of coiled green-and-brown strangler lianas and barbed tendrils",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): long muscular coiled vine-tentacle arms ending in barbed grappling whips and wooden claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): powerful braided strangler-vine hindlegs with prehensile root-toes"
+    }
+  },
+  "pflanzlich/blutrose": {
+    "materialIdentity": "velvety deep blood-crimson rose petals contrasted against dark emerald-black stems armed with hooked scarlet thorns",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): sinister grimdark carnivorous blood-rose blossom head with layered dark-crimson petals opening around a fanged maw and emerald eyes",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): armoured calyx cuirass of dark-green rose stems, hooked scarlet thorns, and blood-red petal pauldrons",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): thorny dark-green rose-briar forearms blooming with small blood-roses and razor thorn-blades",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): graceful yet deadly braided rose-stem legs with petal skirt-plates and sharp thorn spurs"
+    }
+  },
+  "pflanzlich/venusfliegenfalle": {
+    "materialIdentity": "fleshy dark-green and magenta-crimson carnivorous flytrap lobes lined with long interlocking tooth-spikes and glistening acid droplets",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): monstrous grimdark giant Venus flytrap jaw-head with crimson inner mouth, long interlocking green marginal spikes, and dripping digestive acid",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): thick ribbed carnivorous plant stem-torso armored in overlapping spiky green-and-crimson leaf plates",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): muscular plant-stalk arms each ending in a snapping toothed Venus-flytrap maw instead of hands",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): bulbous carnivorous bulb-waist and thick prehensile swamp-root legs with spiky leaf greaves"
+    }
+  },
+  "pflanzlich/dorneneiche": {
+    "materialIdentity": "ancient craggy dark oak bark with iron-hard heartwood, black briar thorns, and glowing autumn-amber foliage",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ancient grimdark oak-treant king head carved from craggy dark oak bark with grand branching wooden antlers and autumn-red leaves",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): colossal fortress-like gnarled oak-bark torso sprouting jagged branches, black thorns, and autumn foliage",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): monumental knotted oak-timber brawler arms wrapped in thorny vines ending in heavy wooden crusher claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): massive ancient oak tree-trunk and braided taproot legs with bark knee-plates and autumn leaves"
+    }
+  },
+  "mechanisch/schweissbrennerdrohne": {
+    "materialIdentity": "soot-blackened sheet iron and tarnished copper gas tanks with glowing blue-orange blowtorch nozzles",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): industrial grimdark welding-drone automaton head with brass multi-lens welding goggles and iron gas-mask nozzle",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): riveted soot-iron chassis strapped with twin pressurized copper acetylene gas tanks and gauges on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right mechanical arms side-by-side, no torso): articulated iron mechanical arms ending in heavy brass blowtorch nozzles and clamp pincers",
+      "legs": "ISOLATED LOWER CHASSIS ONLY (waist down, no torso): industrial four-legged hydraulic iron spider-strider legs with brass pistons"
+    }
+  },
+  "mechanisch/kettenpanzerlaeufer": {
+    "materialIdentity": "heavily riveted rusted cast-iron tank plating with smoking exhaust pipes and heavy steel treads",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): riveted rusted-iron steampunk tank-automaton turret head with steel jaw-grille and glowing amber vision slit",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): heavy riveted rust-iron boiler chest with pressure gauge and twin smoking iron exhaust chimneys on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right mechanical arms side-by-side, no torso): hydraulic rusted-iron piston arms ending in heavy toothed excavator-shovel crusher claws",
+      "legs": "ISOLATED LOWER CHASSIS ONLY (waist down, no torso): armored steampunk caterpillar tank-tread drive chassis with heavy iron cogwheels"
+    }
+  },
+  "mechanisch/uhrwerkassassine": {
+    "materialIdentity": "sleek blackened gunmetal and engraved antique brass clockwork gears with razor steel blades",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): sleek grimdark clockwork assassin automaton mask-head in gunmetal and brass with glowing red targeting monocle eye",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): articulated dark-steel and brass clockwork torso exposing tightly wound golden mainspring gears inside the ribs",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right mechanical arms side-by-side, no torso): slender articulated brass-and-gunmetal arms fitted with folding wrist-stiletto blades",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): agile spring-loaded bladed clockwork strider legs in blackened steel and brass"
+    }
+  },
+  "mechanisch/kreissaegenautomaton": {
+    "materialIdentity": "weathered oil-stained iron plating, heavy drive chains, and blood-worn notched steel circular buzzsaws",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): brutal grimdark iron lumber-automaton head with rotary grinder-teeth jaw, cage visor, and glowing furnace eye",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): heavy oil-stained cast-iron engine torso driven by exposed chain-belts and spinning dorsal flywheel gears",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right mechanical arms side-by-side, no torso): heavy hydraulic iron forearms terminating in twin oversized jagged circular buzzsaw blades",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): heavy spiked iron piston legs with anchoring claw-spurs and chain drives"
+    }
+  },
+  "mechanisch/geschuetzzenturio": {
+    "materialIdentity": "heavy bronze-trimmed black siege-iron legionary armor with smoking cannon barrels and cartridge belts",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): grimdark mechanical centurion helmet-head in black iron with brass transverse crest and glowing amber rangefinder visor",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): heavy riveted legionary iron cuirass with twin short-barreled siege mortars mounted over the shoulders",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right mechanical arms side-by-side, no torso): armored iron gauntlet arms integrated with heavy smoking rotary autocannon barrels",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): thick bronze-trimmed iron siege-greave legs with deployable recoil anchor spades"
+    }
+  },
+  "mechanisch/lichtbogenwaechter": {
+    "materialIdentity": "ornate dark bronze and gunmetal sentinel plating wound with copper Tesla coils and crackling cyan electric arcs",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ornate dark-brass clockwork sentinel helmet head with glowing cyan arc-lens visor and copper Tesla prongs",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): dark bronze-and-steel cuirass revealing a glowing cyan aether-coil reactor core and dorsal copper dynamo rings",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right mechanical arms side-by-side, no torso): articulated bronze-and-iron mechanical arms wound with copper Tesla coils and shock-hammer fists",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): heavy articulated brass-and-steel mechanical strider legs with ceramic insulators and iron talons"
+    }
+  },
+  "mechanisch/dampfkolbenkoloss": {
+    "materialIdentity": "colossal riveted battleship-iron and heavy brass hydraulic pistons billowing pressurized white-grey steam",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): colossal riveted iron dreadnought automaton head with brass steam-whistle horns, barred furnace jaw, and glowing amber eyes",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): monumental steampunk iron boiler chest with brass pressure dials, thick pipes, and four smoking smokestacks",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right mechanical arms side-by-side, no torso): gigantic multi-piston hydraulic iron arms ending in colossal flat-faced siege-hammer fists",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): massive industrial hydraulic pillar-legs plated in riveted iron with heavy stamping foot-pads"
+    }
+  },
+  "mechanisch/hochofengolem": {
+    "materialIdentity": "blackened cast-iron foundry armor glowing bright molten-orange from an internal blast-furnace core",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): menacing blackened cast-iron foundry golem head with barred iron grate face blazing with bright molten-orange furnace fire inside",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): massive black iron blast-furnace chest with an iron grate belly glowing with molten metal and smoking slag-stacks",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right mechanical arms side-by-side, no torso): heavy cast-iron golem arms glowing red-hot at the seams ending in white-hot blacksmith pincer-fists",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): monumental anvil-shaped black cast-iron golem legs with glowing ember vents at the knees"
+    }
+  },
+  "untot/seuchenghul": {
+    "materialIdentity": "pallid corpse-grey stretched skin over protruding yellowed bones, graveyard rags, and sickly green plague drool",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): gaunt snarling grimdark undead plague-ghoul head with sunken glowing green eyes, tattered ears, and needle-fanged corpse jaw",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): hunched emaciated corpse-grey undead ribcage torso with bone spines piercing the spine and frayed burial bindings",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): long sinewy pallid ghoul forearms ending in filthy elongated black corpse-claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): crouched sinewy undead ghoul hindlegs wrapped in grave-rags with clawed bare feet"
+    }
+  },
+  "untot/bansheegeist": {
+    "materialIdentity": "tattered charcoal mourning-veil robes dissolving into glowing spectral cyan-teal ectoplasm mist and pale skull features",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): terrifying grimdark screaming undead banshee head veiled in tattered mourning lace with hollow cyan-glowing eyes and floating spectral hair",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): translucent skeletal ribcage shrouded in dark tattered funeral robes and swirling cyan soul-mist",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): ghostly pale spectral arms trailing ragged veil sleeves ending in glowing cyan phantom claws",
+      "legs": "ISOLATED LOWER BODY ONLY (waist down, no torso): levitating tattered black burial shroud dissolving into ghostly cyan ectoplasm vapor tendrils instead of legs"
+    }
+  },
+  "untot/mumienpriester": {
+    "materialIdentity": "desiccated corpse wrapped in ancient rune-inscribed yellowed linen bandages and tarnished bronze tomb ornaments",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ancient grimdark undead mummy-priest head wrapped in rune-marked linen bandages with cracked tarnished-gold funerary headdress and glowing teal eyes",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): desiccated undead chest tightly bound in ancient linen wrappings and a corroded bronze tomb-pectoral collar",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): mummified skeletal arms trailing loose rune-inscribed linen bandages and bronze wrist-cuffs",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): bandaged undead mummy legs draped in a tattered hieroglyph-marked tomb kilt"
+    }
+  },
+  "untot/henkerwiedergaenger": {
+    "materialIdentity": "stitched black leather executioner hood, rusted gallows chains, bleached bone, and notched dark-iron executioner blades",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): grimdark undead executioner revenant head wearing a stitched black leather hangman hood over a skull face with glowing pale-cyan eye slits",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): hulking undead torso bound in heavy rusted iron gallows chains, spiked leather straps, and exposed ribs",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): massive gauntleted undead arms chained to notched black-iron executioner cleaver-axes",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): heavy iron-shackled undead boots and blood-stained tattered leather executioner apron"
+    }
+  },
+  "untot/gruftklingenritter": {
+    "materialIdentity": "corroded gothic black-iron knight plate reinforced with bleached rib-bones and eerie teal soul-glow",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): cracked black-iron death-knight crown helmet fused onto a grinning bleached skull with eerie ghostly teal eye-glow",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): battered gothic black-iron breastplate reinforced with rib-bones, tattered grave-cloak, and dorsal bone spikes",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): spiked black-iron skeletal knight arms with rune-etched gauntlets and fused bone-blade forearms",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): heavy corroded gothic plate-armored skeletal knight legs with skull knee-guards and tattered chainmail"
+    }
+  },
+  "untot/knochenkoloss": {
+    "materialIdentity": "amalgamated giant bleached monster bones and human skulls lashed together with dark iron chains and cyan necromantic fire",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): colossal horned giant skull head fused from multiple smaller bleached skulls bound in iron bands with cyan soul-fire eyes",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): massive fortress-chest built from dozens of fused giant ribcages and skulls glowing internally with ghostly cyan flame",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): hulking construct arms formed of braided femur-bones and iron chains ending in spiked bone-mace fists",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): thick pillar legs constructed from fused skeletal bones, skulls, and dark iron clamps"
+    }
+  },
+  "untot/vampirfuerst": {
+    "materialIdentity": "ornate fluted dark-crimson and black gothic vampire plate armor, aristocratic pale vampire skin, and leathery bat-cloak wings",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): aristocratic feral grimdark vampire lord head with chalk-pale skin, swept white hair, glowing blood-red eyes, and bared elongated fangs",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): ornate fluted blood-crimson gothic plate cuirass with high bat-collar and tattered black bat-membrane cape-wings",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): engraved crimson-and-black gauntleted vampire arms ending in long razor blood-stained talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): gothic fluted dark-crimson plate greaves and tattered black nobleman coat-tails"
+    }
+  },
+  "untot/phylakteriumlich": {
+    "materialIdentity": "horned ancient bleached lich-skull bone, spiked dark-iron gothic necro-plate, chains, and blazing cyan soul-fire",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): horned ancient undead arch-lich skull crown head with blazing cyan soul-fire burning inside eye sockets and fanged jaw",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): spiked dark-iron gothic necro-armor ribcage torso exposing a glowing cyan soul-flame phylactery lantern heart",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): gauntleted skeletal undead arms wrapped in dark iron chains ending in razor bony claws",
+      "legs": "ISOLATED LOWER BODY ONLY (waist down, no torso): levitating tattered dark burial shroud robes dissolving into swirling spectral cyan soul-mist tendrils instead of legs"
+    }
+  },
+  "biohacked/fleischamalgam": {
+    "materialIdentity": "patchwork pale-olive and bruised-flesh grafted musculature held together by heavy iron surgical staples and brass ports",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): grotesque grimdark stitched flesh-amalgam mutant head patched with heavy surgical staples, brass bolts, and uneven bared fangs",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): hulking patchwork grafted olive-and-pale muscle torso stitched with coarse black suture cord and brass fluid valves",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): oversized stitched mutant brawler arms reinforced with iron bone-staples and heavy clawed hands",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): stocky stitched patchwork mutant legs with surgical braces and tattered lab-canvas loincloth"
+    }
+  },
+  "biohacked/seuchentanktraeger": {
+    "materialIdentity": "pale-green mutated flesh strapped in copper harnesses carrying bubbling emerald-green glass plague vats and black rubber hoses",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): grimdark bio-mutant head wearing a cracked brass respirator snout pierced by mutated fangs and glowing green glass lenses",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): stitched pale-green mutant chest strapped with a large bubbling emerald-green glass plague tank on the spine",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): grafted mutant forearms fitted with brass syringe-injectors and pressurized green fluid hoses",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): stitched mutant legs reinforced with copper braces, rubber tubing, and heavy iron-soled boots"
+    }
+  },
+  "biohacked/saeurebluthybride": {
+    "materialIdentity": "lean mottled dark-teal and sickly chartreuse bio-engineered reptile-mutant hide with glowing acid-green veins",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): feral bio-engineered acid-hybrid head with split fanged mandibles, surgical skull-ports, and glowing chartreuse acid dripping from jaws",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): sinewy dark-teal mutant chest crisscrossed by glowing acid-green veins and glass pressure ampoules",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): lean grafted hybrid forearms with glowing green acid-veins and dripping bone-talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): digitigrade bio-hybrid hindlegs with exposed tendon-tubes, acid-green veins, and barbed tail"
+    }
+  },
+  "biohacked/knochenklingensubjekt": {
+    "materialIdentity": "scarred grey-olive lab-subject flesh pierced by hyper-grown ivory bone-blades, iron restraint collars, and serum tubes",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): furious grimdark lab-experiment mutant head bursting through a broken iron muzzle-cage with bone brow-spikes and glowing teal eyes",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): sinewy scarred mutant torso with hyper-grown serrated ivory spine-blades erupting through surgical metal ports",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): muscular grafted mutant forearms with long razor-sharp ivory bone-swords protruding from the wrists and elbows",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): agile scarred bio-subject legs with protruding bone shin-blades and broken iron ankle shackles"
+    }
+  },
+  "biohacked/vielaugenhomunkulus": {
+    "materialIdentity": "alchemical vat-grown pale flesh studded with asymmetric glowing golden-and-green eyeballs, brass monocle rings, and dark veins",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): uncanny grimdark alchemical homunculus head covered with a cluster of asymmetric glowing golden and emerald eyes in brass socket-rings",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): stitched alchemical flesh torso with embedded brass-rimmed blinking eyes, copper tubes, and glowing green vials",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): multi-jointed grafted homunculus arms with small eyes on the shoulders ending in surgical claw-hands",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): sinewy vat-grown homunculus legs strapped with leather alchemist belts and brass knee-valves"
+    }
+  },
+  "biohacked/aetzgiftmutant": {
+    "materialIdentity": "muscular stitched green alchemical mutant hide with brass neck-collars, black rubber hoses, and glowing green serum vials",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): hulking stitched green-skinned alchemical mutant head with surgical scars, bared fangs, and riveted brass neck-collar",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): muscular stitched green mutant torso with glowing green glass mutagen serum vials and black rubber hoses on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): massive stitched green alchemical-mutant arms wired with brass couplings and pressurized green serum tubing",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): heavy stitched green mutant legs with surgical staples clad in a tattered dark alchemist loincloth"
+    }
+  },
+  "biohacked/elektrohirnexperiment": {
+    "materialIdentity": "exposed oversized bioluminescent cyan-green brain inside a brass-rimmed glass dome wired to pale mutated flesh and copper electrodes",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): grimdark bio-experiment head with an oversized glowing cyan-green brain encased in a cracked brass-rimmed glass dome above a fanged face",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): pale grafted mutant chest wired with copper spinal electrodes, glowing fluid tubes, and crackling bio-electric nodes",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): grafted bio-cybernetic arms with copper electrode gauntlets and crackling cyan nerve-lightning claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): mutated legs wired with heavy insulated nerve-cables, brass braces, and glowing serum ampoules"
+    }
+  },
+  "biohacked/stimmberserker": {
+    "materialIdentity": "hyper-muscular scarred crimson-and-olive bio-berserker flesh pumped full of glowing neon-emerald stim-injectors and iron harnesses",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): raging grimdark bio-stim berserker head with iron jaw-plate, glowing emerald stim-tubes plugged into temples, and roaring fangs",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): hyper-muscular scarred mutant chest rigged with a rack of six glowing green stim-syringes and brass heart-pump",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): colossal vein-bulging bio-berserker arms with iron knuckle-plates and auto-injector pistons in the biceps",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): massive muscular stitched berserker legs reinforced with iron piston-braces and broken chain shackles"
+    }
+  },
+  "aquatisch/muraene": {
+    "materialIdentity": "mottled abyssal dark-teal and electric-ochre moray eel skin with dorsal fin-crests and translucent glass-like fangs",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ferocious grimdark deep-sea moray eel monster head with mottled dark-teal skin, secondary pharyngeal inner jaws, and needle glass-fangs",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): sinuous muscular dark-teal moray eel torso with jagged dorsal fin-crest running down the spine",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): sleek webbed abyssal-teal aquatic forearms armed with serrated fin-blades and hooked claws",
+      "legs": "ISOLATED LOWER BODY ONLY (waist down, no torso): powerful coiled moray-eel tail lower body bordered by dark tattered fin-membranes"
+    }
+  },
+  "aquatisch/koenigskrabbe": {
+    "materialIdentity": "spiny dark rust-red and barnacle-encrusted deep-sea king crab shell with heavy crushing pincers",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): armored spiny dark-crimson king-crab monster head encrusted with barnacles, stalked black eyes, and foaming mouthparts",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): broad spiny rust-red crustacean carapace breastplate covered in sea-barnacles and jagged shell spikes",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): heavy spiny red-and-charcoal crab limbs ending in massive asymmetrical barnacle-covered crusher claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): armored crustacean waist with six long spiny king-crab walking legs"
+    }
+  },
+  "aquatisch/panzerschildkroete": {
+    "materialIdentity": "ancient craggy dark sea-slate snapping-turtle shell covered in keel-spikes, kelp, and thick leathery scales",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ancient grimdark alligator-snapping-turtle monster head with hooked razor beak, armored brow-scales, and fierce yellow eyes",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): massive spiked dark-slate snapping-turtle carapace shell with bone plastron chestplate and barnacles",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): thick armored scaly turtle forelimbs with heavy stone-like shield plates and digging claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): stocky heavily-scaled snapping-turtle hindlegs with clawed feet and spiked prehistoric tail"
+    }
+  },
+  "aquatisch/hammerhai": {
+    "materialIdentity": "battle-scarred slate-blue and pale-grey sharkskin with gill slits, dorsal fin, and rows of serrated triangular teeth",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): menacing grimdark hammerhead-shark monster head with wide T-shaped cephalofoil, scarred slate-blue skin, gill slits, and rows of serrated teeth",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): muscular battle-scarred slate-blue shark torso with rib-gills and a tall notched dorsal fin on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): powerful sharkskin brawler arms with sharp pectoral fin-blades on the forearms and webbed claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): muscular aquatic predator hindlegs with finned calves and a powerful crescent shark-tail"
+    }
+  },
+  "aquatisch/tiefseeanglerfisch": {
+    "materialIdentity": "abyssal pitch-indigo scaly skin, milky blind deep-sea eyes, long translucent needle teeth, and glowing cyan bioluminescent lure",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): horrifying grimdark abyssal anglerfish head with cavernous jaw full of long translucent needle-fangs, milky eyes, and glowing cyan forehead lantern-lure",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): bloated scarred abyssal-indigo deep-sea monster torso with glowing cyan bioluminescent spots and spiny fin-rays",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): gnarly abyssal-indigo webbed arms sprouted with glowing cyan fin-spines and long hooked talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): squat powerful deep-sea monster legs with tattered luminescent fins and barbed tail"
+    }
+  },
+  "aquatisch/krokodil": {
+    "materialIdentity": "heavy dark swamp-olive and mud-charcoal crocodilian osteoderm armor scales with jagged conical teeth",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ferocious grimdark giant saltwater-crocodile head with long armored snout, slit golden eyes, and interlocking rows of conical white fangs",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): hulking dark-olive crocodilian torso armored in raised square bone-scutes and pale ribbed belly-scales",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): muscular heavily-scaled crocodile forearms with ridged scutes and thick black rending claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): powerful scaly crocodile hindlegs and a massive serrated armor-plated crocodilian tail"
+    }
+  },
+  "aquatisch/riesenkrake": {
+    "materialIdentity": "rubbery deep crimson-purple and abyssal-slate cephalopod skin lined with toothed suction cups and glowing bioluminescent rings",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): menacing grimdark kraken cephalopod head with bulbous scarred crimson-slate mantle hood, glaring yellow octopus eyes, and facial mouth-tentacles around a dark beak",
+      "torso": "ISOLATED TORSO ONLY (no head, no arms, no legs): muscular abyssal-crimson and slate-blue kraken torso encrusted with barnacles, bioluminescent pores, and coiled mantle-ridges",
+      "arms": "ISOLATED PAIR OF TENTACLE ARMS ONLY (left and right limbs side-by-side, no torso): massive muscular kraken whip-tentacle arms lined with heavy toothed suction cups",
+      "legs": "ISOLATED TENTACLE LOWER BODY ONLY (waist down, no torso, no human legs): writhing mass of thick powerful giant-squid and octopus tentacles with barbed suckers coiled as lower body"
+    }
+  },
+  "aquatisch/weisserhai": {
+    "materialIdentity": "battle-scarred deep ocean-grey upper sharkskin and stark bone-white underbelly with harpoon scars and rows of giant serrated white teeth",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): terrifying grimdark great-white megalodon shark head with scarred steel-grey snout, white jaws, black predator eyes, and triple rows of serrated fangs",
+      "torso": "ISOLATED TORSO & BACK ONLY (no head, no arms, no legs): massive muscular steel-grey and bone-white shark chest crossed by old harpoon scars with a tall battle-notched dorsal fin",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): colossal scarred grey-and-white shark-brawler arms with serrated fin-edges and hooked claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): powerful muscular shark-predator hindlegs with fin-spurs and a sweeping caudal shark tail"
+    }
+  },
+  "drakonisch/schattenrabe": {
+    "materialIdentity": "iridescent pitch-black raven plumage with dark-slate beak, bone trinkets, and razor black talons",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ominous grimdark giant shadow-raven head with glossy pitch-black feathers, long sharp slate-black beak, and piercing amber-red eyes",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): dark feathered avian-harpy chest with bone talismans and spread iridescent black raven wings on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): black-feathered avian forearms tapering into scaly dark-grey talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): digitigrade scaly black bird-of-prey hindlegs with sharp grasping raven talons and fan of black tail feathers"
+    }
+  },
+  "drakonisch/knochengeier": {
+    "materialIdentity": "ragged ash-brown vulture feathers, bone-white skull collar ruff, and scarred hooked carrion beak",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): grimdark carrion bone-vulture head with wrinkled pale-grey skin, heavy hooked bone-crushing beak, and ragged ash-feather neck ruff",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): rugged brown-and-ash feathered vulture chest adorned with bone trophy necklace and wide tattered scavenger wings",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): sinewy feathered vulture forearms with bone wrist-guards and hooked carrion talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): scaly ash-grey avian vulture hindlegs with long curved talons and ragged tail plumes"
+    }
+  },
+  "drakonisch/nachteule": {
+    "materialIdentity": "mottled silver-ash and dark-umber horned owl plumage with luminous golden moon-eyes and black curved talons",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): fierce grimdark horned great-owl head with tall ear-tuft feathers, large glowing golden eyes, and sharp black hooked beak",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): thick mottled silver-ash and dark-brown feathered owl chest with wide silent-flight wings spread behind",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): heavily feathered silver-and-umber owl forearms ending in powerful black raptor talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): feathered owl-raptor hindlegs down to massive curved black talons and barred tail feathers"
+    }
+  },
+  "drakonisch/vampirfledermaus": {
+    "materialIdentity": "dark charcoal-furred chiropteran beast hide with large ribbed ribbed bat ears, crimson fangs, and leathery wing membranes",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): ferocious grimdark giant vampire-bat monster head with tall ribbed bat ears, leaf-nose snout, red eyes, and bared blood-fangs",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): muscular dark-charcoal furred bat-beast chest with wide leathery clawed bat-wings folded behind the shoulders",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): sinewy chiropteran forearms with scalloped dark leather wing-membranes and hooked thumb-claws",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): agile furred bat-beast hindlegs ending in five curved hanging talons"
+    }
+  },
+  "drakonisch/sturmkondor": {
+    "materialIdentity": "storm-slate and bronze-tipped giant condor plumage with crackling amber-gold wind-sparks and bronze talon guards",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): noble fierce grimdark storm-condor raptor head with slate-grey crest feathers, white neck-ruff, and sharp bronze-sheathed beak",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): armored bronze-and-slate feathered raptor chest with vast sweeping condor storm-wings on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): powerful slate-feathered condor forearms armored with engraved bronze vambraces and sharp talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): sturdy feathered avian raptor hindlegs with bronze greaves, golden talons, and wide tail-feathers"
+    }
+  },
+  "drakonisch/basilisk": {
+    "materialIdentity": "hybrid dark-emerald dragon scales and ragged crimson cockatrice feathers with petrifying glowing yellow eyes",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): sinister grimdark basilisk-cockatrice head with jagged crimson comb-crest, hooked venomous beak-fangs, and glowing petrifying yellow eyes",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): armored dark-emerald reptile scales blended with ragged crimson feathers and spiny draconic half-wings",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): scaly emerald-and-crimson feathered draconic forearms ending in long black talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): powerful scaly avian-reptile hindlegs with spurred talons and a long barbed serpent-dragon tail"
+    }
+  },
+  "drakonisch/greifadler": {
+    "materialIdentity": "regal ivory-and-bronze eagle feathers merged with golden lion-hide and engraved antique-gold war armor",
+    "visuals": {
+      "head": "ISOLATED HEAD ONLY (no torso, no arms, no legs): majestic ferocious grimdark royal griffin-eagle head with ivory-and-bronze feathers, feathered ear-crests, and razor gilded eagle beak",
+      "torso": "ISOLATED TORSO & WINGS ONLY (no head, no arms, no legs): engraved antique-gold and bronze chestplate over feathered griffin breast with grand sweeping eagle wings on the back",
+      "arms": "ISOLATED PAIR OF ARMS ONLY (left and right arms side-by-side, no torso): armored feathered griffin forearms with bronze pauldrons ending in deadly curved golden eagle talons",
+      "legs": "ISOLATED LOWER BODY & LEGS ONLY (waist down, no torso): muscular golden-furred and feathered griffin hindlegs with clawed paws, bronze greaves, and tufted tail"
+    }
+  },
+  "drakonisch/wyverndrache": {
+    "materialIdentity": "jagged charcoal-obsidian and smoldering crimson dragon scales with swept horns, ember-glowing throat plates, and tattered wyvern wings",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: apex wyvern-dragon head with swept obsidian horns, crimson-black scales, amber dragon eyes, and smoking maw",
+      "torso": "ISOLATED 3/4-RIGHT TORSO & WINGS ONLY: scaled obsidian-and-crimson dragon chest with warm ember throat-seams and clawed wyvern wings",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): muscular dragon-scaled forearms plated in dark scutes ending in curved dragon talons",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY & LEGS ONLY: digitigrade dragon-scaled hindlegs with heavy talons and a long wyvern tail"
+    }
+  },
+  "himmlisch/glockenwaechter": {
+    "materialIdentity": "burnished temple-bronze bell metal, ivory angelic wings, floating golden halo crown, and inscribed silk prayer ribbons",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT FACELESS HEAD ONLY: floating ornate golden sun-halo crown above a polished bronze bell-cap crest, serene and faceless",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: engraved temple-bronze sanctuary bell torso framed by white feathered wing-shoulders and golden silk ribbons",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): graceful white-feathered wing-arms trailing inscribed golden silk ribbons",
+      "legs": "ISOLATED 3/4-RIGHT FLOATING LOWER BODY ONLY: wide flared bronze bell skirt rim with suspended golden clapper floating serenely above ground"
+    }
+  },
+  "himmlisch/lichthirsch": {
+    "materialIdentity": "immaculate pearl-white deer coat, luminous golden branching antlers, sapphire-inlaid gold collar, and pale-gold hooves",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: noble serene white stag head with calm sapphire eyes, closed muzzle, and radiant golden branching antlers",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: sleek pearl-white fur chest adorned with an ornate gold-and-sapphire celestial pectoral collar",
+      "arms": "ISOLATED 3/4-RIGHT FORELIMBS (BACK & FRONT): slender white cervine forelimbs with golden filigree bracers and polished gold hooves",
+      "legs": "ISOLATED 3/4-RIGHT CENTAUR LOWER BODY ONLY: graceful pearl-white stag quadruped centaur body with golden hooves and soft celestial glow"
+    }
+  },
+  "himmlisch/porzellaneule": {
+    "materialIdentity": "snow-white and warm-taupe owl plumage armored in delicate engraved gold filigree plates and floating crown diadem",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: dignified barn-owl guardian head with calm golden eyes, smooth beak, and floating golden crown diadem",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: layered white-and-gold feathered chest armored in finely engraved golden filigree breastplate",
+      "arms": "ISOLATED 3/4-RIGHT WING-ARMS (BACK & FRONT): regal feathered owl wing-arms edged with golden filigree pauldrons and ivory talons",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY ONLY: sturdy feathered owl legs with gold-ringed greaves and polished ivory talons"
+    }
+  },
+  "himmlisch/marmorkoloss": {
+    "materialIdentity": "carved white Carrara marble plates trimmed in antique gold relief and glowing sky-blue sapphire runes",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT FACELESS HEAD ONLY: stoic smooth white marble guardian helm with a narrow glowing sky-blue T-visor slit and gold trim",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: broad carved white marble cuirass inlaid with antique gold trim and glowing sapphire rune-stones",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): heavy sculpted white marble gauntleted arms with golden pauldrons and sapphire knuckle-gems",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY ONLY: monumental white marble pillar-greaves with gold-trimmed knee guards and heavy stone sabatons"
+    }
+  },
+  "himmlisch/sonnenphoenix": {
+    "materialIdentity": "radiant white-gold and warm amber plumage with luminous sun-halo crest and trailing golden tail ribbons",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: majestic serene phoenix head in cream-white and gold feathers crowned by a radiant sun-halo crest",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: noble white-and-gold feathered avian chest glowing softly with warm dawn light",
+      "arms": "ISOLATED 3/4-RIGHT WING-ARMS (BACK & FRONT): sweeping golden-white phoenix wings with luminous amber feather tips",
+      "legs": "ISOLATED 3/4-RIGHT FLOATING LOWER BODY ONLY: hovering golden phoenix talons and long flowing radiant tail-plumes"
+    }
+  },
+  "himmlisch/alabastereinhorn": {
+    "materialIdentity": "silky pearl-white equine coat, spiraled ivory-gold unicorn horn, feathered wings, and gold-filigree barding",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: noble calm white unicorn head with spiraled golden horn, flowing silver-white mane, and gentle blue eyes",
+      "torso": "ISOLATED 3/4-RIGHT TORSO & WINGS ONLY: graceful white-and-gold armored centaur chest flanked by swept white feathered wings",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): armored ivory-and-gold paladin gauntlets adorned with small white feather-crests",
+      "legs": "ISOLATED 3/4-RIGHT CENTAUR LOWER BODY ONLY: majestic white winged equine centaur body with golden barding straps and gleaming gold hooves"
+    }
+  },
+  "himmlisch/ophanimseraph": {
+    "materialIdentity": "interlocking concentric engraved gold rings set with calm sapphire eyes, radiant core light, ivory plate, and six golden wings",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT FACELESS HEAD ONLY: sublime interlocking golden Ophanim gyroscope rings studded with calm sapphire eyes around a radiant light core",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: sacred ivory-and-gold inscribed celestial armor chest flanked by small golden seraph wings",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): articulated ivory-and-gold mechanical seraph arms encircled by floating halos of light",
+      "legs": "ISOLATED 3/4-RIGHT FLOATING LOWER BODY ONLY: hovering concentric golden eye-studded Ophanim wheels draped by folded golden seraph wings"
+    }
+  },
+  "himmlisch/erzengelmonarch": {
+    "materialIdentity": "smooth white porcelain mask with gold filigree, radiant sun-ray halo, ivory-and-gold plate armor, and tall golden-white wings",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT MASK HEAD ONLY: serene white porcelain angel mask with gold filigree forehead motifs and a radiant spiked golden sun-halo",
+      "torso": "ISOLATED 3/4-RIGHT TORSO & WINGS ONLY: regal ivory-and-gold engraved plate cuirass with wax purity seal and grand golden-white feathered wings",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): noble ivory-and-gold plate gauntlets embossed with winged emblems",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY ONLY: dignified ivory-and-gold paladin tassets, winged knee-plates, and white tabard"
+    }
+  },
+  "daemonisch/spiegelimp": {
+    "materialIdentity": "split gold-and-onyx theater mask, plum-velvet court doublet with brass bells, violet illusory flames, and nimble cloven hooves",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT MASK HEAD ONLY: whimsical split gold-and-onyx crescent theater mask with curled brass hornlets and sly painted smile",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: dapper plum-and-crimson velvet jester doublet trimmed with gold braid and small brass court bells",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): nimble indigo-skinned imp arms in velvet cuffs holding floating mirror-glass shards",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY ONLY: agile digitigrade cloven demon legs hovering lightly over wisps of violet court-flame"
+    }
+  },
+  "daemonisch/samtspinne": {
+    "materialIdentity": "velvety midnight-violet and obsidian arachnid carapace inlaid with faceted ruby eye-gems and fine gold filigree",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: regal abyssal spider head in midnight-violet velvet chitin set with cluster of faceted ruby-gem eyes and gold hornlets",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: sculpted obsidian-and-burgundy velvet chitin corset inlaid with delicate golden web-filigree",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): slender obsidian arachnid weaver-arms spinning taut golden-crimson silk threads between razor claws",
+      "legs": "ISOLATED 3/4-RIGHT ARACHNID LOWER BODY ONLY: eight-legged midnight-violet velvet spider body and jewelled abdomen with raised V-pelvis socket"
+    }
+  },
+  "daemonisch/rauchthurifer": {
+    "materialIdentity": "ornate perforated brass incense censer metal, deep crimson-black brocade robes, and swirling plum-violet incense smoke",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT FACELESS HEAD ONLY: ornate dome-shaped perforated golden-brass censer helm exhaling curling wisps of violet incense smoke, completely faceless",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: ceremonial crimson-and-gold brocade vestments over a glowing brass incense furnace core",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): robed brass-gauntleted arms swinging ornate golden temple censers",
+      "legs": "ISOLATED 3/4-RIGHT FLOATING LOWER BODY ONLY: trailing dark-crimson brocade hem dissolving into swirling purple-ash smoke coils"
+    }
+  },
+  "daemonisch/klingenhetzer": {
+    "materialIdentity": "crimson demon hide, dark bronze bladed harness, swept black horns, and curved gilded crescent glaives",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: fierce horned crimson-skinned blade-dancer demon head with swept black horns and intense golden predator eyes",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: lithe muscular crimson demon torso strapped in dark-bronze bladed duelist harness",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): agile demon duelist arms wielding ornate curved gilded crescent glaive-blades",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY ONLY: acrobatic digitigrade demon legs fitted with sharpened bronze blade-greaves"
+    }
+  },
+  "daemonisch/schlundfuerst": {
+    "materialIdentity": "heavy burgundy-red demon hide draped in opulent gold medallions, velvet sash, and glowing furnace belly-maw",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: decadent rotund demon glutton-lord head wearing a crooked gold circlet with smug grin and curved bull-horns",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: massive rotund demon belly draped in gold medallions and velvet sash opening into a glowing furnace belly-maw",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): thick muscular burgundy demon arms adorned with heavy gold rings and brass wrist-guards",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY ONLY: heavy pillar-like cloven demon legs wrapped in gilded velvet loincloth"
+    }
+  },
+  "daemonisch/abgrundviper": {
+    "materialIdentity": "glossy obsidian-black and ruby-crimson iridescent serpent scales adorned with golden tiara-horns and ruby jewelry",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: regal horned abyssal serpent-noble head with glossy black-and-ruby scales, golden tiara-horns, and calm slit golden eyes",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: sleek obsidian-scaled naga torso fitted with glowing ruby ventral plates and golden collar jewelry",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): graceful black-scaled naga arms wearing golden serpent-coil bracelets and crimson talons",
+      "legs": "ISOLATED 3/4-RIGHT SERPENT NAGA LOWER BODY ONLY: thick coiled glossy obsidian-and-ruby naga serpent tail with raised V-pelvis collar"
+    }
+  },
+  "daemonisch/scharlachmarquis": {
+    "materialIdentity": "aristocratic pale-obsidian demon nobility in tailored crimson velvet coat, intricate gold filigree armor, and gold-ringed swept horns",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: aristocratic handsome abyssal marquis head with calm arrogant golden gaze, closed lips, silver hair, and gold-ringed obsidian horns",
+      "torso": "ISOLATED 3/4-RIGHT TORSO ONLY: opulent crimson-velvet and black-steel noble breastplate embroidered with gold filigree and ruby brooch",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): refined black-and-gold filigree duelist gauntlets with crimson velvet cuffs and slender rapier-claws",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY ONLY: tailored crimson-velvet noble coat-tails over articulated obsidian-and-gold spurred greaves"
+    }
+  },
+  "daemonisch/finsternistyrann": {
+    "materialIdentity": "towering charcoal-obsidian archdemon hide, shattered floating golden crown between great curved horns, dark-violet energy veins, and bat-wings",
+    "visuals": {
+      "head": "ISOLATED 3/4-RIGHT HEAD ONLY: imposing archdemon sovereign head in dark obsidian with great curved horns, floating broken gold crown, and stern violet-gold eyes",
+      "torso": "ISOLATED 3/4-RIGHT TORSO & WINGS ONLY: powerful obsidian-armored archdemon chest with subtle violet rune-seams and sweeping dark leathery wings",
+      "arms": "ISOLATED 3/4-RIGHT ARMS (BACK & FRONT): massive bronze-and-obsidian clawed archdemon gauntlets crackling with dark-violet energy",
+      "legs": "ISOLATED 3/4-RIGHT LOWER BODY ONLY: towering digitigrade obsidian cloven-hoofed demon legs plated in antique bronze tassets"
+    }
+  }
+}

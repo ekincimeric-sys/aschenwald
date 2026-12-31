@@ -2,6 +2,8 @@ import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { RaceId } from '../shared/gameData';
 import type { BodyZoneId } from './partCatalog';
 import {
+  ChimeraFacingDirection,
+  ChimeraShaderOverlay,
   FUSION_CANVAS_SIZE,
   getDecodedPartSpriteSync,
   LoadedPartSprite,
@@ -20,6 +22,10 @@ export interface ChimeraRendererProps {
   variationSeed?: number;
   /** Enables smooth 60fps idle breathing & race-aura pulse animation (default: true) */
   animated?: boolean;
+  /** 3/4 orientation: 'right' (player default) or 'left' (enemy mirrored via scaleX(-1)) */
+  facing?: ChimeraFacingDirection;
+  /** Zero-asset code/shader rarity & status overlay */
+  shaderOverlay?: ChimeraShaderOverlay;
   className?: string;
   ariaLabel?: string;
   onSelectZone?: (zone: BodyZoneId) => void;
@@ -28,9 +34,8 @@ export interface ChimeraRendererProps {
 export type ChimeraLayerCanvasProps = ChimeraRendererProps;
 
 /**
- * Unified 2D Monster Renderer (`ChimeraRenderer`) for Schmiede, Bestiarium & Awakening.
- * Composites card-style illustrations via soft radial feathering, dark shadow core,
- * race-tinted aura, and gentle idle breathing animation (0 live API calls).
+ * Deterministic 5-Layer 3/4-Right Ashfall Monster Renderer (`ChimeraRenderer`)
+ * for The Sanctum Altar, Bestiary & Combat (`1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front`).
  */
 export function ChimeraRenderer({
   partIds,
@@ -42,14 +47,15 @@ export function ChimeraRenderer({
   includeFrame = true,
   variationSeed = 0,
   animated = true,
+  facing = 'right',
+  shaderOverlay = 'none',
   className = '',
-  ariaLabel = 'Lokale 2D-Chimären-Vorschau',
+  ariaLabel = 'Ashfall 5-Ebenen-3/4-Chimären-Vorschau',
   onSelectZone,
 }: ChimeraRendererProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [drawTick, setDrawTick] = useState<number>(0);
 
-  // Preload & pre-feather any uncached part sprites asynchronously
   useEffect(() => {
     let active = true;
     const tasks: Array<Promise<LoadedPartSprite | null>> = [];
@@ -83,7 +89,6 @@ export function ChimeraRenderer({
     preferredUrls?.legs,
   ]);
 
-  // Render live canvas (animated idle breathing loop or static frame)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -116,6 +121,8 @@ export function ChimeraRenderer({
         includeFrame,
         variationSeed,
         animPhase,
+        facing,
+        shaderOverlay,
       });
     };
 
@@ -134,7 +141,7 @@ export function ChimeraRenderer({
 
     const loop = (now: number) => {
       const elapsedSec = (now - startTs) / 1000;
-      const phase = elapsedSec * 2.35; // Calm ~0.37 Hz breathing cycle
+      const phase = elapsedSec * 2.35;
       renderFrame(phase);
       rafId = window.requestAnimationFrame(loop);
     };
@@ -150,6 +157,7 @@ export function ChimeraRenderer({
     accentRace,
     animated,
     drawTick,
+    facing,
     hasHighSetBonus,
     includeBackdrop,
     includeFrame,
@@ -161,6 +169,7 @@ export function ChimeraRenderer({
     preferredUrls?.torso,
     preferredUrls?.arms,
     preferredUrls?.legs,
+    shaderOverlay,
     variationSeed,
   ]);
 
@@ -172,13 +181,14 @@ export function ChimeraRenderer({
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
-      const px = Math.max(
+      const rawPx = Math.max(
         0,
         Math.min(
           FUSION_CANVAS_SIZE - 1,
           Math.floor(((e.clientX - rect.left) / rect.width) * FUSION_CANVAS_SIZE)
         )
       );
+      const px = facing === 'left' ? FUSION_CANVAS_SIZE - 1 - rawPx : rawPx;
       const py = Math.max(
         0,
         Math.min(
@@ -189,10 +199,10 @@ export function ChimeraRenderer({
 
       if (py < 176) onSelectZone('head');
       else if (py > 318) onSelectZone('legs');
-      else if (px < 156 || px > 356) onSelectZone('arms');
+      else if (px < 164 || px > 348) onSelectZone('arms');
       else onSelectZone('torso');
     },
-    [onSelectZone]
+    [facing, onSelectZone]
   );
 
   return (
