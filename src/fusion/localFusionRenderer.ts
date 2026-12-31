@@ -19,14 +19,44 @@ export interface LoadedPartSprite {
   src: string;
   img: HTMLImageElement;
   bounds: OpaqueBounds;
+  /** True when the sprite was generated & rigged on the canonical 512x512 Aschenwald Master-Rig */
+  isMasterRig: boolean;
   /**
-   * Prepared offscreen sprite with:
-   * - Crisp, unblurred outer silhouette (from offline IS-Net transparent PNGs)
-   * - Subtle luminance/saturation/color-temperature harmonization to the shared Ashenwald palette
-   * - Joint-only seam feathering (neck, inner shoulders, waist/hips) so outer contours stay razor-sharp
+   * Prepared offscreen sprite with crisp outer silhouette, shared Aschenwald lighting grade,
+   * and anatomical joint seating.
    */
   preparedCanvas: HTMLCanvasElement;
 }
+
+/**
+ * Archetypes rigged onto the canonical 512x512 Aschenwald Master-Rig socket grid:
+ * - head:  neck tenon centered at (256, 440), full horn/antler headroom preserved above
+ * - torso: hollow collar cup at (256, 88..122), concave shoulder sockets at (122/390, 172), V-waist at (256, 483)
+ * - arms:  L/R shoulder balls pinned at (118, 120) and (394, 120)
+ * - legs:  hollow pelvis girdle at (256, 63), clawed feet planted at y=460
+ */
+export const MASTER_RIG_ARCHETYPES: ReadonlySet<string> = new Set([
+  'gottesanbeterin',
+  'dorneneiche',
+  'vampirfuerst',
+  'wyverndrache',
+]);
+
+export function isMasterRigPartId(partId: string): boolean {
+  const slug = partId.split('_').pop() ?? '';
+  return MASTER_RIG_ARCHETYPES.has(slug);
+}
+
+/** Exact locked stage placements on the 512x512 fusion stage for Master-Rig parts */
+export const MASTER_RIG_STAGE_BOXES: Record<
+  BodyZoneId,
+  { dx: number; dy: number; dw: number; dh: number }
+> = {
+  legs: { dx: 136, dy: 268, dw: 240, dh: 240 },
+  torso: { dx: 136, dy: 128, dw: 240, dh: 240 },
+  arms: { dx: 129, dy: 131, dw: 254, dh: 254 },
+  head: { dx: 133, dy: -4, dw: 246, dh: 246 },
+};
 
 const decodedSpriteCache = new Map<string, LoadedPartSprite>();
 const inflightDecodeCache = new Map<string, Promise<LoadedPartSprite | null>>();
@@ -40,8 +70,56 @@ function inferZoneFromPartId(partId: string): BodyZoneId {
 }
 
 /**
- * Computes tight visible bounding box once per decoded PNG so each body part
- * anchors cleanly inside its anatomical slot.
+ * Prepares a canonical 512x512 Master-Rig sprite:
+ * - Preserves exact 512x512 coordinate space & bold Darkest-Dungeon black comic-ink outlines
+ * - On `head`, curves/seats the bottom of the cylindrical neck tenon along the Torso collar lip
+ *   so the neck locks cleanly inside ANY Torso's hollow collar cup without protruding below it!
+ */
+function buildMasterRigPartCanvas(
+  img: HTMLImageElement,
+  zone: BodyZoneId
+): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = FUSION_CANVAS_SIZE;
+  canvas.height = FUSION_CANVAS_SIZE;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return canvas;
+
+  ctx.clearRect(0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
+
+  if (zone === 'head') {
+    try {
+      const imgData = ctx.getImageData(0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
+      const d = imgData.data;
+      // Curved collar-lip trim in 512x512 space (`y ~ 385 + 10 * (1 - ((x-256)/62)^2)`)
+      for (let y = 370; y < FUSION_CANVAS_SIZE; y++) {
+        for (let x = 180; x <= 332; x++) {
+          const dxNorm = (x - 256) / 62;
+          if (Math.abs(dxNorm) <= 1.05) {
+            const curveY = 385 + 10 * Math.max(0, 1 - dxNorm * dxNorm);
+            if (y > curveY) {
+              const idx = (y * FUSION_CANVAS_SIZE + x) * 4;
+              const fade = Math.max(0, 1 - (y - curveY) / 6);
+              d[idx + 3] = Math.round(d[idx + 3] * fade);
+            }
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } catch {
+      // Ignore if pixel read is unavailable
+    }
+  }
+
+  return canvas;
+}
+
+/**
+ * Computes tight visible bounding box once per decoded legacy PNG so non-rigged parts
+ * still anchor cleanly inside their fallback anatomical slot.
  */
 function computeOpaqueBounds(img: HTMLImageElement): OpaqueBounds {
   const w = Math.max(1, img.naturalWidth || FUSION_CANVAS_SIZE);
@@ -60,7 +138,6 @@ function computeOpaqueBounds(img: HTMLImageElement): OpaqueBounds {
   ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
   const data = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
 
-  // Fallback for any custom opaque non-cutout image
   const cornerAlpha =
     (data[(2 * sampleSize + 2) * 4 + 3] +
       data[(2 * sampleSize + (sampleSize - 3)) * 4 + 3] +
@@ -121,14 +198,6 @@ function computeOpaqueBounds(img: HTMLImageElement): OpaqueBounds {
   };
 }
 
-/**
- * Prepares a cached, color-harmonized sprite canvas from a pre-cutout transparent PNG:
- * 1. Preserves 100% razor-sharp OUTER silhouettes (no radial fog blur!).
- * 2. Harmonizes brightness, black point, excess neon saturation, and warm-ashen color temperature
- *    so bright insect/aquatic heads and dark bark/iron torsos inhabit the exact same lighting world.
- * 3. Applies targeted JOINT-ONLY alpha feathering (neck base, waist seam, inner shoulder roots)
- *    so seams melt seamlessly while claws, antlers, antennae, hair, and armor outlines stay crisp.
- */
 function buildPreparedPartCanvas(
   img: HTMLImageElement,
   bounds: OpaqueBounds,
@@ -154,7 +223,6 @@ function buildPreparedPartCanvas(
     const imgData = ctx.getImageData(0, 0, cw, ch);
     const d = imgData.data;
 
-    // Pass 1: Measure foreground luminance & saturation to compute adaptive dark-fantasy harmonization
     let lumSum = 0;
     let satSum = 0;
     let count = 0;
@@ -173,13 +241,9 @@ function buildPreparedPartCanvas(
 
     const meanLum = count > 20 ? lumSum / count : 108;
     const meanSat = count > 20 ? satSum / count : 0.34;
-
-    // Pull extreme luminance outliers gently toward Ashenwald dark-fantasy key (~106)
     const targetLum = 106;
     const rawGain = targetLum / Math.max(58, meanLum);
     const lumGain = 1 + (Math.max(0.76, Math.min(1.24, rawGain)) - 1) * 0.48;
-
-    // Gently tame hyper-saturated neon parts (e.g. bright neon green heads) so they sit naturally with dark bark/iron
     const satScale =
       meanSat > 0.38
         ? Math.max(0.76, 1 - (meanSat - 0.38) * 0.65)
@@ -187,7 +251,6 @@ function buildPreparedPartCanvas(
           ? 1.06
           : 1.0;
 
-    // Pass 2: Harmonize tone, black-level, color temperature + targeted joint-only alpha seam feathering
     for (let y = 0; y < ch; y++) {
       const vNorm = y / Math.max(1, ch - 1);
       for (let x = 0; x < cw; x++) {
@@ -199,49 +262,40 @@ function buildPreparedPartCanvas(
         let g = d[idx + 1] * lumGain;
         let b = d[idx + 2] * lumGain;
 
-        // Luminance-preserving saturation harmonization
         const l = 0.299 * r + 0.587 * g + 0.114 * b;
         r = l + (r - l) * satScale;
         g = l + (g - l) * satScale;
         b = l + (b - l) * satScale;
 
-        // Shared dark-fantasy Ashenwald atmospheric grade:
-        // subtle warm torchlit upper-left key + cool-umber dark shadows, unified black floor
         const uNorm = x / Math.max(1, cw - 1);
-        const keyBias = (1 - uNorm * 0.45 - vNorm * 0.55) * 0.11; // slight upper-left lift
+        const keyBias = (1 - uNorm * 0.45 - vNorm * 0.55) * 0.11;
         const shadowWeight = Math.max(0, 1 - l / 155);
         r = r * (1.01 + keyBias) + shadowWeight * 6.5;
         g = g * (0.985 + keyBias * 0.85) + shadowWeight * 4.2;
         b = b * (0.935 + keyBias * 0.55) + shadowWeight * 2.8;
 
-        // Lift deep pitch-black shadows slightly to shared obsidian floor (#0e0a08) while preserving ink contrast
         r = Math.max(11, Math.min(248, r));
         g = Math.max(8, Math.min(242, g));
         b = Math.max(7, Math.min(234, b));
 
-        // Joint-only seam feathering (NEVER blurs outer silhouette edges!)
         let seamAlpha = 1.0;
         if (zone === 'head') {
-          // Softly blend only the very bottom 13% neck/collar edge into the torso
           if (vNorm > 0.87) {
             const t = (vNorm - 0.87) / 0.13;
             seamAlpha = 1 - t * t * 0.72;
           }
         } else if (zone === 'torso') {
-          // Softly blend only the bottom 12% waist edge into the hips/legs
           if (vNorm > 0.88) {
             const t = (vNorm - 0.88) / 0.12;
             seamAlpha = 1 - t * t * 0.62;
           }
         } else if (zone === 'legs') {
-          // Softly blend only the top 15% pelvis/hip rim where torso overlaps
           if (vNorm < 0.15) {
             const t = 1 - vNorm / 0.15;
             seamAlpha = 1 - t * t * 0.68;
           }
         } else if (zone === 'arms') {
-          // Softly blend only the inner center-shoulder attachment zone; keep outer arms/claws 100% razor-sharp!
-          const centerDist = Math.abs(uNorm - 0.5) * 2; // 0 at center, 1 at outer arm edge
+          const centerDist = Math.abs(uNorm - 0.5) * 2;
           if (centerDist < 0.34 && vNorm < 0.58) {
             const t = (0.34 - centerDist) / 0.34;
             seamAlpha = 1 - t * t * 0.55;
@@ -282,10 +336,6 @@ export function getDecodedPartSpriteSync(
   return decodedSpriteCache.get(key) ?? decodedSpriteCache.get(partId) ?? null;
 }
 
-/**
- * Decodes, computes tight bounds, and prepares a color-harmonized part sprite from `public/assets/parts/`.
- * Cached in RAM so live 60fps idle animation requires 0 live API calls.
- */
 export async function preloadPartSprite(
   partId: string,
   preferredUrl?: string | null,
@@ -293,6 +343,7 @@ export async function preloadPartSprite(
 ): Promise<LoadedPartSprite | null> {
   const src = preferredUrl || getBundledPartAssetUrl(partId);
   const zone = explicitZone ?? inferZoneFromPartId(partId);
+  const masterRig = isMasterRigPartId(partId);
   const cacheKey = preferredUrl ? `${partId}::${preferredUrl.slice(0, 64)}` : partId;
 
   const existing = decodedSpriteCache.get(cacheKey);
@@ -305,19 +356,34 @@ export async function preloadPartSprite(
     return inflight;
   }
 
+  const buildEntry = (img: HTMLImageElement, finalSrc: string): LoadedPartSprite => {
+    if (masterRig) {
+      return {
+        partId,
+        zone,
+        src: finalSrc,
+        img,
+        bounds: { sx: 0, sy: 0, sw: FUSION_CANVAS_SIZE, sh: FUSION_CANVAS_SIZE },
+        isMasterRig: true,
+        preparedCanvas: buildMasterRigPartCanvas(img, zone),
+      };
+    }
+    const bounds = computeOpaqueBounds(img);
+    return {
+      partId,
+      zone,
+      src: finalSrc,
+      img,
+      bounds,
+      isMasterRig: false,
+      preparedCanvas: buildPreparedPartCanvas(img, bounds, zone),
+    };
+  };
+
   const promise = (async (): Promise<LoadedPartSprite | null> => {
     try {
       const img = await loadHtmlImage(src);
-      const bounds = computeOpaqueBounds(img);
-      const preparedCanvas = buildPreparedPartCanvas(img, bounds, zone);
-      const entry: LoadedPartSprite = {
-        partId,
-        zone,
-        src,
-        img,
-        bounds,
-        preparedCanvas,
-      };
+      const entry = buildEntry(img, src);
       decodedSpriteCache.set(cacheKey, entry);
       if (!preferredUrl) {
         decodedSpriteCache.set(partId, entry);
@@ -328,16 +394,7 @@ export async function preloadPartSprite(
         try {
           const fallbackSrc = getBundledPartAssetUrl(partId);
           const img = await loadHtmlImage(fallbackSrc);
-          const bounds = computeOpaqueBounds(img);
-          const preparedCanvas = buildPreparedPartCanvas(img, bounds, zone);
-          const entry: LoadedPartSprite = {
-            partId,
-            zone,
-            src: fallbackSrc,
-            img,
-            bounds,
-            preparedCanvas,
-          };
+          const entry = buildEntry(img, fallbackSrc);
           decodedSpriteCache.set(partId, entry);
           return entry;
         } catch {
@@ -359,13 +416,6 @@ export function clearDecodedPartSpriteCache(): void {
   inflightDecodeCache.clear();
 }
 
-/**
- * Anatomically locked bounding boxes on a 512x512 stage:
- * - legs: firmly grounded lower stance seated cleanly under the torso waist
- * - arms: tucked right behind the torso shoulder sockets, flanking outward
- * - torso: central anchor bridging shoulders, collar, and hips
- * - head: seated directly onto the torso neck collar (zero floating gap!)
- */
 export const CHIMERA_LAYER_SLOTS: Record<
   BodyZoneId,
   { x: number; y: number; w: number; h: number }
@@ -376,7 +426,6 @@ export const CHIMERA_LAYER_SLOTS: Record<
   head: { x: 162, y: 34, w: 188, h: 158 },
 };
 
-/** Draw order: legs -> arms -> torso -> head, with joint AO shadows layered directly between seams. */
 export const CHIMERA_DRAW_ORDER: readonly BodyZoneId[] = [
   'legs',
   'arms',
@@ -760,20 +809,31 @@ export function renderChimeraLayersToCanvas(
     const sprite = options.sprites[zone];
     if (!sprite) continue;
 
-    const slot = CHIMERA_LAYER_SLOTS[zone];
-    const fw = sprite.preparedCanvas.width;
-    const fh = sprite.preparedCanvas.height;
-    const fitScale = Math.min(slot.w / fw, slot.h / fh);
-    const dw = Math.max(24, Math.round(fw * fitScale));
-    const dh = Math.max(24, Math.round(fh * fitScale));
-    const dx = Math.round(slot.x + (slot.w - dw) / 2);
+    let dx: number;
+    let dy: number;
+    let dw: number;
+    let dh: number;
 
-    let dy = Math.round(slot.y + (slot.h - dh) / 2);
-    if (zone === 'head') {
-      // Anchor head squarely onto the torso collar (slight overlap eliminates floating gap!)
-      dy = Math.round(slot.y + slot.h - dh + 10);
-    } else if (zone === 'legs') {
-      dy = Math.round(slot.y + 2);
+    if (sprite.isMasterRig) {
+      const box = MASTER_RIG_STAGE_BOXES[zone];
+      dx = box.dx;
+      dy = box.dy;
+      dw = box.dw;
+      dh = box.dh;
+    } else {
+      const slot = CHIMERA_LAYER_SLOTS[zone];
+      const fw = sprite.preparedCanvas.width;
+      const fh = sprite.preparedCanvas.height;
+      const fitScale = Math.min(slot.w / fw, slot.h / fh);
+      dw = Math.max(24, Math.round(fw * fitScale));
+      dh = Math.max(24, Math.round(fh * fitScale));
+      dx = Math.round(slot.x + (slot.w - dw) / 2);
+      dy = Math.round(slot.y + (slot.h - dh) / 2);
+      if (zone === 'head') {
+        dy = Math.round(slot.y + slot.h - dh + 10);
+      } else if (zone === 'legs') {
+        dy = Math.round(slot.y + 2);
+      }
     }
 
     let animDy = 0;
@@ -785,12 +845,12 @@ export function renderChimeraLayersToCanvas(
         animScaleX = 1 + 0.011 * breathTorso;
         animScaleY = 1 + 0.015 * breathTorso;
       } else if (zone === 'head') {
-        animDy = -3.1 * breathHead;
+        animDy = -3.0 * breathHead;
         animScaleX = 1 + 0.006 * breathHead;
         animScaleY = 1 + 0.006 * breathHead;
       } else if (zone === 'arms') {
-        animDy = -1.8 * breathArms;
-        animScaleX = 1 + 0.013 * breathArms;
+        animDy = -2.0 * breathArms;
+        animScaleX = 1 + 0.012 * breathArms;
       }
     }
 
@@ -825,66 +885,77 @@ export function renderChimeraLayersToCanvas(
       cCtx.restore();
     };
 
-    // 1a. Draw legs + cast torso-to-hip Ambient Occlusion shadow onto upper legs
+    const armsBallInSocket = Boolean(placements.arms?.sprite.isMasterRig);
+
+    // 1a. Draw legs + cast torso-to-pelvis Ambient Occlusion shadow onto upper pelvis bowl
     drawZoneOnCreature('legs');
     if (placements.legs && placements.torso) {
-      drawJointAmbientOcclusion(
-        cCtx,
-        256,
-        placements.torso.cy + placements.torso.dh * 0.44,
-        88,
-        36,
-        0.72
-      );
+      const hipAoY = placements.torso.sprite.isMasterRig
+        ? 332
+        : placements.torso.cy + placements.torso.dh * 0.44;
+      drawJointAmbientOcclusion(cCtx, 256, hipAoY, 76, 30, 0.58);
     }
 
-    // 1b. Draw arms + cast shoulder-socket Ambient Occlusion shadows where arms meet torso
-    drawZoneOnCreature('arms');
-    if (placements.arms && placements.torso) {
-      const shY = placements.torso.cy - placements.torso.dh * 0.16;
-      const shHalfW = Math.min(82, placements.torso.dw * 0.36);
-      drawJointAmbientOcclusion(cCtx, 256 - shHalfW, shY, 44, 52, 0.62);
-      drawJointAmbientOcclusion(cCtx, 256 + shHalfW, shY, 44, 52, 0.62);
+    // 1b. Legacy arms draw behind torso; Master-Rig ball-joint arms draw right into Torso's concave shoulder sockets
+    if (!armsBallInSocket) {
+      drawZoneOnCreature('arms');
+      if (placements.arms && placements.torso) {
+        const shY = placements.torso.cy - placements.torso.dh * 0.16;
+        const shHalfW = Math.min(82, placements.torso.dw * 0.36);
+        drawJointAmbientOcclusion(cCtx, 256 - shHalfW, shY, 44, 52, 0.62);
+        drawJointAmbientOcclusion(cCtx, 256 + shHalfW, shY, 44, 52, 0.62);
+      }
     }
 
-    // 1c. Subtle tight interior neck-shadow plug behind collar/head (eliminates hollow armor neck void
-    //     WITHOUT creating any visible floating dark oval outside the silhouette!)
+    // 1c. Subtle tight interior neck-shadow plug behind collar/head
     if (placements.head && placements.torso) {
-      const neckY = placements.torso.cy - placements.torso.dh * 0.36;
+      const neckY = placements.torso.sprite.isMasterRig
+        ? 176
+        : placements.torso.cy - placements.torso.dh * 0.36;
       cCtx.save();
-      const neckPlug = cCtx.createRadialGradient(256, neckY, 6, 256, neckY, 42);
-      neckPlug.addColorStop(0, 'rgba(12, 8, 6, 0.92)');
-      neckPlug.addColorStop(0.65, 'rgba(14, 10, 8, 0.58)');
-      neckPlug.addColorStop(1, 'rgba(14, 10, 8, 0)');
+      const neckPlug = cCtx.createRadialGradient(256, neckY, 5, 256, neckY, 34);
+      neckPlug.addColorStop(0, 'rgba(10, 7, 5, 0.94)');
+      neckPlug.addColorStop(0.65, 'rgba(12, 8, 6, 0.56)');
+      neckPlug.addColorStop(1, 'rgba(12, 8, 6, 0)');
       cCtx.fillStyle = neckPlug;
       cCtx.beginPath();
-      cCtx.ellipse(256, neckY, 40, 26, 0, 0, Math.PI * 2);
+      cCtx.ellipse(256, neckY, 34, 22, 0, 0, Math.PI * 2);
       cCtx.fill();
       cCtx.restore();
     }
 
-    // 1d. Draw torso + cast chin/neck Ambient Occlusion shadow onto top of torso chest/collar
+    // 1d. Draw torso
     drawZoneOnCreature('torso');
-    if (placements.head && placements.torso) {
-      const chinY = placements.head.cy + placements.head.dh * 0.44;
-      drawJointAmbientOcclusion(cCtx, 256, chinY, 64, 30, 0.78);
+
+    // 1e. Master-Rig ball-joint arms lock into concave shoulder cups + subtle pauldron-hood AO
+    if (armsBallInSocket) {
+      drawZoneOnCreature('arms');
+      if (placements.torso) {
+        drawJointAmbientOcclusion(cCtx, 187, 178, 28, 18, 0.48);
+        drawJointAmbientOcclusion(cCtx, 325, 178, 28, 18, 0.48);
+      }
     }
 
-    // 1e. Draw head cleanly seated onto the shadowed collar
+    // 1f. Cast chin/gorget Ambient Occlusion onto upper collar & draw Head
+    if (placements.head && placements.torso) {
+      const chinY = placements.head.sprite.isMasterRig
+        ? 182
+        : placements.head.cy + placements.head.dh * 0.44;
+      drawJointAmbientOcclusion(cCtx, 256, chinY, 52, 24, 0.62);
+    }
     drawZoneOnCreature('head');
 
     // Step 2: Shared Directional Light & Ground-Bounce Grading across the ENTIRE unified silhouette
     cCtx.save();
     cCtx.globalCompositeOperation = 'source-atop';
     const lightGrad = cCtx.createLinearGradient(88, 36, 412, 476);
-    lightGrad.addColorStop(0, 'rgba(255, 226, 186, 0.13)');
+    lightGrad.addColorStop(0, 'rgba(255, 226, 186, 0.11)');
     lightGrad.addColorStop(0.45, 'rgba(255, 240, 220, 0.0)');
-    lightGrad.addColorStop(0.82, 'rgba(12, 9, 8, 0.24)');
-    lightGrad.addColorStop(1, 'rgba(8, 5, 4, 0.36)');
+    lightGrad.addColorStop(0.82, 'rgba(12, 9, 8, 0.2)');
+    lightGrad.addColorStop(1, 'rgba(8, 5, 4, 0.3)');
     cCtx.fillStyle = lightGrad;
     cCtx.fillRect(0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
 
-    // Subtle warm molten-floor under-bounce on lower legs/claws
     const floorBounce = cCtx.createLinearGradient(0, 390, 0, 495);
     floorBounce.addColorStop(0, 'rgba(234, 88, 12, 0)');
     floorBounce.addColorStop(1, 'rgba(234, 88, 12, 0.11)');
@@ -892,37 +963,34 @@ export function renderChimeraLayersToCanvas(
     cCtx.fillRect(0, 380, FUSION_CANVAS_SIZE, 132);
     cCtx.restore();
 
-    // Step 3: Shared Outer Rim-Light (Gemeinsames Kantenlicht) hugging ONLY the outer edge of the unified silhouette
+    // Step 3: Shared Outer Rim-Light hugging ONLY the outer edge of the unified silhouette
     const rimCanvas = getScratchCanvas('rim');
     const rCtx = rimCanvas.getContext('2d');
     if (rCtx) {
       rCtx.clearRect(0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
-      // Fill solid silhouette mask in subtle warm/race-tinted rim light
       rCtx.drawImage(creatureCanvas, 0, 0);
       rCtx.globalCompositeOperation = 'source-in';
       const rimGrad = rCtx.createLinearGradient(96, 24, 410, 440);
-      rimGrad.addColorStop(0, 'rgba(254, 232, 186, 0.56)');
-      rimGrad.addColorStop(0.48, hexToRgba(accentHex, 0.32));
-      rimGrad.addColorStop(1, 'rgba(251, 146, 60, 0.14)');
+      rimGrad.addColorStop(0, 'rgba(254, 232, 186, 0.5)');
+      rimGrad.addColorStop(0.48, hexToRgba(accentHex, 0.28));
+      rimGrad.addColorStop(1, 'rgba(251, 146, 60, 0.12)');
       rCtx.fillStyle = rimGrad;
       rCtx.fillRect(0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
 
-      // Punch out the interior offset slightly down-right (+3px, +4px) leaving a crisp 2-3px upper-left key rim!
       rCtx.globalCompositeOperation = 'destination-out';
-      rCtx.drawImage(creatureCanvas, 3.2, 4.0);
+      rCtx.drawImage(creatureCanvas, 3.0, 3.6);
       rCtx.globalCompositeOperation = 'source-over';
 
-      // Blend rim-light softly onto the unified creature silhouette
       cCtx.save();
       cCtx.globalCompositeOperation = 'screen';
-      cCtx.globalAlpha = 0.62;
+      cCtx.globalAlpha = 0.58;
       cCtx.drawImage(rimCanvas, 0, 0);
       cCtx.restore();
     }
 
     // Blit the finished unified Chimera onto the main stage with crisp dark contact drop shadow
     ctx.save();
-    ctx.shadowColor = 'rgba(2, 1, 1, 0.82)';
+    ctx.shadowColor = 'rgba(2, 1, 1, 0.84)';
     ctx.shadowBlur = 18;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 8;
@@ -930,29 +998,10 @@ export function renderChimeraLayersToCanvas(
     ctx.restore();
   }
 
-  // Draw missing-slot placeholders & optional active-slot dashed indicator (only when selecting in Schmiede)
+  // Draw missing-slot placeholders only when a zone is unequipped (keeps equipped monster artwork 100% unobstructed!)
   for (const zone of CHIMERA_DRAW_ORDER) {
-    const p = placements[zone];
-    const isActive = options.activeZone === zone;
-    if (!p) {
-      drawMissingZonePlaceholder(ctx, zone, isActive);
-    } else if (isActive) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.58)';
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([6, 5]);
-      ctx.beginPath();
-      ctx.ellipse(
-        p.cx,
-        p.cy,
-        Math.min(p.dw * 0.44, CHIMERA_LAYER_SLOTS[zone].w * 0.46),
-        Math.min(p.dh * 0.44, CHIMERA_LAYER_SLOTS[zone].h * 0.46),
-        0,
-        0,
-        Math.PI * 2
-      );
-      ctx.stroke();
-      ctx.restore();
+    if (!placements[zone]) {
+      drawMissingZonePlaceholder(ctx, zone, options.activeZone === zone);
     }
   }
 
