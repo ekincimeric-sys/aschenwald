@@ -25,7 +25,6 @@ import {
   TrainerClassId,
 } from './shared';
 import {
-  DevPartsInspectorModal,
   exportFullArchiveAsJsonDownload,
   ForgeScreenMode,
   FullArchiveState,
@@ -65,7 +64,6 @@ export default function App() {
   const [quickLoadProgress, setQuickLoadProgress] = useState<string | null>(
     null
   );
-  const [isDevInspectorOpen, setIsDevInspectorOpen] = useState<boolean>(false);
 
   const [activeModal, setActiveModal] = useState<ActiveHubModal>('none');
   const [schmiedeMode, setSchmiedeMode] = useState<ForgeScreenMode>('forge');
@@ -632,22 +630,6 @@ export default function App() {
 
             <button
               type="button"
-              disabled={quickSaveBusy}
-              onClick={() => {
-                playSfx('step', muted);
-                setIsDevInspectorOpen(true);
-              }}
-              title="DEV: Geladene Teile auf Schachbrett prüfen, Auto-Freisteller & alle 256 Bilder als ZIP exportieren"
-              className="flex h-8 items-center justify-center border border-[#6ee7b7]/80 bg-[#0f2920] px-1.5 font-mono text-[9.5px] font-bold text-[#a7f3d0] shadow hover:border-[#34d399] hover:brightness-110 active:scale-95 disabled:opacity-45 whitespace-nowrap sm:h-9 sm:px-2 sm:text-[10px]"
-            >
-              <span className="sm:hidden">DEV: Prüfen</span>
-              <span className="hidden sm:inline">
-                DEV: Geladene Teile prüfen
-              </span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => openSchmiede('pull', true)}
               aria-label="Archiv, Ur-Kodex Rassen-Generator und Einstellungen"
               title="Ur-Kodex Rassen-Generator, Backup & Frischer Schmiede-Start"
@@ -703,7 +685,6 @@ export default function App() {
           muted={muted}
           onArchiveStateChange={handleArchiveStateChange}
           onAwakenCreature={handleAwakenForgedCreature}
-          onOpenDevInspector={() => setIsDevInspectorOpen(true)}
           onOpenBestiary={(targetUid) => {
             setSchmiedeOpenGear(false);
             setActiveModal('none');
@@ -835,26 +816,6 @@ export default function App() {
           }}
           onOpenSchmiede={() => openSchmiede('pull')}
           onClose={() => setIsBestiaryOpen(false)}
-        />
-      )}
-
-      {/* Global DEV Parts Inspector, Auto-Freisteller & 256-PNG ZIP Exporter */}
-      {isDevInspectorOpen && (
-        <DevPartsInspectorModal
-          archiveState={archiveState}
-          onArchiveRestored={(restoredState, summaryMsg) => {
-            setBestiaryExtraSpecimen(null);
-            setArchiveState(restoredState);
-            playSfx('fusion', muted);
-            showToast(summaryMsg);
-          }}
-          onPartsUpdatedInCache={(summaryMsg) => {
-            setArchiveState((prev) =>
-              prev ? { ...prev, updatedAt: Date.now() } : prev
-            );
-            showToast(summaryMsg);
-          }}
-          onClose={() => setIsDevInspectorOpen(false)}
         />
       )}
     </main>

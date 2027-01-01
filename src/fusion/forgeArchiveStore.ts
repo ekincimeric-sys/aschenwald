@@ -7,6 +7,7 @@ import {
   RaceId,
 } from '../shared/gameData';
 import {
+  ACTIVE_HERO_RACES,
   ALL_BODY_ZONES,
   BASE_PART_CATALOG,
   BASE_PARTS_BY_ID,
@@ -23,7 +24,6 @@ import {
   remapLegacyPartId,
   UR_CHARACTERS_BY_ID,
 } from './partCatalog';
-import { autoCutoutPartToPngBlobAndUrl } from './localFusionAndInspectorUtils';
 import {
   getBundledCreatureAssetUrl,
   getBundledPartAssetUrl,
@@ -191,7 +191,7 @@ export function getRaceCacheProgress(race: RaceId): RaceCacheProgress {
 }
 
 export function getAllRacesCacheProgress(): RaceCacheProgress[] {
-  return ALL_RACES.map((race) => getRaceCacheProgress(race));
+  return ACTIVE_HERO_RACES.map((race) => getRaceCacheProgress(race));
 }
 
 export function getCachedChimeraImageUrl(comboKey: string): string | null {
@@ -476,6 +476,13 @@ export function createCleanFreshArchiveState(
   };
 }
 
+function normalizeActiveFactionRace(rawRace: unknown): RaceId {
+  const clean = normalizeLegacyRace(rawRace as RaceId);
+  return ACTIVE_HERO_RACES.includes(clean)
+    ? clean
+    : (ACTIVE_HERO_RACES[0] ?? RaceId.Natuerlich);
+}
+
 function normalizeOwnedPartsMap(rawOwned: OwnedPartsMap | undefined): OwnedPartsMap {
   const normalized: OwnedPartsMap = {};
   if (!rawOwned || typeof rawOwned !== 'object') return normalized;
@@ -484,7 +491,9 @@ function normalizeOwnedPartsMap(rawOwned: OwnedPartsMap | undefined): OwnedParts
     if (!entry || typeof entry !== 'object') continue;
     const canonicalId = remapLegacyPartId(entry.partId || rawKey);
     const def = BASE_PARTS_BY_ID.get(canonicalId);
-    const baseStars = def?.baseStars ?? entry.stars ?? 3;
+    // Strip deleted legacy/generic part IDs so old smartphone saves never retain invalid parts!
+    if (!def) continue;
+    const baseStars = def.baseStars;
     const prev = normalized[canonicalId];
 
     if (!prev) {
@@ -544,15 +553,9 @@ function normalizeFactionStages(
   return out;
 }
 
-/**
- * Strips any runtime base64 `imageUrl` from `gameSave.roster` before writing the JSON record
- * into IndexedDB `game_state` (the actual PNG Blobs live in `creature_images` & `chimera_images`).
- * Never writes Base64 images to `localStorage`.
- */
 export async function persistArchiveStateToIndexedDB(
   state: FullArchiveState
 ): Promise<void> {
-  // Ensure any runtime dataUrl attached to a roster creature is also safely stored in `creature_images`
   for (const mon of state.gameSave.roster) {
     if (
       mon.imageUrl &&
@@ -586,7 +589,7 @@ export async function persistArchiveStateToIndexedDB(
       factionStages: normalizeFactionStages(state.gameSave.factionStages),
       roster: sanitizedRoster,
     },
-    selectedFactionRace: normalizeLegacyRace(state.selectedFactionRace),
+    selectedFactionRace: normalizeActiveFactionRace(state.selectedFactionRace),
     updatedAt: Date.now(),
   };
 
@@ -850,29 +853,36 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
   const normalizeArchiveRecord = (record: FullArchiveState): FullArchiveState => {
     const ownedParts = normalizeOwnedPartsMap(record.ownedParts);
 
-    const hydratedRoster: CreatureSpecimen[] = (
-      record.gameSave.roster ?? []
-    ).map((mon) => {
-      const remappedForgedPartIds = mon.forgedPartIds
-        ? {
-            head: remapLegacyPartId(mon.forgedPartIds.head),
-            torso: remapLegacyPartId(mon.forgedPartIds.torso),
-            arms: remapLegacyPartId(mon.forgedPartIds.arms),
-            legs: remapLegacyPartId(mon.forgedPartIds.legs),
-          }
-        : undefined;
+    // Keep ONLY creatures whose 4 forgedPartIds belong to active Hero-First catalog parts
+    const hydratedRoster: CreatureSpecimen[] = [];
+    for (const mon of record.gameSave.roster ?? []) {
+      if (!mon || !mon.forgedPartIds) continue;
+      const remappedForgedPartIds: Record<BodyZoneId, string> = {
+        head: remapLegacyPartId(mon.forgedPartIds.head),
+        torso: remapLegacyPartId(mon.forgedPartIds.torso),
+        arms: remapLegacyPartId(mon.forgedPartIds.arms),
+        legs: remapLegacyPartId(mon.forgedPartIds.legs),
+      };
+      if (
+        !BASE_PARTS_BY_ID.has(remappedForgedPartIds.head) ||
+        !BASE_PARTS_BY_ID.has(remappedForgedPartIds.torso) ||
+        !BASE_PARTS_BY_ID.has(remappedForgedPartIds.arms) ||
+        !BASE_PARTS_BY_ID.has(remappedForgedPartIds.legs)
+      ) {
+        continue;
+      }
 
       const directUrl =
         creatureImageRamCache.get(mon.uid) ??
         getBundledCreatureAssetUrl(mon.uid) ??
         undefined;
       let comboUrl: string | undefined;
-      if (!directUrl && remappedForgedPartIds) {
+      if (!directUrl) {
         const ck = buildChimeraComboKey(remappedForgedPartIds);
         comboUrl = getCachedChimeraImageUrl(ck) ?? undefined;
       }
 
-      return {
+      hydratedRoster.push({
         ...mon,
         primaryRace: normalizeLegacyRace(mon.primaryRace),
         secondaryRace: mon.secondaryRace
@@ -881,8 +891,17 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
         forgedPartIds: remappedForgedPartIds,
         hp: mon.maxHp,
         imageUrl: directUrl ?? comboUrl ?? '',
-      };
-    });
+      });
+    }
+
+    const validRosterUids = new Set(hydratedRoster.map((m) => m.uid));
+    const filteredTeamUids = (record.gameSave.teamUids ?? []).filter((uid) =>
+      validRosterUids.has(uid)
+    );
+    const cleanTeamUids =
+      filteredTeamUids.length > 0
+        ? filteredTeamUids.slice(0, 3)
+        : hydratedRoster.slice(0, 3).map((m) => m.uid);
 
     const cleanEquipped: Record<BodyZoneId, string | null> = {
       head: null,
@@ -943,17 +962,98 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
             | undefined
         ),
         roster: hydratedRoster,
+        teamUids: cleanTeamUids,
       },
       ownedParts,
       wishlistPartIds: remappedWishlist,
       equippedByZone: cleanEquipped,
-      selectedFactionRace: normalizeLegacyRace(record.selectedFactionRace),
+      selectedFactionRace: normalizeActiveFactionRace(record.selectedFactionRace),
       updatedAt: record.updatedAt ?? Date.now(),
     };
   };
 
+  const HERO_FIRST_SCHEMA_KEY = 'ashfall_live_catalog_schema';
+  const HERO_FIRST_SCHEMA_VER = 'hero_first_8only_v1';
+
   if (savedRecord) {
-    return normalizeArchiveRecord(savedRecord);
+    const rawOwnedCount = Object.keys(savedRecord.ownedParts ?? {}).length;
+    const rawRosterCount = Array.isArray(savedRecord.gameSave?.roster)
+      ? savedRecord.gameSave.roster.length
+      : 0;
+    let normalized = normalizeArchiveRecord(savedRecord);
+    const validOwnedCount = Object.keys(normalized.ownedParts).length;
+    const prunedOwnedCount = Math.max(0, rawOwnedCount - validOwnedCount);
+    const prunedRosterCount = Math.max(
+      0,
+      rawRosterCount - normalized.gameSave.roster.length
+    );
+
+    let schemaNeedsUpgrade = false;
+    try {
+      if (
+        typeof window !== 'undefined' &&
+        window.localStorage.getItem(HERO_FIRST_SCHEMA_KEY) !== HERO_FIRST_SCHEMA_VER
+      ) {
+        schemaNeedsUpgrade = true;
+      }
+    } catch {
+      // Ignore private-mode storage restrictions
+    }
+
+    if (schemaNeedsUpgrade || prunedOwnedCount > 0 || prunedRosterCount > 0) {
+      const nextOwned: OwnedPartsMap = { ...normalized.ownedParts };
+      const starterIds = getPartIdsForCharacter('loewe');
+      if (starterIds && Object.keys(nextOwned).length === 0) {
+        const now = Date.now();
+        for (const z of ALL_BODY_ZONES) {
+          const pid = starterIds[z];
+          nextOwned[pid] = {
+            partId: pid,
+            unlocked: true,
+            copies: 1,
+            stars: 5,
+            level: 0,
+            isAiGenerated: true,
+            updatedAt: now,
+          };
+        }
+      }
+
+      const nextEquipped = { ...normalized.equippedByZone };
+      for (const z of ALL_BODY_ZONES) {
+        if (!nextEquipped[z] || !nextOwned[nextEquipped[z]!]?.unlocked) {
+          const firstValid = Object.values(nextOwned).find(
+            (e) => e.unlocked && BASE_PARTS_BY_ID.get(e.partId)?.zone === z
+          );
+          nextEquipped[z] = firstValid?.partId ?? null;
+        }
+      }
+
+      normalized = {
+        ...normalized,
+        gameSave: {
+          ...normalized.gameSave,
+          ashScrolls: schemaNeedsUpgrade
+            ? Math.max(60, normalized.gameSave.ashScrolls + prunedOwnedCount)
+            : normalized.gameSave.ashScrolls,
+        },
+        ownedParts: nextOwned,
+        equippedByZone: nextEquipped,
+        updatedAt: Date.now(),
+      };
+
+      try {
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem(HERO_FIRST_SCHEMA_KEY, HERO_FIRST_SCHEMA_VER);
+          window.localStorage.removeItem('aschenwald_gacha_rpg_v2');
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      await persistArchiveStateToIndexedDB(normalized);
+    }
+
+    return normalized;
   }
 
   // First boot: hydrate from bundled public/assets/spielstand-daten.json if present
@@ -961,15 +1061,25 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
     const hydratedBundled = normalizeArchiveRecord(
       bundledDoc.state as FullArchiveState
     );
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(HERO_FIRST_SCHEMA_KEY, HERO_FIRST_SCHEMA_VER);
+      }
+    } catch {
+      // Ignore storage errors
+    }
     await persistArchiveStateToIndexedDB(hydratedBundled);
     return hydratedBundled;
   }
 
-  // Fallback: migrate legacy creatures or start clean with 15 scrolls
+  // Fallback: migrate legacy creatures or start clean with 60 scrolls
   const migrated = await tryMigrateLegacyAiCreaturesOnce();
-  const initialState = migrated ?? createCleanFreshArchiveState(15);
+  const initialState = migrated
+    ? normalizeArchiveRecord(migrated)
+    : createCleanFreshArchiveState(60);
   await persistArchiveStateToIndexedDB(initialState);
   try {
+    window.localStorage.setItem(HERO_FIRST_SCHEMA_KEY, HERO_FIRST_SCHEMA_VER);
     window.localStorage.removeItem('aschenwald_gacha_rpg_v2');
   } catch {
     // Ignore private-mode restrictions
@@ -1431,8 +1541,10 @@ export async function executeLocalScrollPull(
       (p) => !unlockedGlobalSet.has(p.partId)
     );
     if (factionRace && remainingInScope.length === 0) {
+      const fTotal = candidatePool.length;
+      const gTotal = BASE_PART_CATALOG.length;
       throw new Error(
-        `${factionRace}: 32/32 Komplett! Alle Teile dieser Rasse wurden bereits gezogen (Duplikat-Upgrades starten erst ab 256/256 Gesamt-Teilen).`
+        `${factionRace}: ${fTotal}/${fTotal} Komplett! Alle Teile dieser Rasse wurden bereits gezogen (Duplikat-Upgrades starten erst ab ${gTotal}/${gTotal} Gesamt-Teilen).`
       );
     }
     effectivePullCount = Math.min(count, remainingInScope.length);
@@ -1444,7 +1556,9 @@ export async function executeLocalScrollPull(
     );
   }
 
-  onStatusUpdate?.('Ziehe Teile aus dem lokalen 256-Teile-Archiv…');
+  onStatusUpdate?.(
+    `Ziehe Teile aus dem lokalen ${BASE_PART_CATALOG.length}-Teile-Archiv…`
+  );
 
   const wishlistSet = new Set(currentState.wishlistPartIds);
   const rolledDefs: BasePartDefinition[] = [];
@@ -2276,79 +2390,6 @@ export async function importFullArchiveFromJsonFile(
   };
 }
 
-/**
- * Permanently applies the Auto-Freisteller (transparent PNG cutout) to all loaded
- * body-part images in IndexedDB `part_images` + RAM cache (0 API calls).
- */
-export async function applyAutoCutoutToAllLoadedPartsInIndexedDB(
-  strength: 'balanced' | 'strong' = 'balanced',
-  onProgress?: (done: number, total: number, partName: string) => void
-): Promise<{
-  totalProcessed: number;
-  newlyCutoutCount: number;
-  alreadyTransparentCount: number;
-}> {
-  const entries = getAllLoadedPartImageEntries();
-  if (entries.length === 0) {
-    return {
-      totalProcessed: 0,
-      newlyCutoutCount: 0,
-      alreadyTransparentCount: 0,
-    };
-  }
-
-  const updatedBlobs: Array<{ key: string; blob: Blob }> = [];
-  let newlyCutoutCount = 0;
-  let alreadyTransparentCount = 0;
-
-  for (let i = 0; i < entries.length; i++) {
-    const { partId, dataUrl } = entries[i];
-    const partLabel = BASE_PARTS_BY_ID.get(partId)?.partName ?? partId;
-    onProgress?.(i + 1, entries.length, partLabel);
-
-    const result = await autoCutoutPartToPngBlobAndUrl(dataUrl, strength);
-    if (result.wasAlreadyTransparent) {
-      alreadyTransparentCount += 1;
-    } else {
-      newlyCutoutCount += 1;
-      updatedBlobs.push({ key: partId, blob: result.blob });
-      partImageRamCache.set(partId, result.dataUrl);
-    }
-
-    if (i % 4 === 0) {
-      await new Promise<void>((r) => window.setTimeout(r, 0));
-    }
-  }
-
-  if (updatedBlobs.length > 0) {
-    const db = await openArchiveDB();
-    try {
-      await writeBlobsToStoreInChunks(
-        db,
-        STORE_PART_IMAGES,
-        updatedBlobs,
-        false
-      );
-      // Clear old un-cutout chimera combo cache so fresh local fusions use the crisp transparent parts
-      await new Promise<void>((resolve) => {
-        const tx = db.transaction(STORE_CHIMERA_IMAGES, 'readwrite');
-        tx.objectStore(STORE_CHIMERA_IMAGES).clear();
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-      chimeraImageRamCache.clear();
-    } finally {
-      db.close();
-    }
-  }
-
-  return {
-    totalProcessed: entries.length,
-    newlyCutoutCount,
-    alreadyTransparentCount,
-  };
-}
-
 export async function performFreshSchmiedeReset(
   keepPaidAiPartCache = false
 ): Promise<FullArchiveState> {
@@ -2372,7 +2413,7 @@ export async function performFreshSchmiedeReset(
     }
   }
 
-  const freshState = createCleanFreshArchiveState(15);
+  const freshState = createCleanFreshArchiveState(60);
 
   const db = await openArchiveDB();
   await new Promise<void>((resolve, reject) => {

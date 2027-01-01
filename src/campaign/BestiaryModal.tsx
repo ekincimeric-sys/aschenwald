@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Hammer, RefreshCw, Sparkles, X } from 'lucide-react';
 import {
-  ALL_RACES,
   AnatomyNote,
   BASE_SPECIES,
   CreatureSpecimen,
@@ -11,6 +10,8 @@ import {
   RaceId,
 } from '../shared/gameData';
 import {
+  ACTIVE_HERO_RACES,
+  BASE_PART_CATALOG,
   BASE_PARTS_BY_ID,
   BodyZoneId,
   buildChimeraComboKey,
@@ -403,10 +404,10 @@ export function BestiaryModal({
               Noch keine Chimären unter „MEINE WESEN“ erweckt
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#382b1c]">
-              Ziehe Körperteile aus den 256 Teilen über Schriftrollen, schmiede
-              deine erste Chimäre oder wechsle oben auf{' '}
-              <strong>UR-KODEX (64 ARTEN)</strong>, um alle 64 Ur-Wesen der 8
-              Rassen einzusehen!
+              Ziehe Körperteile aus den {BASE_PART_CATALOG.length} Teilen über
+              Schriftrollen, schmiede deine erste Chimäre oder wechsle oben auf{' '}
+              <strong>UR-KODEX ({codexSpecimens.length} ARTEN)</strong>, um alle{' '}
+              {codexSpecimens.length} Hero-First-Helden einzusehen!
             </p>
             {onOpenSchmiede && (
               <button
@@ -567,7 +568,7 @@ export function BestiaryModal({
             >
               Alle ({sourceList.length})
             </button>
-            {ALL_RACES.map((r) => (
+            {ACTIVE_HERO_RACES.map((r) => (
               <button
                 key={r}
                 type="button"

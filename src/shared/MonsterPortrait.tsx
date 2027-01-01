@@ -9,6 +9,8 @@ import {
   loadTransparentSpriteUrl,
   resolveSpecimenSpriteUrl,
 } from './spriteUtils';
+import { ChimeraRenderer } from '../fusion/ChimeraRenderer';
+import { BASE_PARTS_BY_ID, remapLegacyPartId } from '../fusion/partCatalog';
 
 // ============================================================================
 // REUSABLE DARK ASHEN WASTELAND + CRACKED EMBER FLOOR & BRONZE/GOLD CARD FRAME
@@ -229,7 +231,30 @@ export function CutoutSprite({
     ? `${specimen.uid}|${specimen.isAiForged ? 'ai' : 'base'}|${specimen.aiGeneratedAt ?? 0}|${specimen.imageUrl.slice(0, 64)}|${JSON.stringify(getActiveVisualRecipe(specimen))}`
     : imageUrl;
 
+  const pureForgedPartIds = (() => {
+    const fp = specimen?.forgedPartIds;
+    if (!fp) return null;
+    const h = remapLegacyPartId(fp.head);
+    const t = remapLegacyPartId(fp.torso);
+    const a = remapLegacyPartId(fp.arms);
+    const l = remapLegacyPartId(fp.legs);
+    if (
+      BASE_PARTS_BY_ID.has(h) &&
+      BASE_PARTS_BY_ID.has(t) &&
+      BASE_PARTS_BY_ID.has(a) &&
+      BASE_PARTS_BY_ID.has(l)
+    ) {
+      return { head: h, torso: t, arms: a, legs: l };
+    }
+    return null;
+  })();
+
   useEffect(() => {
+    if (pureForgedPartIds) {
+      setFailed(false);
+      setTransparentSrc(null);
+      return;
+    }
     let active = true;
     setFailed(false);
     setTransparentSrc(null);
@@ -247,7 +272,15 @@ export function CutoutSprite({
     return () => {
       active = false;
     };
-  }, [imageUrl, recipeSignature, specimen]);
+  }, [
+    imageUrl,
+    recipeSignature,
+    specimen,
+    pureForgedPartIds?.head,
+    pureForgedPartIds?.torso,
+    pureForgedPartIds?.arms,
+    pureForgedPartIds?.legs,
+  ]);
 
   const lungeClass =
     lungeDirection === 'right'
@@ -271,10 +304,9 @@ export function CutoutSprite({
   return (
     <div
       className={`relative flex items-center justify-center overflow-hidden select-none ${
-        framed ? 'bg-[#120e0b] shadow-[0_6px_18px_rgba(0,0,0,0.82)]' : ''
+        framed ? 'bg-[#090b10] shadow-[0_6px_18px_rgba(0,0,0,0.82)]' : ''
       } ${shaking ? 'animate-hit-shake' : lungeClass} ${className}`}
     >
-      {/* Always back every creature with the Dark Ashen Wasteland & Cracked Ember Floor when framed */}
       {framed && (
         <ConceptArtWastelandBackdrop
           emberIntensity={
@@ -305,7 +337,22 @@ export function CutoutSprite({
         </svg>
       )}
 
-      {!failed && transparentSrc ? (
+      {pureForgedPartIds ? (
+        <div
+          className={`relative z-10 flex h-full w-full items-center justify-center ${
+            breathing ? 'origin-bottom animate-breathe' : ''
+          }`}
+        >
+          <ChimeraRenderer
+            partIds={pureForgedPartIds}
+            includeBackdrop={false}
+            includeFrame={false}
+            facing={flipHorizontal ? 'left' : 'right'}
+            ariaLabel={alt}
+            className="h-full w-full"
+          />
+        </div>
+      ) : !failed && transparentSrc ? (
         <div
           className={`relative z-10 flex h-full w-full items-center justify-center ${
             breathing && !isFullBleedAiArt ? 'origin-bottom animate-breathe' : ''
@@ -322,19 +369,6 @@ export function CutoutSprite({
                 : 'object-contain object-bottom p-1 drop-shadow-[0_4px_8px_rgba(0,0,0,0.9)]'
             } ${flipHorizontal ? '-scale-x-100' : ''}`}
           />
-        </div>
-      ) : failed &&
-        specimen &&
-        !specimen.uid.startsWith('enemy_') &&
-        !specimen.uid.startsWith('codex_') &&
-        !specimen.isBoss ? (
-        <div className="relative z-10 flex h-full w-full flex-col items-center justify-center p-2 text-center">
-          <span className="font-display text-[10px] font-bold text-[#fde68a]">
-            Kein KI-Bild im Cache
-          </span>
-          <span className="mt-0.5 text-[9px] text-[#cbb78f]">
-            Im Bestiarium neu schmieden
-          </span>
         </div>
       ) : (
         <div className="h-full w-full opacity-0" aria-hidden="true" />

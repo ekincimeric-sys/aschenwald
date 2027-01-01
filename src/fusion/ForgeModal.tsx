@@ -21,8 +21,9 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { ALL_RACES, CreatureSpecimen, playSfx, RaceId } from '../shared/gameData';
+import { CreatureSpecimen, playSfx, RaceId } from '../shared/gameData';
 import {
+  ACTIVE_HERO_RACES,
   ALL_BODY_ZONES,
   BASE_PART_CATALOG,
   BASE_PARTS_BY_ID,
@@ -58,7 +59,6 @@ import {
 import { ChimeraRenderer } from './ChimeraRenderer';
 import {
   ChimeraFacingDirection,
-  ChimeraShaderOverlay,
   clearDecodedPartSpriteCache,
 } from './localFusionRenderer';
 
@@ -72,7 +72,6 @@ export interface KreaturenSchmiedeModalProps {
   onArchiveStateChange: (nextState: FullArchiveState) => void;
   onAwakenCreature: (specimen: CreatureSpecimen) => void;
   onOpenBestiary?: (targetUid?: string) => void;
-  onOpenDevInspector?: () => void;
   onClose: () => void;
 }
 
@@ -84,7 +83,6 @@ export function KreaturenSchmiedeModal({
   onArchiveStateChange,
   onAwakenCreature,
   onOpenBestiary,
-  onOpenDevInspector,
   onClose,
 }: KreaturenSchmiedeModalProps) {
   const stopAutoForgeRef = useRef<boolean>(false);
@@ -113,7 +111,7 @@ export function KreaturenSchmiedeModal({
   const [pullAnimating, setPullAnimating] = useState<boolean>(false);
   const [isPullGenerating, setIsPullGenerating] = useState<boolean>(false);
   const [pullStatusText, setPullStatusText] = useState<string>(
-    'Lade Körperteile aus lokalem 256-Teile-Archiv…'
+    `Lade Körperteile aus lokalem ${BASE_PART_CATALOG.length}-Teile-Archiv…`
   );
   const [pullElapsedMs, setPullElapsedMs] = useState<number>(0);
 
@@ -125,13 +123,11 @@ export function KreaturenSchmiedeModal({
     'ALL'
   );
 
-  // Local 2D Canvas Chimera Awakening Fusion state
+  // Pure 1:1 PNG Chimera Awakening Fusion state
   const [isFusingAwakening, setIsFusingAwakening] = useState<boolean>(false);
   const [fusionElapsedMs, setFusionElapsedMs] = useState<number>(0);
   const [previewFacing, setPreviewFacing] =
     useState<ChimeraFacingDirection>('right');
-  const [previewShader, setPreviewShader] =
-    useState<ChimeraShaderOverlay>('none');
 
   // Gear Backup / Import / Fresh Start state
   const [gearOpen, setGearOpen] = useState<boolean>(initialOpenGear);
@@ -728,12 +724,12 @@ export function KreaturenSchmiedeModal({
       let effectiveCost: number = count;
       if (!currentKo.all256Complete) {
         if (factionRace) {
-          const rem = currentKo.byRace[factionRace].remaining;
-          if (rem === 0) {
-            showBanner(`${factionRace}: 32/32 Komplett!`);
+          const fStat = currentKo.byRace[factionRace];
+          if (fStat.remaining === 0) {
+            showBanner(`${factionRace}: ${fStat.total}/${fStat.total} Komplett!`);
             return;
           }
-          effectiveCost = Math.min(count, rem);
+          effectiveCost = Math.min(count, fStat.remaining);
         } else {
           effectiveCost = Math.min(count, currentKo.remainingGlobal);
         }
@@ -746,7 +742,9 @@ export function KreaturenSchmiedeModal({
 
       setTechnicalErrorBanner(null);
       setIsPullGenerating(true);
-      setPullStatusText('Ziehe aus lokalem 256-Teile-Archiv (0 API-Calls)…');
+      setPullStatusText(
+        `Ziehe aus lokalem ${currentKo.totalCatalogGlobal}-Teile-Archiv (0 API-Calls)…`
+      );
       playSfx('shrine', muted);
 
       try {
@@ -766,7 +764,7 @@ export function KreaturenSchmiedeModal({
         playSfx(hasFiveStar ? 'fusion' : 'capture', muted);
 
         showBanner(
-          'Sofort aus lokalem 256-Teile-Archiv gezogen (0 API-Calls · Knockout aktiv)!'
+          `Sofort aus lokalem ${currentKo.totalCatalogGlobal}-Teile-Archiv gezogen (0 API-Calls · Knockout aktiv)!`
         );
 
         window.setTimeout(() => setPullAnimating(false), 220);
@@ -1098,25 +1096,6 @@ export function KreaturenSchmiedeModal({
               />
             </label>
 
-            {onOpenDevInspector && (
-              <button
-                type="button"
-                disabled={isBusyBlocking}
-                onClick={() => {
-                  playSfx('step', muted);
-                  onOpenDevInspector();
-                }}
-                aria-label="DEV Teile prüfen"
-                title="DEV: Geladene Teile auf Schachbrett prüfen"
-                className="flex h-8 items-center justify-center border border-[#6ee7b7]/80 bg-[#0f2920] px-1.5 font-mono text-[9px] font-bold text-[#a7f3d0] shadow hover:border-[#34d399] hover:brightness-110 active:scale-95 disabled:opacity-45 whitespace-nowrap sm:min-h-[40px] sm:px-2 sm:text-[9.5px]"
-              >
-                <span className="sm:hidden">DEV</span>
-                <span className="hidden sm:inline">
-                  DEV: Geladene Teile prüfen
-                </span>
-              </button>
-            )}
-
             <button
               type="button"
               disabled={isPullGenerating || isFusingAwakening || autoForgeRunning}
@@ -1211,11 +1190,10 @@ export function KreaturenSchmiedeModal({
       )}
 
       {/* ==================================================================== */}
-      {/* MODE 1: 📜 TEILE ZIEHEN (ALL 256 PARTS ACROSS ALL 8 RACES)           */}
+      {/* MODE 1: 📜 TEILE ZIEHEN (DYNAMIC HERO-FIRST POOL)                    */}
       {/* ==================================================================== */}
       {mode === 'pull' ? (
         <div className="pb-safe relative z-10 mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col justify-between px-3.5 pt-0.5 pb-2.5">
-          {/* Top Controls: Scrolls + 256-Part Cache-Status + Wishlist + Standard & Faction Pulls */}
           <div className="shrink-0 space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-1.5 border border-[#6b5635]/60 bg-[#11171c]/90 px-2.5 py-1">
               <div className="flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums text-[#fde68a]">
@@ -1244,15 +1222,15 @@ export function KreaturenSchmiedeModal({
                 }
               >
                 {knockoutStats.all256Complete
-                  ? '★ 256/256 Komplett · +1/+2 Upgrade-Pool aktiv'
-                  : `Knockout-Pool: ${knockoutStats.totalUnlockedGlobal}/256 gezogen (100 % neu · 0 Duplikate)`}
+                  ? `★ ${knockoutStats.totalCatalogGlobal}/${knockoutStats.totalCatalogGlobal} Komplett · +1/+2 Upgrade-Pool aktiv`
+                  : `Knockout-Pool: ${knockoutStats.totalUnlockedGlobal}/${knockoutStats.totalCatalogGlobal} gezogen (100 % neu · 0 Duplikate)`}
               </span>
               <span>
                 Cache: {cacheStatus.cachedCount}/{cacheStatus.totalCatalogCount}
               </span>
             </div>
 
-            {/* Standard-Rollen (All 256 Parts across all 8 Races): 1er-Zug, 4er-Zug, 10er-Zug */}
+            {/* Standard-Rollen: 1er-Zug, 4er-Zug, 10er-Zug */}
             <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
@@ -1296,12 +1274,12 @@ export function KreaturenSchmiedeModal({
                 <span>10er-Zug</span>
                 <span className="font-mono text-[9.5px] text-[#fde68a]">
                   {globalCost10}{' '}
-                  {globalCost10 === 1 ? 'Rolle' : 'Rollen'} · 4★+
+                  {globalCost10 === 1 ? 'Rolle' : 'Rollen'} · 5★
                 </span>
               </button>
             </div>
 
-            {/* Fraktions-Rollen: All 8 Races individually selectable + "32/32 Komplett" Knockout display */}
+            {/* Fraktions-Rollen: Active Hero-First Factions */}
             <div className="flex items-center gap-1.5 border border-[#6b5635]/75 bg-[#11171c]/95 p-1.5">
               <select
                 aria-label="Fraktion für Fraktions-Rollen wählen"
@@ -1312,14 +1290,14 @@ export function KreaturenSchmiedeModal({
                 }
                 className="min-h-[34px] min-w-0 flex-1 border border-[#7d643d] bg-[#0c1115] px-2 font-display text-[11px] font-bold text-[#fde68a] outline-none focus:border-[#fbbf24]"
               >
-                {ALL_RACES.map((r) => {
+                {ACTIVE_HERO_RACES.map((r) => {
                   const rStat = knockoutStats.byRace[r];
                   return (
                     <option key={r} value={r}>
                       {r} —{' '}
                       {rStat.isComplete
-                        ? '32/32 Komplett'
-                        : `${rStat.unlocked}/32 (${rStat.remaining} offen)`}
+                        ? `${rStat.total}/${rStat.total} Komplett`
+                        : `${rStat.unlocked}/${rStat.total} (${rStat.remaining} offen)`}
                     </option>
                   );
                 })}
@@ -1328,13 +1306,13 @@ export function KreaturenSchmiedeModal({
               {selectedFactionStats.isComplete &&
               !knockoutStats.all256Complete ? (
                 <div className="flex min-h-[34px] shrink-0 items-center justify-center border border-[#34d399]/80 bg-[#11261f] px-3 font-display text-[10.5px] font-bold tracking-wide text-[#6ee7b7] whitespace-nowrap">
-                  32/32 Komplett ✓
+                  {selectedFactionStats.total}/{selectedFactionStats.total} Komplett ✓
                 </div>
               ) : (
                 <>
                   {selectedFactionStats.isComplete && (
                     <span className="hidden shrink-0 border border-[#34d399]/70 bg-[#11261f] px-1.5 py-1 font-mono text-[9.5px] font-bold text-[#6ee7b7] whitespace-nowrap sm:inline-block">
-                      32/32 Komplett
+                      {selectedFactionStats.total}/{selectedFactionStats.total} Komplett
                     </span>
                   )}
 
@@ -1384,20 +1362,20 @@ export function KreaturenSchmiedeModal({
             </div>
           </div>
 
-          {/* Center Pulled Part Reveal Grid (1 Card, 2x2 Grid for 4er, or 5x2 Grid for 10er) */}
+          {/* Center Pulled Part Reveal Grid */}
           <div className="my-1.5 flex min-h-0 flex-1 items-center justify-center overflow-hidden">
             {pulledCards.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-4 text-center">
                 <Sparkles className="h-8 w-8 text-[#c9a96e]/75" />
                 <p className="mt-2 font-display text-sm font-bold text-[#d8c196]">
                   {knockoutStats.all256Complete
-                    ? 'Alle 256/256 Basis-Teile komplett — +1/+2 Upgrade-Züge aktiv!'
-                    : `Knockout-Pool aktiv (${knockoutStats.totalUnlockedGlobal}/256 gezogen · 0 % Duplikate)`}
+                    ? `Alle ${knockoutStats.totalCatalogGlobal}/${knockoutStats.totalCatalogGlobal} Hero-First-Teile komplett — +1/+2 Upgrade-Züge aktiv!`
+                    : `Knockout-Pool aktiv (${knockoutStats.totalUnlockedGlobal}/${knockoutStats.totalCatalogGlobal} gezogen · 0 % Duplikate)`}
                 </p>
                 <p className="mt-1 max-w-sm text-[11px] leading-snug text-[#a8946e]">
                   {knockoutStats.all256Complete
-                    ? 'Du besitzt alle 256 Körperteile aller 8 Rassen! Weitere Züge liefern jetzt gezielt Duplikate für +1/+2-Stufen und Sterne-Aufstiege.'
-                    : 'Jedes gezogene Teil wird sofort aus dem Pool entfernt: Bis 256/256 (bzw. 32/32 pro Fraktion) liefert jeder Zug garantiert zu 100 % ein noch fehlendes, neues Körperteil!'}
+                    ? `Du besitzt alle ${knockoutStats.totalCatalogGlobal} Körperteile der ${ACTIVE_HERO_RACES.length} aktiven Helden! Weitere Züge liefern jetzt gezielt Duplikate für +1/+2-Stufen.`
+                    : `Jedes gezogene Teil wird sofort aus dem Pool entfernt: Bis ${knockoutStats.totalCatalogGlobal}/${knockoutStats.totalCatalogGlobal} liefert jeder Zug garantiert zu 100 % ein noch fehlendes, neues Hero-First-Körperteil!`}
                 </p>
               </div>
             ) : pulledCards.length === 1 ? (
@@ -1441,7 +1419,7 @@ export function KreaturenSchmiedeModal({
             )}
           </div>
 
-          {/* Bottom Golden CTA: WEITER ZUR SCHMIEDE */}
+          {/* Bottom Golden CTA: WEITER ZUM ALTAR */}
           <div className="flex shrink-0 justify-center">
             <button
               type="button"
@@ -1452,40 +1430,33 @@ export function KreaturenSchmiedeModal({
               }}
               className="flex min-h-[46px] w-full max-w-sm items-center justify-center border-2 border-[#e5c278] bg-gradient-to-b from-[#be9347] via-[#8f6726] to-[#593c11] px-6 font-display text-sm font-bold tracking-[0.12em] text-[#171005] shadow-[0_6px_20px_rgba(0,0,0,0.75)] whitespace-nowrap active:scale-[0.98] disabled:opacity-45"
             >
-              WEITER ZUR SCHMIEDE
+              WEITER ZUM ALTAR
             </button>
           </div>
         </div>
       ) : (
-        /* ================================================================== */
-        /* MODE 2: ⚒️ SCHMIEDE — CLEAN VERTICAL MOBILE LAYOUT (ZERO OVERLAP!) */
-        /* a) Freistehendes Status-Badge                                      */
-        /* b) Große Live-Vorschau-Bühne (>=264px) + Set-Bonus & Stats         */
-        /* c) 4-Spalten-Grid (KOPF, RUMPF, ARME, BEINE) mit Thumbnails        */
-        /* d) Gezogene Teile-Leiste + KREATUR ERWECKEN + Zufalls-/Auto-Tools  */
-        /* ================================================================== */
         <div
           data-testid="forge-scroll-container"
           className="pb-safe relative z-10 mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col gap-2.5 overflow-y-auto px-3 pt-1 pb-4"
         >
-          {/* (a) FREISTEHENDES STATUS-BADGE OBEN (KEINE ÜBERLAPPUNG!) */}
+          {/* (a) FREISTEHENDES STATUS-BADGE OBEN */}
           <div
             data-testid="forge-status-badge"
             className="flex shrink-0 flex-wrap items-center justify-center gap-1.5"
           >
             <span className="inline-flex items-center gap-1.5 border border-[#6ee7b7]/75 bg-[#0f261f] px-2.5 py-1 font-mono text-[10px] font-bold tracking-wide text-[#6ee7b7] shadow-sm">
               <Sparkles className="h-3 w-3 shrink-0 text-[#34d399]" />
-              <span>ALTAR · 5-EBENEN 3/4-RIG · 0 API-CALLS</span>
+              <span>ALTAR · RIG-V6.5 REINE 1:1 PNG-EBENEN · 0 API-CALLS</span>
             </span>
           </div>
 
-          {/* (b) GROSSE, FREIE LIVE-VORSCHAU-BÜHNE (MIND. 264px HOCH!) + SET-BONUS */}
+          {/* (b) GROSSE, FREIE LIVE-VORSCHAU-BÜHNE (REINE 1:1 PNG-EBENEN OHNE FILTER!) */}
           <section
             data-testid="forge-preview-stage"
             aria-label="Live-Vorschau der zusammengesetzten Chimäre am Altar"
             className="flex shrink-0 flex-col items-center gap-2"
           >
-            <div className="relative h-[272px] w-[272px] max-w-full shrink-0 overflow-hidden bg-[#07080c] shadow-[0_10px_28px_rgba(0,0,0,0.88)] sm:h-[304px] sm:w-[304px]">
+            <div className="relative h-[272px] w-[272px] max-w-full shrink-0 overflow-hidden bg-[#080a0f] shadow-[0_10px_28px_rgba(0,0,0,0.88)] sm:h-[304px] sm:w-[304px]">
               <ChimeraRenderer
                 partIds={equipped}
                 preferredUrls={{
@@ -1502,16 +1473,13 @@ export function KreaturenSchmiedeModal({
                 )}
                 includeBackdrop
                 includeFrame
-                animated
                 facing={previewFacing}
-                shaderOverlay={previewShader}
                 onSelectZone={handleSelectCanvasZone}
-                className={`h-full w-full cursor-pointer object-contain transition-transform duration-200 ${
-                  equipFlash ? 'scale-[1.02] brightness-110' : 'scale-100'
+                className={`h-full w-full cursor-pointer ${
+                  equipFlash ? 'opacity-100' : ''
                 }`}
               />
 
-              {/* Compact 1-tap 3/4 Mirror & Shader Filter Test Controls (top corners inside Altar frame) */}
               <button
                 type="button"
                 data-testid="altar-toggle-facing"
@@ -1522,35 +1490,6 @@ export function KreaturenSchmiedeModal({
                 className="absolute top-2 left-2 z-20 border border-[#c9a96e]/70 bg-[#120e0a]/88 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-[#fde68a] hover:border-[#fbbf24]"
               >
                 {previewFacing === 'right' ? '3/4 →' : '← GEGNER'}
-              </button>
-
-              <button
-                type="button"
-                data-testid="altar-toggle-shader"
-                onClick={() => {
-                  const order: ChimeraShaderOverlay[] = [
-                    'none',
-                    'rarity_5star',
-                    'status_aegis',
-                    'status_poison',
-                    'status_burn',
-                  ];
-                  setPreviewShader(
-                    (cur) => order[(order.indexOf(cur) + 1) % order.length]
-                  );
-                }}
-                title="Code-Shader für Rarität & Kampfstatus testen (0 Extra-Sprites)"
-                className="absolute top-2 right-2 z-20 border border-[#6ee7b7]/65 bg-[#0e1d19]/88 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-[#a7f3d0] hover:border-[#34d399]"
-              >
-                {previewShader === 'none'
-                  ? 'FX: BASIS'
-                  : previewShader === 'rarity_5star'
-                    ? 'FX: 5★ GOLD'
-                    : previewShader === 'status_aegis'
-                      ? 'FX: AEGIS'
-                      : previewShader === 'status_poison'
-                        ? 'FX: GIFT'
-                        : 'FX: GLUT'}
               </button>
             </div>
 
@@ -2078,11 +2017,11 @@ export function KreaturenSchmiedeModal({
               <div>
                 <h2 className="font-display text-sm font-bold text-[#ebd096]">
                   ★ Wunschliste ({archiveState.wishlistPartIds.length} markiert ·{' '}
-                  {filteredWishlistCatalog.length}/256 Teile)
+                  {filteredWishlistCatalog.length}/{knockoutStats.totalCatalogGlobal} Teile)
                 </h2>
                 <p className="text-[10.5px] text-[#b9a47e]">
                   Erhöhte Drop-Chance (3,6×) für markierte Wunsch-Teile aus
-                  allen 8 Rassen + Bonus auf fehlende Slots
+                  allen {ACTIVE_HERO_RACES.length} aktiven Helden-Fraktionen + Bonus auf fehlende Slots
                 </p>
               </div>
               <button
@@ -2130,10 +2069,12 @@ export function KreaturenSchmiedeModal({
                 }
                 className="ml-auto min-h-[28px] border border-[#6b5635] bg-[#0d1216] px-2 text-[10.5px] font-bold text-[#fde68a]"
               >
-                <option value="ALL">Alle 8 Rassen (256 Teile)</option>
-                {ALL_RACES.map((r) => (
+                <option value="ALL">
+                  Alle {ACTIVE_HERO_RACES.length} Fraktionen ({knockoutStats.totalCatalogGlobal} Teile)
+                </option>
+                {ACTIVE_HERO_RACES.map((r) => (
                   <option key={r} value={r}>
-                    {r} (32 Teile)
+                    {r} ({knockoutStats.byRace[r]?.total ?? 4} Teile)
                   </option>
                 ))}
               </select>
@@ -2206,24 +2147,24 @@ export function KreaturenSchmiedeModal({
       )}
 
       {/* ==================================================================== */}
-      {/* `⚙️` GEAR MENU: LOKALES 256-TEILE-ARCHIV, BACKUP & FRISCHER START    */}
+      {/* `⚙️` GEAR MENU: HERO-FIRST ARCHIV, BACKUP & FRISCHER START           */}
       {/* ==================================================================== */}
       {gearOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Schmiede-Archiv, Lokale 256-Teile-Assets und Backup"
+          aria-label="Sanctum-Archiv, Hero-First PNG-Ebenen und Backup"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-xs sm:p-4"
         >
           <div className="flex max-h-[92dvh] w-full max-w-lg flex-col border-2 border-[#a68750] bg-[#11171c] p-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#7d643d]/50 pb-2.5">
               <div>
                 <h2 className="font-display text-sm font-bold text-[#ebd096]">
-                  Schmiede-Archiv &amp; Lokale 2D-Engine
+                  Sanctum-Archiv &amp; Rig-v6.5 (Reine 1:1 PNGs)
                 </h2>
                 <p className="mt-0.5 font-mono text-[10.5px] text-[#b9a47e]">
-                  Lokale Assets: {cacheStatus.cachedCount}/
-                  {cacheStatus.totalCatalogCount} PNGs · {totalOwnedPartTypes}{' '}
+                  Hero-First-Assets: {cacheStatus.cachedCount}/
+                  {cacheStatus.totalCatalogCount} Teile · {totalOwnedPartTypes}{' '}
                   gezogen · {archiveState.gameSave.roster.length} Fusionen
                 </p>
               </div>
@@ -2248,26 +2189,21 @@ export function KreaturenSchmiedeModal({
             )}
 
             <div className="mt-3 space-y-3.5 overflow-y-auto pr-0.5">
-              {/* ============================================================ */}
-              {/* LOKALES 256-TEILE-ARCHIV (0 LIVE-API-CALLS)                  */}
-              {/* ============================================================ */}
               <div className="border border-[#8c7143]/75 bg-[#0d1216] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-xs font-bold tracking-wide text-[#fde68a]">
-                    Lokales 256-Teile-Archiv (0 Live-API-Calls)
+                    Hero-First-Archiv ({knockoutStats.totalCatalogGlobal} Teile · 0 API-Calls)
                   </h3>
                   <span className="border border-[#34d399]/60 bg-[#11261f] px-2 py-0.5 font-mono text-[9.5px] font-bold text-[#6ee7b7]">
-                    512×512 RGBA Aktiv
+                    512×512 1:1 PNG
                   </span>
                 </div>
 
                 <p className="mt-1 text-[10.5px] leading-snug text-[#b9a47e]">
-                  Alle 256 freigestellten Körperteile aus{' '}
+                  Alle {knockoutStats.totalCatalogGlobal} Nano-Banana-Bauteile aus{' '}
                   <code className="text-[#ebd096]">public/assets/parts/</code>{' '}
-                  und Basisdaten aus{' '}
-                  <code className="text-[#ebd096]">spielstand-daten.json</code>{' '}
-                  werden 100 % lokal im 2D-Layer-Renderer verarbeitet — ohne
-                  Wartezeit und ohne externe API-Kosten.
+                  werden über Rig-v6.5 unverfälscht als reine 1:1-PNG-Ebenen am
+                  Altar zusammengesetzt — ohne Canvas-Filter und ohne API-Kosten.
                 </p>
 
                 <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -2280,14 +2216,13 @@ export function KreaturenSchmiedeModal({
                         {prog.race}
                       </span>
                       <span className="shrink-0 font-mono text-[10px] font-semibold tabular-nums text-[#6ee7b7]">
-                        {prog.cachedParts}/{prog.totalParts} PNGs ✓
+                        {prog.cachedParts}/{prog.totalParts} Teile ✓
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* a) Spielstand & KI-Bilder exportieren (chimera-spielstand.json) */}
               <button
                 type="button"
                 disabled={isBusyBlocking || Boolean(gearBusyText)}
@@ -2298,11 +2233,10 @@ export function KreaturenSchmiedeModal({
               >
                 <Download className="h-4 w-4 shrink-0 text-[#fbbf24]" />
                 <span>
-                  💾 Spielstand &amp; KI-Bilder speichern (chimera-spielstand.json)
+                  💾 Spielstand speichern (chimera-spielstand.json)
                 </span>
               </button>
 
-              {/* b) Backup importieren (FileReader -> IndexedDB) */}
               <label
                 className={`flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 border border-[#c9a96e] bg-[#1a2229] px-3.5 py-2 text-center font-display text-xs font-bold text-[#fde68a] hover:border-[#fbbf24] hover:bg-[#222d36] ${
                   isBusyBlocking || gearBusyText
@@ -2325,26 +2259,6 @@ export function KreaturenSchmiedeModal({
                 />
               </label>
 
-              {/* b2) DEV: Geladene Teile prüfen, Auto-Freisteller & 256-PNG ZIP-Export */}
-              {onOpenDevInspector && (
-                <button
-                  type="button"
-                  disabled={isBusyBlocking || Boolean(gearBusyText)}
-                  onClick={() => {
-                    playSfx('step', muted);
-                    setGearOpen(false);
-                    onOpenDevInspector();
-                  }}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#6ee7b7]/85 bg-[#0f2920] px-3.5 py-2 text-center font-display text-xs font-bold text-[#a7f3d0] hover:border-[#34d399] hover:brightness-110 active:scale-[0.99] disabled:opacity-50"
-                >
-                  <span>
-                    🔍 DEV: Geladene Teile prüfen (Schachbrett, Freisteller &amp;
-                    ZIP-Export)
-                  </span>
-                </button>
-              )}
-
-              {/* c) Frischer Schmiede-Start (Alte Platzhalter löschen) */}
               <div className="border-t border-[#7d643d]/40 pt-3">
                 {!confirmFreshResetOpen ? (
                   <button
@@ -2355,7 +2269,7 @@ export function KreaturenSchmiedeModal({
                   >
                     <RotateCcw className="h-4 w-4 shrink-0 text-[#f87171]" />
                     <span>
-                      Frischer Schmiede-Start (Alte Platzhalter löschen)
+                      Frischer Sanctum-Start (Spielstand zurücksetzen)
                     </span>
                   </button>
                 ) : (
@@ -2363,13 +2277,12 @@ export function KreaturenSchmiedeModal({
                     <div className="flex items-start gap-2">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#f87171]" />
                       <p className="leading-snug">
-                        Alle alten Kreaturen, Platzhalter-Daten und Bestände
-                        endgültig löschen und komplett frisch mit{' '}
+                        Alle erweckten Kreaturen und Bestände zurücksetzen und
+                        frisch mit{' '}
                         <strong className="text-[#fde68a]">
-                          15 Schriftrollen
+                          60 Schriftrollen
                         </strong>{' '}
-                        starten? (Nutze vorher „💾 SPEICHERN“, falls du deine
-                        generierten KI-Bilder sichern möchtest.)
+                        starten?
                       </p>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
