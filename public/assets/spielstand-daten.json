@@ -1,16 +1,16 @@
 {
   "schema": "chimera_spielstand_slim_zip_v1",
-  "exportedAt": "2027-01-01T12:40:00.000Z",
-  "totalCatalogParts": 32,
-  "exportedPartPngCount": 32,
-  "autoCutoutAppliedCount": 32,
+  "exportedAt": "2027-01-01T15:04:00.000Z",
+  "totalCatalogParts": 88,
+  "exportedPartPngCount": 88,
+  "autoCutoutAppliedCount": 88,
   "state": {
     "version": 1,
     "gameSave": {
       "version": 2,
       "roster": [],
       "teamUids": [],
-      "ashScrolls": 80,
+      "ashScrolls": 120,
       "astralScrolls": 0,
       "essence": 2500,
       "relayMaxStage": 1,
@@ -84,256 +84,792 @@
   },
   "partFiles": {
     "part_natuerlich_head_loewe": {
-      "file": "parts/part_natuerlich_head_loewe.png",
+      "file": "parts/part_natuerlich_head_loewe.webp",
       "partName": "Sonnenkronen-Löwenhaupt",
+      "archetypeName": "König Kavir",
       "race": "Natürlich",
       "zone": "head",
       "stars": 5,
       "level": 0
     },
     "part_natuerlich_torso_loewe": {
-      "file": "parts/part_natuerlich_torso_loewe.png",
+      "file": "parts/part_natuerlich_torso_loewe.webp",
       "partName": "Sonnenplatten-Kriegsharnisch",
+      "archetypeName": "König Kavir",
       "race": "Natürlich",
       "zone": "torso",
       "stars": 5,
       "level": 0
     },
     "part_natuerlich_arms_loewe": {
-      "file": "parts/part_natuerlich_arm_front_loewe.png",
+      "file": "parts/part_natuerlich_arm_front_loewe.webp",
       "partName": "Zeremonien-Krummsäbel",
+      "archetypeName": "König Kavir",
       "race": "Natürlich",
       "zone": "arms",
       "stars": 5,
       "level": 0
     },
     "part_natuerlich_legs_loewe": {
-      "file": "parts/part_natuerlich_lower_body_loewe.png",
+      "file": "parts/part_natuerlich_lower_body_loewe.webp",
       "partName": "Gesattelter Königslöwen-Leib",
+      "archetypeName": "König Kavir",
       "race": "Natürlich",
       "zone": "legs",
       "stars": 5,
       "level": 0
     },
+    "part_natuerlich_head_elefant": {
+      "file": "parts/part_natuerlich_head_elefant.webp",
+      "partName": "Saphirkronen-Orakelhaupt",
+      "archetypeName": "Maharadscha Ganeshvara",
+      "race": "Natürlich",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_torso_elefant": {
+      "file": "parts/part_natuerlich_torso_elefant.webp",
+      "partName": "Smaragdseiden-Maharadschakürass",
+      "archetypeName": "Maharadscha Ganeshvara",
+      "race": "Natürlich",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_arms_elefant": {
+      "file": "parts/part_natuerlich_arm_front_elefant.webp",
+      "partName": "Goldener Ankusha-Speer & Tempelrauchfass",
+      "archetypeName": "Maharadscha Ganeshvara",
+      "race": "Natürlich",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_legs_elefant": {
+      "file": "parts/part_natuerlich_lower_body_elefant.webp",
+      "partName": "Königlicher Kriegselefanten-Leib",
+      "archetypeName": "Maharadscha Ganeshvara",
+      "race": "Natürlich",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_head_nashorn": {
+      "file": "parts/part_natuerlich_head_nashorn.webp",
+      "partName": "Runenhorn-Kriegshaupt",
+      "archetypeName": "Kriegshäuptling Rokhar",
+      "race": "Natürlich",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_torso_nashorn": {
+      "file": "parts/part_natuerlich_torso_nashorn.webp",
+      "partName": "Basaltplatten-Mammutgurt",
+      "archetypeName": "Kriegshäuptling Rokhar",
+      "race": "Natürlich",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_arms_nashorn": {
+      "file": "parts/part_natuerlich_arm_front_nashorn.webp",
+      "partName": "Erdspalter-Runenhammer & Kriegshorn",
+      "archetypeName": "Kriegshäuptling Rokhar",
+      "race": "Natürlich",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_legs_nashorn": {
+      "file": "parts/part_natuerlich_lower_body_nashorn.webp",
+      "partName": "Gepanzerte Donnerhorn-Stampfer",
+      "archetypeName": "Kriegshäuptling Rokhar",
+      "race": "Natürlich",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_head_fuchs": {
+      "file": "parts/part_natuerlich_head_fuchs.webp",
+      "partName": "Ofuda-Schreinfuchshaupt",
+      "archetypeName": "Meisterin Akiko",
+      "race": "Natürlich",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_torso_fuchs": {
+      "file": "parts/part_natuerlich_torso_fuchs.webp",
+      "partName": "Zinnober-Magatama-Kampfhaori",
+      "archetypeName": "Meisterin Akiko",
+      "race": "Natürlich",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_arms_fuchs": {
+      "file": "parts/part_natuerlich_arm_front_fuchs.webp",
+      "partName": "Fuchsfeuer-Laternenstab & Geisterfächer",
+      "archetypeName": "Meisterin Akiko",
+      "race": "Natürlich",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_legs_fuchs": {
+      "file": "parts/part_natuerlich_lower_body_fuchs.webp",
+      "partName": "Dreischweif-Kitsune-Shinobiläufe",
+      "archetypeName": "Meisterin Akiko",
+      "race": "Natürlich",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_head_schlange": {
+      "file": "parts/part_natuerlich_head_schlange.webp",
+      "partName": "Sonnendiadem-Königskobrahaupt",
+      "archetypeName": "Schamanin Naja-Kali",
+      "race": "Natürlich",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_torso_schlange": {
+      "file": "parts/part_natuerlich_torso_schlange.webp",
+      "partName": "Türkisfeder-Schlangenkürass",
+      "archetypeName": "Schamanin Naja-Kali",
+      "race": "Natürlich",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_arms_schlange": {
+      "file": "parts/part_natuerlich_arm_front_schlange.webp",
+      "partName": "Schlangensichel-Glefe & Orakelbecken",
+      "archetypeName": "Schamanin Naja-Kali",
+      "race": "Natürlich",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_legs_schlange": {
+      "file": "parts/part_natuerlich_lower_body_schlange.webp",
+      "partName": "Gewundener Smaragdkobra-Nagaleib",
+      "archetypeName": "Schamanin Naja-Kali",
+      "race": "Natürlich",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_natuerlich_head_gorilla": {
+      "file": "parts/part_natuerlich_head_gorilla.webp",
+      "partName": "Federkronen-Silberrückenhaupt",
+      "archetypeName": "Silberrücken Korgath",
+      "race": "Natürlich",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_torso_gorilla": {
+      "file": "parts/part_natuerlich_torso_gorilla.webp",
+      "partName": "Kettenbrecher-Gladiatorengurt",
+      "archetypeName": "Silberrücken Korgath",
+      "race": "Natürlich",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_arms_gorilla": {
+      "file": "parts/part_natuerlich_arm_front_gorilla.webp",
+      "partName": "Tempelsäulen-Keule & Bestienschild",
+      "archetypeName": "Silberrücken Korgath",
+      "race": "Natürlich",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_legs_gorilla": {
+      "file": "parts/part_natuerlich_lower_body_gorilla.webp",
+      "partName": "Bronzegepanzerte Silberrücken-Pranken",
+      "archetypeName": "Silberrücken Korgath",
+      "race": "Natürlich",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_head_zebra": {
+      "file": "parts/part_natuerlich_head_zebra.webp",
+      "partName": "Lapisfeder-Sturmläuferhaupt",
+      "archetypeName": "Sternenläuferin Zafira",
+      "race": "Natürlich",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_torso_zebra": {
+      "file": "parts/part_natuerlich_torso_zebra.webp",
+      "partName": "Kobaltgold-Nomadenkürass",
+      "archetypeName": "Sternenläuferin Zafira",
+      "race": "Natürlich",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_arms_zebra": {
+      "file": "parts/part_natuerlich_arm_front_zebra.webp",
+      "partName": "Gefiederte Sonnenlanze & Nomadenschild",
+      "archetypeName": "Sternenläuferin Zafira",
+      "race": "Natürlich",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_legs_zebra": {
+      "file": "parts/part_natuerlich_lower_body_zebra.webp",
+      "partName": "Freier Savannen-Zebrazentaurenleib",
+      "archetypeName": "Sternenläuferin Zafira",
+      "race": "Natürlich",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_head_giraffe": {
+      "file": "parts/part_natuerlich_head_giraffe.webp",
+      "partName": "Astrolabium-Chronistenhaupt",
+      "archetypeName": "Himmelswächterin Kibo",
+      "race": "Natürlich",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_torso_giraffe": {
+      "file": "parts/part_natuerlich_torso_giraffe.webp",
+      "partName": "Burgundersamt-Sternenkompassrobe",
+      "archetypeName": "Himmelswächterin Kibo",
+      "race": "Natürlich",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_arms_giraffe": {
+      "file": "parts/part_natuerlich_arm_front_giraffe.webp",
+      "partName": "Armillarsphären-Stab & Sternenlaterne",
+      "archetypeName": "Himmelswächterin Kibo",
+      "race": "Natürlich",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_natuerlich_legs_giraffe": {
+      "file": "parts/part_natuerlich_lower_body_giraffe.webp",
+      "partName": "Wolkenkronen-Giraffenzentaurenleib",
+      "archetypeName": "Himmelswächterin Kibo",
+      "race": "Natürlich",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
     "part_biohacked_head_seuchentanktraeger": {
-      "file": "parts/part_biohacked_head_seuchentanktraeger.png",
+      "file": "parts/part_biohacked_head_seuchentanktraeger.webp",
       "partName": "Messing-Atemmasken-Haupt",
+      "archetypeName": "Dr. Moros",
       "race": "Biohack",
       "zone": "head",
       "stars": 5,
       "level": 0
     },
     "part_biohacked_torso_seuchentanktraeger": {
-      "file": "parts/part_biohacked_torso_seuchentanktraeger.png",
+      "file": "parts/part_biohacked_torso_seuchentanktraeger.webp",
       "partName": "Elixiertank-Chirurgenschürze",
+      "archetypeName": "Dr. Moros",
       "race": "Biohack",
       "zone": "torso",
       "stars": 5,
       "level": 0
     },
     "part_biohacked_arms_seuchentanktraeger": {
-      "file": "parts/part_biohacked_arm_front_seuchentanktraeger.png",
+      "file": "parts/part_biohacked_arm_front_seuchentanktraeger.webp",
       "partName": "Serum-Injektor & Räucherfass",
+      "archetypeName": "Dr. Moros",
       "race": "Biohack",
       "zone": "arms",
       "stars": 5,
       "level": 0
     },
     "part_biohacked_legs_seuchentanktraeger": {
-      "file": "parts/part_biohacked_lower_body_seuchentanktraeger.png",
+      "file": "parts/part_biohacked_lower_body_seuchentanktraeger.webp",
       "partName": "Vernähter Alchemie-Echsenläufer",
+      "archetypeName": "Dr. Moros",
       "race": "Biohack",
       "zone": "legs",
       "stars": 5,
       "level": 0
     },
+    "part_biohacked_head_aetzgiftmutant": {
+      "file": "parts/part_biohacked_head_aetzgiftmutant.webp",
+      "partName": "Schutzbrillen-Apothekerkrötenhaupt",
+      "archetypeName": "Bufonidas",
+      "race": "Biohack",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_torso_aetzgiftmutant": {
+      "file": "parts/part_biohacked_torso_aetzgiftmutant.webp",
+      "partName": "Kupferdestillen-Brauschürze",
+      "archetypeName": "Bufonidas",
+      "race": "Biohack",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_arms_aetzgiftmutant": {
+      "file": "parts/part_biohacked_arm_front_aetzgiftmutant.webp",
+      "partName": "Glutsud-Kesselstab & Bernsteinlaterne",
+      "archetypeName": "Bufonidas",
+      "race": "Biohack",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_legs_aetzgiftmutant": {
+      "file": "parts/part_biohacked_lower_body_aetzgiftmutant.webp",
+      "partName": "Gesattelter Riesenkröten-Zentaurenleib",
+      "archetypeName": "Bufonidas",
+      "race": "Biohack",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_head_knochenklingensubjekt": {
+      "file": "parts/part_biohacked_head_knochenklingensubjekt.webp",
+      "partName": "Rubinokular-Chirurginnenhaupt",
+      "archetypeName": "Madame Vivisectra",
+      "race": "Biohack",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_torso_knochenklingensubjekt": {
+      "file": "parts/part_biohacked_torso_knochenklingensubjekt.webp",
+      "partName": "Knochenrippen-Samtkorsett",
+      "archetypeName": "Madame Vivisectra",
+      "race": "Biohack",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_arms_knochenklingensubjekt": {
+      "file": "parts/part_biohacked_arm_front_knochenklingensubjekt.webp",
+      "partName": "Uhrwerk-Schneiderschere & Seidenlaterne",
+      "archetypeName": "Madame Vivisectra",
+      "race": "Biohack",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_legs_knochenklingensubjekt": {
+      "file": "parts/part_biohacked_lower_body_knochenklingensubjekt.webp",
+      "partName": "Vernähter Samtspinnen-Unterkörper",
+      "archetypeName": "Madame Vivisectra",
+      "race": "Biohack",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_head_elektrohirnexperiment": {
+      "file": "parts/part_biohacked_head_elektrohirnexperiment.webp",
+      "partName": "Ätherglocken-Gehirnkuppel",
+      "archetypeName": "Professor Cortex",
+      "race": "Biohack",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_torso_elektrohirnexperiment": {
+      "file": "parts/part_biohacked_torso_elektrohirnexperiment.webp",
+      "partName": "Synapsenphiolen-Lederweste",
+      "archetypeName": "Professor Cortex",
+      "race": "Biohack",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_arms_elektrohirnexperiment": {
+      "file": "parts/part_biohacked_arm_front_elektrohirnexperiment.webp",
+      "partName": "Lichtbogen-Stimmgabel & Foliant",
+      "archetypeName": "Professor Cortex",
+      "race": "Biohack",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_legs_elektrohirnexperiment": {
+      "file": "parts/part_biohacked_lower_body_elektrohirnexperiment.webp",
+      "partName": "Schwebende Messingwirbel-Synapsen",
+      "archetypeName": "Professor Cortex",
+      "race": "Biohack",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_head_saeurebluthybride": {
+      "file": "parts/part_biohacked_head_saeurebluthybride.webp",
+      "partName": "Tränenmasken-Ordenshaube",
+      "archetypeName": "Schwester Seraphina",
+      "race": "Biohack",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_torso_saeurebluthybride": {
+      "file": "parts/part_biohacked_torso_saeurebluthybride.webp",
+      "partName": "Außenherz-Transfusionsgewand",
+      "archetypeName": "Schwester Seraphina",
+      "race": "Biohack",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_arms_saeurebluthybride": {
+      "file": "parts/part_biohacked_arm_front_saeurebluthybride.webp",
+      "partName": "Blutspritzen-Lanzette & Rubinkelch",
+      "archetypeName": "Schwester Seraphina",
+      "race": "Biohack",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_legs_saeurebluthybride": {
+      "file": "parts/part_biohacked_lower_body_saeurebluthybride.webp",
+      "partName": "Vernähter Scharlach-Nagaleib",
+      "archetypeName": "Schwester Seraphina",
+      "race": "Biohack",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_head_fleischamalgam": {
+      "file": "parts/part_biohacked_head_fleischamalgam.webp",
+      "partName": "Eisenband-Kolosshaupt",
+      "archetypeName": "Subjekt 09 Goliath-Naht",
+      "race": "Biohack",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_biohacked_torso_fleischamalgam": {
+      "file": "parts/part_biohacked_torso_fleischamalgam.webp",
+      "partName": "Bernsteinherz-Reanimationsbrust",
+      "archetypeName": "Subjekt 09 Goliath-Naht",
+      "race": "Biohack",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_biohacked_arms_fleischamalgam": {
+      "file": "parts/part_biohacked_arm_front_fleischamalgam.webp",
+      "partName": "Defibrillator-Kriegshammer & Kettenanker",
+      "archetypeName": "Subjekt 09 Goliath-Naht",
+      "race": "Biohack",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_biohacked_legs_fleischamalgam": {
+      "file": "parts/part_biohacked_lower_body_fleischamalgam.webp",
+      "partName": "Vernähte Kupferplatten-Kolossstiefel",
+      "archetypeName": "Subjekt 09 Goliath-Naht",
+      "race": "Biohack",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
+    "part_biohacked_head_vielaugenhomunkulus": {
+      "file": "parts/part_biohacked_head_vielaugenhomunkulus.webp",
+      "partName": "Siebenaugen-Astrolabiumkugel",
+      "archetypeName": "Okulus-Sieben",
+      "race": "Biohack",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_torso_vielaugenhomunkulus": {
+      "file": "parts/part_biohacked_torso_vielaugenhomunkulus.webp",
+      "partName": "Grünspan-Augenlinsen-Kuratorkürass",
+      "archetypeName": "Okulus-Sieben",
+      "race": "Biohack",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_arms_vielaugenhomunkulus": {
+      "file": "parts/part_biohacked_arm_front_vielaugenhomunkulus.webp",
+      "partName": "Smaragdprisma-Zangenstab & Präparatbund",
+      "archetypeName": "Okulus-Sieben",
+      "race": "Biohack",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_legs_vielaugenhomunkulus": {
+      "file": "parts/part_biohacked_lower_body_vielaugenhomunkulus.webp",
+      "partName": "Vernähter Tiefsee-Oktopusmantel",
+      "archetypeName": "Okulus-Sieben",
+      "race": "Biohack",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_biohacked_head_stimmberserker": {
+      "file": "parts/part_biohacked_head_stimmberserker.webp",
+      "partName": "Maulkorb-Serumwolfshaupt",
+      "archetypeName": "Zerberus-Galle",
+      "race": "Biohack",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_biohacked_torso_stimmberserker": {
+      "file": "parts/part_biohacked_torso_stimmberserker.webp",
+      "partName": "Rote-Phiolen-Zwangsbandagen",
+      "archetypeName": "Zerberus-Galle",
+      "race": "Biohack",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_biohacked_arms_stimmberserker": {
+      "file": "parts/part_biohacked_arm_front_stimmberserker.webp",
+      "partName": "Chirurgen-Schlachterglefe & Schlosskette",
+      "archetypeName": "Zerberus-Galle",
+      "race": "Biohack",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_biohacked_legs_stimmberserker": {
+      "file": "parts/part_biohacked_lower_body_stimmberserker.webp",
+      "partName": "Vernähter Reißwolf-Zentaurenleib",
+      "archetypeName": "Zerberus-Galle",
+      "race": "Biohack",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
     "part_aquatisch_head_tiefseeanglerfisch": {
-      "file": "parts/part_aquatisch_head_tiefseeanglerfisch.png",
+      "file": "parts/part_aquatisch_head_tiefseeanglerfisch.webp",
       "partName": "Laternen-Korsarenhaupt",
+      "archetypeName": "Käpt'n Barnaby",
       "race": "Aquatisch",
       "zone": "head",
       "stars": 5,
       "level": 0
     },
     "part_aquatisch_torso_tiefseeanglerfisch": {
-      "file": "parts/part_aquatisch_torso_tiefseeanglerfisch.png",
+      "file": "parts/part_aquatisch_torso_tiefseeanglerfisch.webp",
       "partName": "Korallen-Kapitänsmantel",
+      "archetypeName": "Käpt'n Barnaby",
       "race": "Aquatisch",
       "zone": "torso",
       "stars": 5,
       "level": 0
     },
     "part_aquatisch_arms_tiefseeanglerfisch": {
-      "file": "parts/part_aquatisch_arm_front_tiefseeanglerfisch.png",
+      "file": "parts/part_aquatisch_arm_front_tiefseeanglerfisch.webp",
       "partName": "Abgrund-Harpune & Krabbenschere",
+      "archetypeName": "Käpt'n Barnaby",
       "race": "Aquatisch",
       "zone": "arms",
       "stars": 5,
       "level": 0
     },
     "part_aquatisch_legs_tiefseeanglerfisch": {
-      "file": "parts/part_aquatisch_lower_body_tiefseeanglerfisch.png",
+      "file": "parts/part_aquatisch_lower_body_tiefseeanglerfisch.webp",
       "partName": "Tiefsee-Haibestien-Unterkörper",
+      "archetypeName": "Käpt'n Barnaby",
       "race": "Aquatisch",
       "zone": "legs",
       "stars": 5,
       "level": 0
     },
     "part_himmlisch_head_alabastereinhorn": {
-      "file": "parts/part_himmlisch_head_alabastereinhorn.png",
+      "file": "parts/part_himmlisch_head_alabastereinhorn.webp",
       "partName": "Sonnenheiligenschein-Porzellanhaupt",
+      "archetypeName": "Astraea",
       "race": "Himmlisch",
       "zone": "head",
       "stars": 5,
       "level": 0
     },
     "part_himmlisch_torso_alabastereinhorn": {
-      "file": "parts/part_himmlisch_torso_alabastereinhorn.png",
+      "file": "parts/part_himmlisch_torso_alabastereinhorn.webp",
       "partName": "Heilige Astral-Brustplatte",
+      "archetypeName": "Astraea",
       "race": "Himmlisch",
       "zone": "torso",
       "stars": 5,
       "level": 0
     },
     "part_himmlisch_arms_alabastereinhorn": {
-      "file": "parts/part_himmlisch_arm_front_alabastereinhorn.png",
+      "file": "parts/part_himmlisch_arm_front_alabastereinhorn.webp",
       "partName": "Sternenklinge & Kosmos-Pendel",
+      "archetypeName": "Astraea",
       "race": "Himmlisch",
       "zone": "arms",
       "stars": 5,
       "level": 0
     },
     "part_himmlisch_legs_alabastereinhorn": {
-      "file": "parts/part_himmlisch_lower_body_alabastereinhorn.png",
+      "file": "parts/part_himmlisch_lower_body_alabastereinhorn.webp",
       "partName": "Astral-Sphinx-Unterkörper",
+      "archetypeName": "Astraea",
       "race": "Himmlisch",
       "zone": "legs",
       "stars": 5,
       "level": 0
     },
     "part_daemonisch_head_scharlachmarquis": {
-      "file": "parts/part_daemonisch_head_scharlachmarquis.png",
+      "file": "parts/part_daemonisch_head_scharlachmarquis.webp",
       "partName": "Goldmasken-Marquishaupt",
+      "archetypeName": "Marquis Malakor",
       "race": "Dämonisch",
       "zone": "head",
       "stars": 5,
       "level": 0
     },
     "part_daemonisch_torso_scharlachmarquis": {
-      "file": "parts/part_daemonisch_torso_scharlachmarquis.png",
+      "file": "parts/part_daemonisch_torso_scharlachmarquis.webp",
       "partName": "Scharlachsamt-Paktwams",
+      "archetypeName": "Marquis Malakor",
       "race": "Dämonisch",
       "zone": "torso",
       "stars": 5,
       "level": 0
     },
     "part_daemonisch_arms_scharlachmarquis": {
-      "file": "parts/part_daemonisch_arm_front_scharlachmarquis.png",
+      "file": "parts/part_daemonisch_arm_front_scharlachmarquis.webp",
       "partName": "Blutrubin-Degen & Kandelaber",
+      "archetypeName": "Marquis Malakor",
       "race": "Dämonisch",
       "zone": "arms",
       "stars": 5,
       "level": 0
     },
     "part_daemonisch_legs_scharlachmarquis": {
-      "file": "parts/part_daemonisch_lower_body_scharlachmarquis.png",
+      "file": "parts/part_daemonisch_lower_body_scharlachmarquis.webp",
       "partName": "Gepanzerter Scharlach-Nagaschweif",
+      "archetypeName": "Marquis Malakor",
       "race": "Dämonisch",
       "zone": "legs",
       "stars": 5,
       "level": 0
     },
     "part_drakonisch_head_wyverndrache": {
-      "file": "parts/part_drakonisch_head_wyverndrache.png",
+      "file": "parts/part_drakonisch_head_wyverndrache.webp",
       "partName": "Kronenhorn-Drachenhaupt",
+      "archetypeName": "Großfürst Igniszar",
       "race": "Drakonisch",
       "zone": "head",
       "stars": 5,
       "level": 0
     },
     "part_drakonisch_torso_wyverndrache": {
-      "file": "parts/part_drakonisch_torso_wyverndrache.png",
+      "file": "parts/part_drakonisch_torso_wyverndrache.webp",
       "partName": "Drachenherz-Schuppenkürass",
+      "archetypeName": "Großfürst Igniszar",
       "race": "Drakonisch",
       "zone": "torso",
       "stars": 5,
       "level": 0
     },
     "part_drakonisch_arms_wyverndrache": {
-      "file": "parts/part_drakonisch_arm_front_wyverndrache.png",
+      "file": "parts/part_drakonisch_arm_front_wyverndrache.webp",
       "partName": "Glutrunen-Helebarde & Kriegshorn",
+      "archetypeName": "Großfürst Igniszar",
       "race": "Drakonisch",
       "zone": "arms",
       "stars": 5,
       "level": 0
     },
     "part_drakonisch_legs_wyverndrache": {
-      "file": "parts/part_drakonisch_lower_body_wyverndrache.png",
+      "file": "parts/part_drakonisch_lower_body_wyverndrache.webp",
       "partName": "Streitkolben-Drachenläufe",
+      "archetypeName": "Großfürst Igniszar",
       "race": "Drakonisch",
       "zone": "legs",
       "stars": 5,
       "level": 0
     },
     "part_untot_head_phylakteriumlich": {
-      "file": "parts/part_untot_head_phylakteriumlich.png",
+      "file": "parts/part_untot_head_phylakteriumlich.webp",
       "partName": "Silbermitra-Inquisitorenhaupt",
+      "archetypeName": "Erz-Prälat Vesperon",
       "race": "Untot",
       "zone": "head",
       "stars": 5,
       "level": 0
     },
     "part_untot_torso_phylakteriumlich": {
-      "file": "parts/part_untot_torso_phylakteriumlich.png",
+      "file": "parts/part_untot_torso_phylakteriumlich.webp",
       "partName": "Seelenrippen-Prälatenrobe",
+      "archetypeName": "Erz-Prälat Vesperon",
       "race": "Untot",
       "zone": "torso",
       "stars": 5,
       "level": 0
     },
     "part_untot_arms_phylakteriumlich": {
-      "file": "parts/part_untot_arm_front_phylakteriumlich.png",
+      "file": "parts/part_untot_arm_front_phylakteriumlich.webp",
       "partName": "Seelenlaternen-Stab & Totenglocke",
+      "archetypeName": "Erz-Prälat Vesperon",
       "race": "Untot",
       "zone": "arms",
       "stars": 5,
       "level": 0
     },
     "part_untot_legs_phylakteriumlich": {
-      "file": "parts/part_untot_lower_body_phylakteriumlich.png",
+      "file": "parts/part_untot_lower_body_phylakteriumlich.webp",
       "partName": "Schwebender Geisterschleier",
+      "archetypeName": "Erz-Prälat Vesperon",
       "race": "Untot",
       "zone": "legs",
       "stars": 5,
       "level": 0
     },
     "part_insekt_head_gottesanbeterin": {
-      "file": "parts/part_insekt_head_gottesanbeterin.png",
+      "file": "parts/part_insekt_head_gottesanbeterin.webp",
       "partName": "Jadediadem-Mantishaupt",
+      "archetypeName": "Kaiserin Vespira",
       "race": "Insekt",
       "zone": "head",
       "stars": 5,
       "level": 0
     },
     "part_insekt_torso_gottesanbeterin": {
-      "file": "parts/part_insekt_torso_gottesanbeterin.png",
+      "file": "parts/part_insekt_torso_gottesanbeterin.webp",
       "partName": "Orchideen-Chitinkorsett",
+      "archetypeName": "Kaiserin Vespira",
       "race": "Insekt",
       "zone": "torso",
       "stars": 5,
       "level": 0
     },
     "part_insekt_arms_gottesanbeterin": {
-      "file": "parts/part_insekt_arm_front_gottesanbeterin.png",
+      "file": "parts/part_insekt_arm_front_gottesanbeterin.webp",
       "partName": "Jade-Sichelschwert & Klingfächer",
+      "archetypeName": "Kaiserin Vespira",
       "race": "Insekt",
       "zone": "arms",
       "stars": 5,
       "level": 0
     },
     "part_insekt_legs_gottesanbeterin": {
-      "file": "parts/part_insekt_lower_body_gottesanbeterin.png",
+      "file": "parts/part_insekt_lower_body_gottesanbeterin.webp",
       "partName": "Vierbeiniger Orchideen-Mantisleib",
+      "archetypeName": "Kaiserin Vespira",
       "race": "Insekt",
       "zone": "legs",
       "stars": 5,

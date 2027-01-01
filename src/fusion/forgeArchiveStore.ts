@@ -27,6 +27,7 @@ import {
 import {
   getBundledCreatureAssetUrl,
   getBundledPartAssetUrl,
+  getBundledPartThumbnailUrl,
   isBundledMasterRigV2PartAvailable,
   loadBundledSpielstandData,
   PART_SPRITE_ASSET_VERSION,
@@ -94,21 +95,24 @@ interface BackupJsonSchema {
   creatureImages: Record<string, string>; // specimen.uid -> dataUrl
 }
 
-// Fast synchronous RAM mirrors populated during startup hydration (IndexedDB + bundled public/assets/parts/)
+// Fast synchronous RAM mirrors populated during startup hydration (bundled public/assets/parts/*.webp)
 const partImageRamCache = new Map<string, string>();
 const chimeraImageRamCache = new Map<string, string>();
 const creatureImageRamCache = new Map<string, string>();
 
 function seedBundledPartUrlsIntoRamCache(): void {
   for (const part of BASE_PART_CATALOG) {
-    if (!partImageRamCache.has(part.partId)) {
-      partImageRamCache.set(part.partId, getBundledPartAssetUrl(part.partId));
-    }
+    partImageRamCache.set(part.partId, getBundledPartAssetUrl(part.partId));
   }
 }
 
 export function getCachedPartImageUrl(partId: string): string | null {
   const canonical = remapLegacyPartId(partId);
+  if (BASE_PARTS_BY_ID.has(canonical) && isBundledMasterRigV2PartAvailable(canonical)) {
+    const url = getBundledPartAssetUrl(canonical);
+    partImageRamCache.set(canonical, url);
+    return url;
+  }
   const existing =
     partImageRamCache.get(canonical) ?? partImageRamCache.get(partId);
   if (existing) return existing;
@@ -118,6 +122,18 @@ export function getCachedPartImageUrl(partId: string): string | null {
     return url;
   }
   return null;
+}
+
+/**
+ * Returns the lightweight 160x160 WebP thumbnail URL (`_thumb.webp`) for mobile card grids,
+ * slot buttons, pull reveal cards, and wishlist tiles.
+ */
+export function getCachedPartThumbnailUrl(partId: string): string | null {
+  const canonical = remapLegacyPartId(partId);
+  if (BASE_PARTS_BY_ID.has(canonical) && isBundledMasterRigV2PartAvailable(canonical)) {
+    return getBundledPartThumbnailUrl(canonical);
+  }
+  return getCachedPartImageUrl(canonical);
 }
 
 export function getCachedPartCount(): {
@@ -973,7 +989,7 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
   };
 
   const HERO_FIRST_SCHEMA_KEY = 'ashfall_live_catalog_schema';
-  const HERO_FIRST_SCHEMA_VER = 'hero_first_8only_v1';
+  const HERO_FIRST_SCHEMA_VER = 'hero_first_22heroes_rigv7_webp_v1';
 
   if (savedRecord) {
     const rawOwnedCount = Object.keys(savedRecord.ownedParts ?? {}).length;
@@ -1034,7 +1050,7 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
         gameSave: {
           ...normalized.gameSave,
           ashScrolls: schemaNeedsUpgrade
-            ? Math.max(60, normalized.gameSave.ashScrolls + prunedOwnedCount)
+            ? Math.max(120, normalized.gameSave.ashScrolls + prunedOwnedCount)
             : normalized.gameSave.ashScrolls,
         },
         ownedParts: nextOwned,
@@ -1072,11 +1088,11 @@ export async function hydrateArchiveOnStartup(): Promise<FullArchiveState> {
     return hydratedBundled;
   }
 
-  // Fallback: migrate legacy creatures or start clean with 60 scrolls
+  // Fallback: migrate legacy creatures or start clean with 120 scrolls
   const migrated = await tryMigrateLegacyAiCreaturesOnce();
   const initialState = migrated
     ? normalizeArchiveRecord(migrated)
-    : createCleanFreshArchiveState(60);
+    : createCleanFreshArchiveState(120);
   await persistArchiveStateToIndexedDB(initialState);
   try {
     window.localStorage.setItem(HERO_FIRST_SCHEMA_KEY, HERO_FIRST_SCHEMA_VER);
@@ -1630,10 +1646,10 @@ export async function executeLocalScrollPull(
       nextEquipped[def.zone] = def.partId;
     }
 
-    const imgUrl = getCachedPartImageUrl(def.partId);
+    const imgUrl = getCachedPartThumbnailUrl(def.partId);
     if (!imgUrl) {
       throw new Error(
-        `Lokale PNG-Datei für gezogenes Teil „${def.partId}“ nicht gefunden.`
+        `Lokale WebP-Datei für gezogenes Teil „${def.partId}“ nicht gefunden.`
       );
     }
 
@@ -2413,7 +2429,7 @@ export async function performFreshSchmiedeReset(
     }
   }
 
-  const freshState = createCleanFreshArchiveState(60);
+  const freshState = createCleanFreshArchiveState(120);
 
   const db = await openArchiveDB();
   await new Promise<void>((resolve, reject) => {

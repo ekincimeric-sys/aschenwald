@@ -454,7 +454,15 @@ export async function preloadPartSprite(
       src: finalSrc,
       img,
       bounds: { sx: 0, sy: 0, sw: FUSION_CANVAS_SIZE, sh: FUSION_CANVAS_SIZE },
-      opaqueBounds: measureImageTightBounds(img),
+      opaqueBounds:
+        (zone === 'head'
+          ? (socketEntry?.head as { opaqueBounds512?: OpaqueBounds } | undefined)?.opaqueBounds512
+          : zone === 'torso'
+            ? (socketEntry?.torso as { opaqueBounds512?: OpaqueBounds } | undefined)?.opaqueBounds512
+            : zone === 'arms'
+              ? (socketEntry?.arm_front as { opaqueBounds512?: OpaqueBounds } | undefined)?.opaqueBounds512
+              : (socketEntry?.lower_body as { opaqueBounds512?: OpaqueBounds } | undefined)?.opaqueBounds512) ??
+        measureImageTightBounds(img),
       isMasterRig: true,
       legRigConfig,
       headSocketConfig,
@@ -467,7 +475,10 @@ export async function preloadPartSprite(
       armFrontPlacement,
       backArmSrc: backArmImg ? backArmUrl : undefined,
       backArmImg: backArmImg ?? undefined,
-      backArmOpaqueBounds,
+      backArmOpaqueBounds:
+        (zone === 'arms'
+          ? (socketEntry?.arm_back as { opaqueBounds512?: OpaqueBounds } | undefined)?.opaqueBounds512
+          : undefined) ?? backArmOpaqueBounds,
       armBackPlacement,
     };
   };
@@ -502,6 +513,9 @@ interface AutoFitTransform {
   scale: number;
   offsetX: number;
   offsetY: number;
+  minLeft?: number;
+  maxRight?: number;
+  maxBottom?: number;
 }
 
 const autoFitCache = new Map<string, AutoFitTransform>();
@@ -535,6 +549,16 @@ export interface Pure1to1DomLayer {
   leftPct: number;
   topPct: number;
   sizePct: number;
+  originXPct: number;
+  originYPct: number;
+}
+
+export interface Pure1to1GroundShadow {
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+  opacity: number;
 }
 
 interface ResolvedPureLayerPlacement {
@@ -545,17 +569,29 @@ interface ResolvedPureLayerPlacement {
   dx: number;
   dy: number;
   dw: number;
+  originXPct: number;
+  originYPct: number;
 }
 
 interface ResolvedPureStageAssembly {
   layers: ResolvedPureLayerPlacement[];
   autoFit: AutoFitTransform;
+  isHovering: boolean;
 }
 
 function resolvePure1to1StageAssembly(
   sprites: Record<BodyZoneId, LoadedPartSprite | null>
 ): ResolvedPureStageAssembly {
   const equippedTorsoCfg = sprites.torso?.torsoSocketConfig;
+  const legLocomotion = sprites.legs?.legRigConfig?.locomotion;
+  const isQuadOrWideLegs =
+    legLocomotion === 'quadruped_centaur_34' ||
+    legLocomotion === 'quadruped_centaur' ||
+    legLocomotion === 'arachnid_walker_34' ||
+    legLocomotion === 'arachnid_insect' ||
+    legLocomotion === 'tracked_crawler_34' ||
+    legLocomotion === 'tracked_mech';
+
   let torsoWorldBox: StageBoxRect | undefined;
   let headMountWorld = {
     x: CANONICAL_COLLAR_STAGE_X,
@@ -628,15 +664,26 @@ function resolvePure1to1StageAssembly(
     if (!sprite) continue;
 
     let box: StageBoxRect;
+    let originXPct = 50;
+    let originYPct = 50;
+
     if (zone === 'torso' && torsoWorldBox) {
       box = torsoWorldBox;
+      if (equippedTorsoCfg) {
+        originXPct = (equippedTorsoCfg.waistPlug.x / FUSION_CANVAS_SIZE) * 100;
+        originYPct = (equippedTorsoCfg.waistPlug.seatY / FUSION_CANVAS_SIZE) * 100;
+      }
     } else if (
       zone === 'head' &&
       sprite.headSocketConfig &&
       typeof sprite.headSocketConfig.stageScale === 'number'
     ) {
       const hCfg = sprite.headSocketConfig;
-      const hs = hCfg.stageScale!;
+      // Core-skull scale: NEVER downscale on slender collars, and apply subtle heroic guard on wide quadrupeds!
+      let hs = hCfg.stageScale!;
+      if (isQuadOrWideLegs && equippedTorsoCfg && equippedTorsoCfg.stageScale < 0.45) {
+        hs *= 1.06;
+      }
       const hDw = Math.round(FUSION_CANVAS_SIZE * hs);
       const targetNeckWy = sprite.isHeroFirstPure1to1
         ? headMountWorld.y
@@ -649,17 +696,27 @@ function resolvePure1to1StageAssembly(
         dw: hDw,
         dh: hDw,
       };
+      originXPct = (hCfg.neckPlugX / FUSION_CANVAS_SIZE) * 100;
+      originYPct = (hCfg.neckPlugY / FUSION_CANVAS_SIZE) * 100;
     } else if (zone === 'legs' && sprite.legRigConfig) {
       box = computeLegRigPlacement(
         sprite.legRigConfig,
         equippedTorsoCfg ? waistWorld : undefined
       );
+      originXPct = (sprite.legRigConfig.hipSocketX / FUSION_CANVAS_SIZE) * 100;
+      originYPct = 96;
     } else if (zone === 'arms') {
       box = computeArmSocketPlacement34(
         sprite.partId,
         'arm_front',
         equippedTorsoCfg ? frontShoulderWorld : undefined
       );
+      if (sprite.armFrontSocketConfig) {
+        originXPct =
+          (sprite.armFrontSocketConfig.shoulderSocketX / FUSION_CANVAS_SIZE) * 100;
+        originYPct =
+          (sprite.armFrontSocketConfig.shoulderSocketY / FUSION_CANVAS_SIZE) * 100;
+      }
     } else if (sprite.stageBoxOverride) {
       box = sprite.stageBoxOverride;
     } else {
@@ -683,6 +740,8 @@ function resolvePure1to1StageAssembly(
       dx: box.dx,
       dy: box.dy,
       dw: box.dw,
+      originXPct,
+      originYPct,
     };
 
     if (
@@ -696,6 +755,12 @@ function resolvePure1to1StageAssembly(
         'arm_back',
         equippedTorsoCfg ? backShoulderWorld : undefined
       );
+      const bOriginX = sprite.armBackSocketConfig
+        ? (sprite.armBackSocketConfig.shoulderSocketX / FUSION_CANVAS_SIZE) * 100
+        : 32;
+      const bOriginY = sprite.armBackSocketConfig
+        ? (sprite.armBackSocketConfig.shoulderSocketY / FUSION_CANVAS_SIZE) * 100
+        : 22;
       backArmLayer = {
         id: 'arm_back',
         src: sprite.backArmSrc,
@@ -704,6 +769,8 @@ function resolvePure1to1StageAssembly(
         dx: bBox.dx,
         dy: bBox.dy,
         dw: bBox.dw,
+        originXPct: bOriginX,
+        originYPct: bOriginY,
       };
     }
   }
@@ -717,7 +784,8 @@ function resolvePure1to1StageAssembly(
   if (byZone.head) ordered.push(byZone.head);
   if (byZone.arms) ordered.push(byZone.arms);
 
-  const comboKey = `pure1to1|${sprites.head?.partId ?? '-'}|${sprites.torso?.partId ?? '-'}|${sprites.arms?.partId ?? '-'}|${sprites.legs?.partId ?? '-'}`;
+  const isHovering = Boolean(sprites.legs?.legRigConfig?.isHovering);
+  const comboKey = `pure1to1_v7|${sprites.head?.partId ?? '-'}|${sprites.torso?.partId ?? '-'}|${sprites.arms?.partId ?? '-'}|${sprites.legs?.partId ?? '-'}`;
   let autoFit = autoFitCache.get(comboKey);
   if (!autoFit) {
     if (ordered.length === 0) {
@@ -741,7 +809,6 @@ function resolvePure1to1StageAssembly(
         if (zb > maxBottom) maxBottom = zb;
       }
 
-      const isHovering = Boolean(sprites.legs?.legRigConfig?.isHovering);
       const SAFE_LEFT = 22;
       const SAFE_RIGHT = 490;
       const SAFE_TOP = 22;
@@ -773,23 +840,30 @@ function resolvePure1to1StageAssembly(
         offsetY = 486 - maxBottom * fitScale;
       }
 
-      autoFit = { scale: fitScale, offsetX, offsetY };
+      autoFit = {
+        scale: fitScale,
+        offsetX,
+        offsetY,
+        minLeft: minLeft * fitScale + offsetX,
+        maxRight: maxRight * fitScale + offsetX,
+        maxBottom: maxBottom * fitScale + offsetY,
+      };
     }
     autoFitCache.set(comboKey, autoFit);
   }
 
-  return { layers: ordered, autoFit };
+  return { layers: ordered, autoFit, isHovering };
 }
 
 /**
- * Computes pure 1:1 percentage coordinates for unadulterated `<img>` PNG DOM layer stacking
- * (`1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front`).
+ * Computes pure 1:1 percentage coordinates, socket transform-origins, and ground-shadow
+ * geometry for HiDPI WebP `<img>` DOM layer stacking + pure CSS/GPU depth & idle breathing.
  */
-export function computePure1to1DomLayers(
+export function computePure1to1StagePresentation(
   sprites: Record<BodyZoneId, LoadedPartSprite | null>
-): Pure1to1DomLayer[] {
-  const { layers, autoFit } = resolvePure1to1StageAssembly(sprites);
-  return layers.map((p) => {
+): { layers: Pure1to1DomLayer[]; groundShadow: Pure1to1GroundShadow | null } {
+  const { layers, autoFit, isHovering } = resolvePure1to1StageAssembly(sprites);
+  const domLayers = layers.map((p) => {
     const finalDx = p.dx * autoFit.scale + autoFit.offsetX;
     const finalDy = p.dy * autoFit.scale + autoFit.offsetY;
     const finalDw = p.dw * autoFit.scale;
@@ -799,8 +873,39 @@ export function computePure1to1DomLayers(
       leftPct: (finalDx / FUSION_CANVAS_SIZE) * 100,
       topPct: (finalDy / FUSION_CANVAS_SIZE) * 100,
       sizePct: (finalDw / FUSION_CANVAS_SIZE) * 100,
+      originXPct: p.originXPct,
+      originYPct: p.originYPct,
     };
   });
+
+  let groundShadow: Pure1to1GroundShadow | null = null;
+  if (
+    domLayers.length > 0 &&
+    typeof autoFit.minLeft === 'number' &&
+    typeof autoFit.maxRight === 'number' &&
+    typeof autoFit.maxBottom === 'number'
+  ) {
+    const silW = Math.max(110, autoFit.maxRight - autoFit.minLeft);
+    const shW = Math.min(430, Math.max(175, silW * 0.82));
+    const shH = isHovering ? 34 : 52;
+    const cx = 0.5 * (autoFit.minLeft + autoFit.maxRight);
+    const cy = isHovering ? Math.min(492, autoFit.maxBottom + 20) : autoFit.maxBottom - 4;
+    groundShadow = {
+      leftPct: ((cx - shW * 0.5) / FUSION_CANVAS_SIZE) * 100,
+      topPct: ((cy - shH * 0.5) / FUSION_CANVAS_SIZE) * 100,
+      widthPct: (shW / FUSION_CANVAS_SIZE) * 100,
+      heightPct: (shH / FUSION_CANVAS_SIZE) * 100,
+      opacity: isHovering ? 0.44 : 0.68,
+    };
+  }
+
+  return { layers: domLayers, groundShadow };
+}
+
+export function computePure1to1DomLayers(
+  sprites: Record<BodyZoneId, LoadedPartSprite | null>
+): Pure1to1DomLayer[] {
+  return computePure1to1StagePresentation(sprites).layers;
 }
 
 function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {

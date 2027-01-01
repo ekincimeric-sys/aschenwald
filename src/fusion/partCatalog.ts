@@ -99,12 +99,17 @@ export interface OwnedPartEntry {
 export type OwnedPartsMap = Record<string, OwnedPartEntry>;
 
 // ============================================================================
-// HERO-FIRST LIVE CATALOG (NANO BANANA -> RIG-V6.5 -> PURE 1:1 PNG LAYERS)
-// Exclusively the 8 verified Hero-First Gacha Heroes (32 pullable parts).
+// HERO-FIRST LIVE CATALOG (NANO BANANA -> RIG-V7 -> 1024x1024 HIDPI WEBP)
+// Exclusively verified Hero-First Gacha Heroes (22 Heroes = 88 pullable parts:
+// Complete Natürlich 8/8, Complete Biohack 8/8, plus 6 Faction Vanguards).
 // ============================================================================
 
 export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
-  // 1. König Kavir (Natürlich)
+  // ==========================================================================
+  // FRAKTION 1/10 KOMPLETT: NATÜRLICH (8/8 HERO-FIRST HELDEN)
+  // ==========================================================================
+
+  // 1. König Kavir (Natürlich #1)
   {
     archetypeId: 'loewe',
     raceSlug: 'natuerlich',
@@ -149,7 +154,326 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     },
   },
 
-  // 2. Dr. Moros (Biohack)
+  // 2. Maharadscha Ganeshvara (Natürlich #2)
+  {
+    archetypeId: 'elefant',
+    raceSlug: 'natuerlich',
+    archetypeName: 'Maharadscha Ganeshvara',
+    namePrefix: 'Elfenbein',
+    nameNoun: 'Ganeshvara',
+    race: RaceId.Natuerlich,
+    baseStars: 5,
+    stats: {
+      hp: 486,
+      atk: 65,
+      def: 51,
+      spd: 27,
+      critRate: 15,
+      headPower: 43,
+      armsPower: 51,
+    },
+    partNames: {
+      head: 'Saphirkronen-Orakelhaupt',
+      torso: 'Smaragdseiden-Maharadschakürass',
+      arms: 'Goldener Ankusha-Speer & Tempelrauchfass',
+      legs: 'Königlicher Kriegselefanten-Leib',
+    },
+    skillHead: 'Weisheit des Elfenbeinthrons',
+    headSummary: 'Heiliger Trompetenruf stärkt Abwehr und läutert Verbündete',
+    headExtra: { selfShield: 44, selfHeal: 22 },
+    passiveTorso: 'Lotus-Mandala-Bastion',
+    passiveSummary: 'Erzeugt einen unerschütterlichen Saphir-Schutzwall bei Rundenbeginn',
+    passiveType: 'radiant_ward',
+    passiveValue: 58,
+    skillArms: 'Ankusha-Tempelstoß',
+    armsSummary: 'Weitreichender Goldspeer-Stoß mit Türkisrauch-Segnung',
+    armsExtra: { aoe: true, selfShield: 30 },
+    traitLegs: 'Ehrwürdiger Säulenschritt',
+    materialIdentity:
+      'majestic royal elephant maharaja oracle with sapphire crown, tusk gold rings, emerald-gold silk cuirass, golden Ankusha halberd, turquoise temple censer, and caparisoned elephant centaur body',
+    visuals: {
+      head: 'Hero-First 3/4-right Maharaja Ganeshvara sapphire-crowned elephant head',
+      torso: 'Hero-First 3/4-right Maharaja Ganeshvara emerald-and-gold lotus cuirass',
+      arms: 'Hero-First 3/4-right Maharaja Ganeshvara golden Ankusha spear and temple censer arms',
+      legs: 'Hero-First 3/4-right Maharaja Ganeshvara crimson-caparisoned elephant centaur lower body',
+    },
+  },
+
+  // 3. Kriegshäuptling Rokhar (Natürlich #3)
+  {
+    archetypeId: 'nashorn',
+    raceSlug: 'natuerlich',
+    archetypeName: 'Kriegshäuptling Rokhar',
+    namePrefix: 'Donnerhorn',
+    nameNoun: 'Rokhar',
+    race: RaceId.Natuerlich,
+    baseStars: 4,
+    stats: {
+      hp: 474,
+      atk: 68,
+      def: 49,
+      spd: 26,
+      critRate: 16,
+      headPower: 44,
+      armsPower: 53,
+    },
+    partNames: {
+      head: 'Runenhorn-Kriegshaupt',
+      torso: 'Basaltplatten-Mammutgurt',
+      arms: 'Erdspalter-Runenhammer & Kriegshorn',
+      legs: 'Gepanzerte Donnerhorn-Stampfer',
+    },
+    skillHead: 'Donnerhorn-Rammstoß',
+    headSummary: 'Zertrümmert feindliche Schilde mit runenverstärktem Stirnhorn',
+    headExtra: { defBreakTurns: 2 },
+    passiveTorso: 'Basalt-Stammespanzer',
+    passiveSummary: 'Dämpft eingehende Treffer mit massiven Stein- und Knochenplatten',
+    passiveType: 'steam_shield',
+    passiveValue: 52,
+    skillArms: 'Erdspalter-Beben',
+    armsSummary: 'Schmettert den glühenden Obsidianhammer durch die gesamte Frontlinie',
+    armsExtra: { aoe: true, selfShield: 32 },
+    traitLegs: 'Unaufhaltsamer Stampfschritt',
+    materialIdentity:
+      'stoic tribal white-rhino warchief with rune-capped horn, basalt-and-mammoth-bone harness, glowing amber rune war-maul, and bronze-armored biped legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Warchief Rokhar rune-horn rhino head',
+      torso: 'Hero-First 3/4-right Warchief Rokhar basalt-and-bone war-harness torso',
+      arms: 'Hero-First 3/4-right Warchief Rokhar glowing rune war-maul and war-horn arms',
+      legs: 'Hero-First 3/4-right Warchief Rokhar bronze-greaved rhino warlord legs',
+    },
+  },
+
+  // 4. Meisterin Akiko (Natürlich #4)
+  {
+    archetypeId: 'fuchs',
+    raceSlug: 'natuerlich',
+    archetypeName: 'Meisterin Akiko',
+    namePrefix: 'Fuchsfeuer',
+    nameNoun: 'Akiko',
+    race: RaceId.Natuerlich,
+    baseStars: 5,
+    stats: {
+      hp: 426,
+      atk: 72,
+      def: 39,
+      spd: 41,
+      critRate: 24,
+      headPower: 46,
+      armsPower: 53,
+    },
+    partNames: {
+      head: 'Ofuda-Schreinfuchshaupt',
+      torso: 'Zinnober-Magatama-Kampfhaori',
+      arms: 'Fuchsfeuer-Laternenstab & Geisterfächer',
+      legs: 'Dreischweif-Kitsune-Shinobiläufe',
+    },
+    skillHead: 'Blick der Schreinwächterin',
+    headSummary: 'Durchschaut feindliche Täuschung und beschleunigt den nächsten Zug',
+    headExtra: { speedBoostTurns: 2, selfHeal: 20 },
+    passiveTorso: 'Jade-Magatama-Segen',
+    passiveSummary: '+27 % flinke Konter-Initiative durch heiligen Schrein-Schutz',
+    passiveType: 'counter_haste',
+    passiveValue: 27,
+    skillArms: 'Azurfuchsfeuer-Wirbel',
+    armsSummary: 'Entfesselt blaue Geisterflammen über die gesamte Gegnerreihe',
+    armsExtra: { aoe: true, dotDamage: 21, dotTurns: 2 },
+    traitLegs: 'Neunschwanz-Schattensprung',
+    materialIdentity:
+      'serene kitsune shrine mystic with golden hairpin crown, ofuda charms, vermilion-and-gold haori cuirass, jade magatama, azure foxfire lantern staff, golden war-fan, and three-tailed fox legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Mistress Akiko serene kitsune shrine head',
+      torso: 'Hero-First 3/4-right Mistress Akiko vermilion haori and jade magatama torso',
+      arms: 'Hero-First 3/4-right Mistress Akiko azure foxfire lantern staff and golden fan arms',
+      legs: 'Hero-First 3/4-right Mistress Akiko three-tailed kitsune shinobi legs',
+    },
+  },
+
+  // 5. Schamanin Naja-Kali (Natürlich #5)
+  {
+    archetypeId: 'schlange',
+    raceSlug: 'natuerlich',
+    archetypeName: 'Schamanin Naja-Kali',
+    namePrefix: 'Smaragdkobra',
+    nameNoun: 'Naja-Kali',
+    race: RaceId.Natuerlich,
+    baseStars: 5,
+    stats: {
+      hp: 434,
+      atk: 73,
+      def: 40,
+      spd: 37,
+      critRate: 23,
+      headPower: 46,
+      armsPower: 54,
+    },
+    partNames: {
+      head: 'Sonnendiadem-Königskobrahaupt',
+      torso: 'Türkisfeder-Schlangenkürass',
+      arms: 'Schlangensichel-Glefe & Orakelbecken',
+      legs: 'Gewundener Smaragdkobra-Nagaleib',
+    },
+    skillHead: 'Hypnotischer Jadestarrblick',
+    headSummary: 'Lähmt die Abwehr des Ziels und injiziert konzentriertes Kobragift',
+    headExtra: { dotDamage: 25, dotTurns: 2, defBreakTurns: 1 },
+    passiveTorso: 'Schlangentempel-Vergeltung',
+    passiveSummary: 'Vergiftet Angreifer über den geweihten Smaragdschuppen-Harnisch',
+    passiveType: 'thorn_venom',
+    passiveValue: 27,
+    skillArms: 'Opfersichel-Giftwirbel',
+    armsSummary: 'Weiter Sichelglefen-Schnitt mit smaragdgrünem Orakelrauch',
+    armsExtra: { aoe: true, dotDamage: 19, dotTurns: 2 },
+    traitLegs: 'Lautlose Tempelwindung',
+    materialIdentity:
+      'regal emerald-and-gold king cobra oracle with golden serpent crown, turquoise-feathered gold breastplate, serpent sickle-glaive, emerald smoke brazier, and coiled cobra Naga lower body',
+    visuals: {
+      head: 'Hero-First 3/4-right High Seeress Naja-Kali crowned emerald cobra head',
+      torso: 'Hero-First 3/4-right High Seeress Naja-Kali golden turquoise-feather breastplate',
+      arms: 'Hero-First 3/4-right High Seeress Naja-Kali serpent sickle-glaive and incense brazier arms',
+      legs: 'Hero-First 3/4-right High Seeress Naja-Kali coiled emerald-and-gold Naga lower body',
+    },
+  },
+
+  // 6. Silberrücken Korgath (Natürlich #6)
+  {
+    archetypeId: 'gorilla',
+    raceSlug: 'natuerlich',
+    archetypeName: 'Silberrücken Korgath',
+    namePrefix: 'Totembrecher',
+    nameNoun: 'Korgath',
+    race: RaceId.Natuerlich,
+    baseStars: 4,
+    stats: {
+      hp: 468,
+      atk: 74,
+      def: 44,
+      spd: 31,
+      critRate: 21,
+      headPower: 46,
+      armsPower: 56,
+    },
+    partNames: {
+      head: 'Federkronen-Silberrückenhaupt',
+      torso: 'Kettenbrecher-Gladiatorengurt',
+      arms: 'Tempelsäulen-Keule & Bestienschild',
+      legs: 'Bronzegepanzerte Silberrücken-Pranken',
+    },
+    skillHead: 'Urzeitliches Kriegsgebrüll',
+    headSummary: 'Wilder Schlachtruf zerschmettert Rüstung und entfacht Kampfrausch',
+    headExtra: { defBreakTurns: 2, speedBoostTurns: 1 },
+    passiveTorso: 'Gesprengte Arenaketten',
+    passiveSummary: '+28 % Exekutions-Wucht gegen angeschlagene Gegner',
+    passiveType: 'ember_exec',
+    passiveValue: 28,
+    skillArms: 'Tempelsäulen-Zerschmetterer',
+    armsSummary: 'Wuchtiger Rundumschlag mit einer kettenumwickelten Ruinensäule',
+    armsExtra: { aoe: true },
+    traitLegs: 'Bebender Arenastand',
+    materialIdentity:
+      'ferocious silverback gorilla gladiator chieftain with bone-and-feather crown, warpaint, broken chains, carved sandstone pillar war-club, roaring bronze skull shield, and bronze-greaved ape legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Silverback Korgath feathered warpaint ape head',
+      torso: 'Hero-First 3/4-right Silverback Korgath chain-bound gladiator torso',
+      arms: 'Hero-First 3/4-right Silverback Korgath sandstone pillar war-club and skull-shield arms',
+      legs: 'Hero-First 3/4-right Silverback Korgath bronze-greaved silverback legs',
+    },
+  },
+
+  // 7. Sternenläuferin Zafira (Natürlich #7)
+  {
+    archetypeId: 'zebra',
+    raceSlug: 'natuerlich',
+    archetypeName: 'Sternenläuferin Zafira',
+    namePrefix: 'Sturmlanze',
+    nameNoun: 'Zafira',
+    race: RaceId.Natuerlich,
+    baseStars: 4,
+    stats: {
+      hp: 438,
+      atk: 70,
+      def: 42,
+      spd: 42,
+      critRate: 22,
+      headPower: 44,
+      armsPower: 53,
+    },
+    partNames: {
+      head: 'Lapisfeder-Sturmläuferhaupt',
+      torso: 'Kobaltgold-Nomadenkürass',
+      arms: 'Gefiederte Sonnenlanze & Nomadenschild',
+      legs: 'Freier Savannen-Zebrazentaurenleib',
+    },
+    skillHead: 'Windruf der freien Steppe',
+    headSummary: 'Verleiht stürmischen Temposchub für blitzschnelle Vorstöße',
+    headExtra: { speedBoostTurns: 2 },
+    passiveTorso: 'Sonnenrad der Nomaden',
+    passiveSummary: '+26 % Konter-Initiative durch ungebändigte Steppenfreiheit',
+    passiveType: 'counter_haste',
+    passiveValue: 26,
+    skillArms: 'Sturmlanzen-Durchbruch',
+    armsSummary: 'Präziser Lanzenangriff im Galopp mit Nomadenschild-Deckung',
+    armsExtra: { defBreakTurns: 1, selfShield: 34 },
+    traitLegs: 'Ungezähmter Steppengalopp',
+    materialIdentity:
+      'proud free savanna zebra storm-lancer with lapis-braided feather mane, cobalt-and-gold nomad cuirass, feathered golden lance, rawhide nomad war-shield, and zebra centaur body',
+    visuals: {
+      head: 'Hero-First 3/4-right Star-Runner Zafira lapis-and-feather braided zebra head',
+      torso: 'Hero-First 3/4-right Star-Runner Zafira cobalt-and-gold lancer cuirass',
+      arms: 'Hero-First 3/4-right Star-Runner Zafira golden storm-lance and nomad shield arms',
+      legs: 'Hero-First 3/4-right Star-Runner Zafira cobalt-caparisoned zebra centaur lower body',
+    },
+  },
+
+  // 8. Himmelswächterin Kibo (Natürlich #8)
+  {
+    archetypeId: 'giraffe',
+    raceSlug: 'natuerlich',
+    archetypeName: 'Himmelswächterin Kibo',
+    namePrefix: 'Sternenchronik',
+    nameNoun: 'Kibo',
+    race: RaceId.Natuerlich,
+    baseStars: 4,
+    stats: {
+      hp: 446,
+      atk: 67,
+      def: 44,
+      spd: 36,
+      critRate: 19,
+      headPower: 45,
+      armsPower: 50,
+    },
+    partNames: {
+      head: 'Astrolabium-Chronistenhaupt',
+      torso: 'Burgundersamt-Sternenkompassrobe',
+      arms: 'Armillarsphären-Stab & Sternenlaterne',
+      legs: 'Wolkenkronen-Giraffenzentaurenleib',
+    },
+    skillHead: 'Weitblick über den Wolken',
+    headSummary: 'Liest die Sternenbahnen für Heilung und taktische Initiative',
+    headExtra: { selfHeal: 28, speedBoostTurns: 1 },
+    passiveTorso: 'Himmelskompass-Ägis',
+    passiveSummary: 'Schützt mit warmem Sternenlicht-Schild und klarer Übersicht',
+    passiveType: 'radiant_ward',
+    passiveValue: 50,
+    skillArms: 'Armillarsphären-Lichtstrahl',
+    armsSummary: 'Bündelt Himmelslicht durch Messingringe über alle Widersacher',
+    armsExtra: { aoe: true, selfHeal: 20 },
+    traitLegs: 'Anmutiger Hochsteppenschritt',
+    materialIdentity:
+      'wise reticulated giraffe sky-astronomer with spectacles, golden astrolabe crown, burgundy-and-brass scholar cuirass, armillary-sphere staff, star-globe lantern, and giraffe centaur body',
+    visuals: {
+      head: 'Hero-First 3/4-right Sky-Chronicler Kibo spectacled astrolabe giraffe head',
+      torso: 'Hero-First 3/4-right Sky-Chronicler Kibo burgundy-and-brass compass cuirass',
+      arms: 'Hero-First 3/4-right Sky-Chronicler Kibo armillary staff and star-lantern arms',
+      legs: 'Hero-First 3/4-right Sky-Chronicler Kibo scroll-saddled giraffe centaur lower body',
+    },
+  },
+
+  // ==========================================================================
+  // FRAKTION 2/10 KOMPLETT: BIOHACK (8/8 HERO-FIRST HELDEN)
+  // ==========================================================================
+
+  // 9. Dr. Moros (Biohack #1)
   {
     archetypeId: 'seuchentanktraeger',
     raceSlug: 'biohacked',
@@ -185,16 +509,335 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     armsExtra: { aoe: true, dotDamage: 18, dotTurns: 2 },
     traitLegs: 'Chirurgischer Reptilienschritt',
     materialIdentity:
-      'Frankenstein biopunk flesh-alchemist with brass respirator mask, bubbling green serum tank, leather surgeon apron, syringe pistol, and stitched reptile tail',
+      'Frankenstein biopunk flesh-alchemist with brass respirator mask, bubbling green serum tank, leather surgeon apron, dorsal-right-hand syringe pistol, and stitched reptile tail',
     visuals: {
       head: 'Hero-First 3/4-right Dr. Moros brass respirator mask head',
       torso: 'Hero-First 3/4-right Dr. Moros sleeveless stitched surgeon apron and green tank torso',
-      arms: 'Hero-First 3/4-right Dr. Moros brass syringe-pistol and plague censer arms',
+      arms: 'Hero-First 3/4-right Dr. Moros dorsal-right-hand brass syringe-pistol and outward plague censer arms',
       legs: 'Hero-First 3/4-right Dr. Moros stitched mutant biped legs with grafted tail',
     },
   },
 
-  // 3. Käpt'n Barnaby (Aquatisch)
+  // 10. Bufonidas (Biohack #2)
+  {
+    archetypeId: 'aetzgiftmutant',
+    raceSlug: 'biohacked',
+    archetypeName: 'Bufonidas',
+    namePrefix: 'Sudkessel',
+    nameNoun: 'Bufonidas',
+    race: RaceId.Biohacked,
+    baseStars: 5,
+    stats: {
+      hp: 472,
+      atk: 67,
+      def: 48,
+      spd: 28,
+      critRate: 16,
+      headPower: 43,
+      armsPower: 52,
+    },
+    partNames: {
+      head: 'Schutzbrillen-Apothekerkrötenhaupt',
+      torso: 'Kupferdestillen-Brauschürze',
+      arms: 'Glutsud-Kesselstab & Bernsteinlaterne',
+      legs: 'Gesattelter Riesenkröten-Zentaurenleib',
+    },
+    skillHead: 'Pfeifenrauch der Sumpfdestille',
+    headSummary: 'Betäubender Alchemiedunst schwächt Rüstung und vergiftet',
+    headExtra: { dotDamage: 22, dotTurns: 2, defBreakTurns: 1 },
+    passiveTorso: 'Brodelnder Kupferkessel',
+    passiveSummary: 'Heilt jede Runde aus dem warmen Bernstein-Elixierkessel',
+    passiveType: 'mutagen_surge',
+    passiveValue: 34,
+    skillArms: 'Sudkessel-Überschwall',
+    armsSummary: 'Schleudert glühendes Brauelixier über alle Feinde',
+    armsExtra: { aoe: true, dotDamage: 20, dotTurns: 2 },
+    traitLegs: 'Schwerer Sumpfkrötensatz',
+    materialIdentity:
+      'stoic biopunk toad apothecary with brass goggles, pipe, copper distillation boiler backpack, leather apron, glowing kettle-polearm, lantern, and saddled stitched war-toad centaur body',
+    visuals: {
+      head: 'Hero-First 3/4-right Bufonidas goggled toad apothecary head',
+      torso: 'Hero-First 3/4-right Bufonidas copper boiler and surgeon apron torso',
+      arms: 'Hero-First 3/4-right Bufonidas glowing copper kettle-polearm and lantern arms',
+      legs: 'Hero-First 3/4-right Bufonidas saddled stitched giant war-toad centaur lower body',
+    },
+  },
+
+  // 11. Madame Vivisectra (Biohack #3)
+  {
+    archetypeId: 'knochenklingensubjekt',
+    raceSlug: 'biohacked',
+    archetypeName: 'Madame Vivisectra',
+    namePrefix: 'Seidennaht',
+    nameNoun: 'Vivisectra',
+    race: RaceId.Biohacked,
+    baseStars: 5,
+    stats: {
+      hp: 434,
+      atk: 74,
+      def: 40,
+      spd: 39,
+      critRate: 25,
+      headPower: 46,
+      armsPower: 55,
+    },
+    partNames: {
+      head: 'Rubinokular-Chirurginnenhaupt',
+      torso: 'Knochenrippen-Samtkorsett',
+      arms: 'Uhrwerk-Schneiderschere & Seidenlaterne',
+      legs: 'Vernähter Samtspinnen-Unterkörper',
+    },
+    skillHead: 'Präzisionsblick des Rubinokulars',
+    headSummary: 'Markiert anatomische Schwachstellen für verheerende Schnitte',
+    headExtra: { defBreakTurns: 2, speedBoostTurns: 1 },
+    passiveTorso: 'Chirurgische Seidennaht',
+    passiveSummary: 'Vernäht eigene Wunden und vergeltet Nahkampftreffer mit Klingendraht',
+    passiveType: 'thorn_venom',
+    passiveValue: 27,
+    skillArms: 'Kreuzschnitt der Riesenschere',
+    armsSummary: 'Blitzschneller Doppelschnitt der silbernen Uhrwerk-Schere',
+    armsExtra: { aoe: true },
+    traitLegs: 'Sechsbeiniger Samtspinnenschritt',
+    materialIdentity:
+      'aristocratic Victorian flesh-weaver with bone hairpins, ruby monocle, burgundy bone-ribbed corset, thread spools, giant clockwork tailor shears, red silk lantern, and 6-legged stitched velvet-bone spider body',
+    visuals: {
+      head: 'Hero-First 3/4-right Madame Vivisectra ruby-monocle surgeon noblewoman head',
+      torso: 'Hero-First 3/4-right Madame Vivisectra burgundy bone-corset torso',
+      arms: 'Hero-First 3/4-right Madame Vivisectra giant clockwork shears and red lantern arms',
+      legs: 'Hero-First 3/4-right Madame Vivisectra 6-legged stitched velvet-and-bone arachnid lower body',
+    },
+  },
+
+  // 12. Professor Cortex (Biohack #4)
+  {
+    archetypeId: 'elektrohirnexperiment',
+    raceSlug: 'biohacked',
+    archetypeName: 'Professor Cortex',
+    namePrefix: 'Ätherkuppel',
+    nameNoun: 'Cortex',
+    race: RaceId.Biohacked,
+    baseStars: 5,
+    stats: {
+      hp: 428,
+      atk: 73,
+      def: 41,
+      spd: 37,
+      critRate: 22,
+      headPower: 48,
+      armsPower: 53,
+    },
+    partNames: {
+      head: 'Ätherglocken-Gehirnkuppel',
+      torso: 'Synapsenphiolen-Lederweste',
+      arms: 'Lichtbogen-Stimmgabel & Foliant',
+      legs: 'Schwebende Messingwirbel-Synapsen',
+    },
+    skillHead: 'Psychokinetische Entladung',
+    headSummary: 'Überlädt feindliche Nervenbahnen aus der Ätherkuppel',
+    headExtra: { defBreakTurns: 2 },
+    passiveTorso: 'Galvanischer Ätherkreislauf',
+    passiveSummary: 'Hüllt den Homunkulus in ein knisterndes Synapsen-Kraftfeld',
+    passiveType: 'steam_shield',
+    passiveValue: 54,
+    skillArms: 'Resonanzblitz der Stimmgabel',
+    armsSummary: 'Entlädt violette Lichtbögen über das gesamte Gegnerteam',
+    armsExtra: { aoe: true, speedBoostTurns: 1 },
+    traitLegs: 'Schwebende Nervenstrang-Levitation',
+    materialIdentity:
+      'living violet brain with brass monocle inside glass diving-bell dome, dark alchemist vest with glowing purple vials, electric tuning-fork staff, sealed tome, and hovering brass-spine tendrils',
+    visuals: {
+      head: 'Hero-First 3/4-right Professor Cortex brain-in-glass-bell dome head',
+      torso: 'Hero-First 3/4-right Professor Cortex purple-vial leather vest torso',
+      arms: 'Hero-First 3/4-right Professor Cortex lightning tuning-fork and anatomical tome arms',
+      legs: 'Hero-First 3/4-right Professor Cortex hovering brass spine and neural tendrils lower body',
+    },
+  },
+
+  // 13. Schwester Seraphina (Biohack #5)
+  {
+    archetypeId: 'saeurebluthybride',
+    raceSlug: 'biohacked',
+    archetypeName: 'Schwester Seraphina',
+    namePrefix: 'Blutkelch',
+    nameNoun: 'Seraphina',
+    race: RaceId.Biohacked,
+    baseStars: 5,
+    stats: {
+      hp: 444,
+      atk: 70,
+      def: 43,
+      spd: 35,
+      critRate: 20,
+      headPower: 45,
+      armsPower: 53,
+    },
+    partNames: {
+      head: 'Tränenmasken-Ordenshaube',
+      torso: 'Außenherz-Transfusionsgewand',
+      arms: 'Blutspritzen-Lanzette & Rubinkelch',
+      legs: 'Vernähter Scharlach-Nagaleib',
+    },
+    skillHead: 'Stilles Bußgebet',
+    headSummary: 'Entzieht Lebenskraft und wandelt sie in heilendes Serum',
+    headExtra: { selfHeal: 32 },
+    passiveTorso: 'Schlagendes Transfusionsherz',
+    passiveSummary: 'Absorbiert bei jedem Treffer Vitalessenz in das äußere Rubinherz',
+    passiveType: 'soul_leech',
+    passiveValue: 27,
+    skillArms: 'Aderlass-Lanzettenstoß',
+    armsSummary: 'Durchbohrt die Deckung mit gläserner Blutlanzette und Kelchsegen',
+    armsExtra: { dotDamage: 23, dotTurns: 2, selfHeal: 22 },
+    traitLegs: 'Chirurgische Schlangenwindung',
+    materialIdentity:
+      'weeping golden-masked transfusion sister with crimson hood, beating external anatomical heart cuirass, glass blood-syringe lancet, golden ruby chalice, and stitched crimson-black Naga coils',
+    visuals: {
+      head: 'Hero-First 3/4-right Sister Seraphina weeping golden mask hood head',
+      torso: 'Hero-First 3/4-right Sister Seraphina external beating heart habit torso',
+      arms: 'Hero-First 3/4-right Sister Seraphina blood-syringe lancet and ruby chalice arms',
+      legs: 'Hero-First 3/4-right Sister Seraphina stitched crimson-and-black Naga lower body',
+    },
+  },
+
+  // 14. Subjekt Nr. 09 Goliath-Naht (Biohack #6)
+  {
+    archetypeId: 'fleischamalgam',
+    raceSlug: 'biohacked',
+    archetypeName: 'Subjekt 09 Goliath-Naht',
+    namePrefix: 'Herzschlag',
+    nameNoun: 'Goliath',
+    race: RaceId.Biohacked,
+    baseStars: 4,
+    stats: {
+      hp: 482,
+      atk: 71,
+      def: 47,
+      spd: 27,
+      critRate: 17,
+      headPower: 44,
+      armsPower: 55,
+    },
+    partNames: {
+      head: 'Eisenband-Kolosshaupt',
+      torso: 'Bernsteinherz-Reanimationsbrust',
+      arms: 'Defibrillator-Kriegshammer & Kettenanker',
+      legs: 'Vernähte Kupferplatten-Kolossstiefel',
+    },
+    skillHead: 'Hochspannungs-Stirnbolzen',
+    headSummary: 'Schockwelle aus den Halsbolzen bricht gegnerische Rüstung',
+    headExtra: { defBreakTurns: 2 },
+    passiveTorso: 'Glühende Herzkammer',
+    passiveSummary: 'Pumpt Reanimations-Energie durch den vernähten Kolosskörper',
+    passiveType: 'mutagen_surge',
+    passiveValue: 35,
+    skillArms: 'Defibrillator-Donnerschlag',
+    armsSummary: 'Entlädt einen gewaltigen Kupferhammer-Blitzschlag auf alle Gegner',
+    armsExtra: { aoe: true, selfShield: 30 },
+    traitLegs: 'Eiserner Laborstand',
+    materialIdentity:
+      'reanimated Frankenstein colossus with iron skull-band, jaw plate, compact riveted neck collar, glowing amber glass heart chamber, sparking copper defibrillator war-hammer, chain anchor, and heavy stitched boots',
+    visuals: {
+      head: 'Hero-First 3/4-right Subject 09 Goliath iron-banded Frankenstein colossus head',
+      torso: 'Hero-First 3/4-right Subject 09 Goliath glowing amber heart-chamber stitched torso',
+      arms: 'Hero-First 3/4-right Subject 09 Goliath sparking copper war-hammer and chain-anchor arms',
+      legs: 'Hero-First 3/4-right Subject 09 Goliath heavy stitched copper-plated boots',
+    },
+  },
+
+  // 15. Okulus-Sieben (Biohack #7)
+  {
+    archetypeId: 'vielaugenhomunkulus',
+    raceSlug: 'biohacked',
+    archetypeName: 'Okulus-Sieben',
+    namePrefix: 'Kurator',
+    nameNoun: 'Okulus',
+    race: RaceId.Biohacked,
+    baseStars: 5,
+    stats: {
+      hp: 448,
+      atk: 70,
+      def: 44,
+      spd: 34,
+      critRate: 23,
+      headPower: 47,
+      armsPower: 52,
+    },
+    partNames: {
+      head: 'Siebenaugen-Astrolabiumkugel',
+      torso: 'Grünspan-Augenlinsen-Kuratorkürass',
+      arms: 'Smaragdprisma-Zangenstab & Präparatbund',
+      legs: 'Vernähter Tiefsee-Oktopusmantel',
+    },
+    skillHead: 'Allsehender Siebenfachfokus',
+    headSummary: 'Sieben goldene Augen analysieren jede Schwachstelle gleichzeitig',
+    headExtra: { defBreakTurns: 2, speedBoostTurns: 1 },
+    passiveTorso: 'Lebende Kuratorlinsen',
+    passiveSummary: '+26 % präzise Gegenangriffs-Reaktion durch Rundumsicht',
+    passiveType: 'counter_haste',
+    passiveValue: 26,
+    skillArms: 'Prismazangen-Extraktion',
+    armsSummary: 'Bricht Energie aus dem Smaragdkristall über die gesamte Feindreihe',
+    armsExtra: { aoe: true, dotDamage: 19, dotTurns: 2 },
+    traitLegs: 'Achtarmiger Präparatorengriff',
+    materialIdentity:
+      'seven-eyed brass astrolabe glass globe curator with verdigris-bronze and burgundy velvet three-eye-lens cuirass, emerald prism forceps staff, specimen-jar keyring, and fully inked stitched octopus tentacles',
+    visuals: {
+      head: 'Hero-First 3/4-right Okulus-Sieben seven-eyed brass astrolabe globe head',
+      torso: 'Hero-First 3/4-right Okulus-Sieben verdigris-and-burgundy three-eye curator cuirass',
+      arms: 'Hero-First 3/4-right Okulus-Sieben emerald crystal forceps-staff and specimen keyring arms',
+      legs: 'Hero-First 3/4-right Okulus-Sieben stitched deep-teal octopus tentacles lower body',
+    },
+  },
+
+  // 16. Zerberus-Galle (Biohack #8)
+  {
+    archetypeId: 'stimmberserker',
+    raceSlug: 'biohacked',
+    archetypeName: 'Zerberus-Galle',
+    namePrefix: 'Reißwolf',
+    nameNoun: 'Zerberus',
+    race: RaceId.Biohacked,
+    baseStars: 4,
+    stats: {
+      hp: 454,
+      atk: 75,
+      def: 40,
+      spd: 39,
+      critRate: 25,
+      headPower: 46,
+      armsPower: 56,
+    },
+    partNames: {
+      head: 'Maulkorb-Serumwolfshaupt',
+      torso: 'Rote-Phiolen-Zwangsbandagen',
+      arms: 'Chirurgen-Schlachterglefe & Schlosskette',
+      legs: 'Vernähter Reißwolf-Zentaurenleib',
+    },
+    skillHead: 'Überdosierter Blutrauschbiss',
+    headSummary: 'Rotes Kampfserum sprengt jede Zurückhaltung und zerreißt Deckung',
+    headExtra: { defBreakTurns: 2, speedBoostTurns: 1 },
+    passiveTorso: 'Adrenalin-Rückenphiolen',
+    passiveSummary: '+30 % gnadenloser Exekutions-Schaden gegen verwundete Beute',
+    passiveType: 'ember_exec',
+    passiveValue: 30,
+    skillArms: 'Knochenglefen-Amputation',
+    armsSummary: 'Weit ausgreifender Hieb der gezackten Chirurgen-Schlachterglefe',
+    armsExtra: { aoe: true, dotDamage: 20, dotTurns: 2 },
+    traitLegs: 'Skalpellschweif-Hetzen',
+    materialIdentity:
+      'unchained biopunk werewolf-centaur experiment with iron muzzle, red serum tubes, bandaged torso with three crimson dorsal vials, long jagged surgical butcher-glaive, padlock chain, and 4-legged stitched wolf body',
+    visuals: {
+      head: 'Hero-First 3/4-right Zerberus-Galle muzzled red-serum werewolf head',
+      torso: 'Hero-First 3/4-right Zerberus-Galle sleeveless bandaged torso with crimson vials',
+      arms: 'Hero-First 3/4-right Zerberus-Galle surgical butcher-glaive and padlock-chain arms',
+      legs: 'Hero-First 3/4-right Zerberus-Galle 4-legged stitched wolf centaur lower body',
+    },
+  },
+
+  // ==========================================================================
+  // VORHUT-HELDEN DER WEITEREN FRAKTIONEN (RIG-V7 HIDPI WEBP UPGRADED)
+  // ==========================================================================
+
+  // 17. Käpt'n Barnaby (Aquatisch #1)
   {
     archetypeId: 'tiefseeanglerfisch',
     raceSlug: 'aquatisch',
@@ -230,16 +873,16 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     armsExtra: { selfHeal: 26 },
     traitLegs: 'Riffbrecher-Bestienlauf',
     materialIdentity:
-      'abyssal anglerfish corsair captain with barnacle tricorn hat, glowing lure, coral epaulettes, anchor belt, harpoon cannon, crab claw, and shark-beast body',
+      'abyssal anglerfish corsair captain with barnacle tricorn hat, glowing lure, coral epaulettes, anchor belt, harpoon cannon, outward crab claw, and shark-beast body',
     visuals: {
       head: "Hero-First 3/4-right Captain Barnaby anglerfish tricorn corsair head",
       torso: "Hero-First 3/4-right Captain Barnaby coral-encrusted naval coat torso",
-      arms: "Hero-First 3/4-right Captain Barnaby harpoon launcher and giant crab-pincer arms",
+      arms: "Hero-First 3/4-right Captain Barnaby separated harpoon launcher and outward giant crab-pincer arms",
       legs: "Hero-First 3/4-right Captain Barnaby abyssal shark-quadruped lower body",
     },
   },
 
-  // 4. Astraea (Himmlisch)
+  // 18. Astraea (Himmlisch #1)
   {
     archetypeId: 'alabastereinhorn',
     raceSlug: 'himmlisch',
@@ -284,7 +927,7 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     },
   },
 
-  // 5. Marquis Malakor (Dämonisch)
+  // 19. Marquis Malakor (Dämonisch #1)
   {
     archetypeId: 'scharlachmarquis',
     raceSlug: 'daemonisch',
@@ -329,7 +972,7 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     },
   },
 
-  // 6. Großfürst Igniszar (Drakonisch)
+  // 20. Großfürst Igniszar (Drakonisch #1)
   {
     archetypeId: 'wyverndrache',
     raceSlug: 'drakonisch',
@@ -374,7 +1017,7 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     },
   },
 
-  // 7. Erz-Prälat Vesperon (Untot)
+  // 21. Erz-Prälat Vesperon (Untot #1)
   {
     archetypeId: 'phylakteriumlich',
     raceSlug: 'untot',
@@ -419,7 +1062,7 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     },
   },
 
-  // 8. Kaiserin Vespira (Insektoid)
+  // 22. Kaiserin Vespira (Insektoid #1)
   {
     archetypeId: 'gottesanbeterin',
     raceSlug: 'insekt',
@@ -466,7 +1109,7 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
 ];
 
 // ============================================================================
-// DERIVED HERO-FIRST CATALOG (8 HEROES = 32 PULLABLE PARTS) & FAST LOOKUP MAPS
+// DERIVED HERO-FIRST CATALOG (22 HEROES = 88 PULLABLE PARTS) & FAST LOOKUP MAPS
 // ============================================================================
 
 export const UR_CHARACTERS_BY_ID: ReadonlyMap<string, UrCharacterBlueprint> =

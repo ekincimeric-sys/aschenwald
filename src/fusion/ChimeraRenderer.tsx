@@ -6,11 +6,12 @@ import {
   ChimeraFacingDirection,
   ChimeraShaderOverlay,
   CHIMERA_LAYER_SLOTS,
-  computePure1to1DomLayers,
+  computePure1to1StagePresentation,
   FUSION_CANVAS_SIZE,
   getDecodedPartSpriteSync,
   LoadedPartSprite,
   preloadPartSprite,
+  Pure1to1DomLayer,
 } from './localFusionRenderer';
 
 export interface ChimeraRendererProps {
@@ -22,7 +23,7 @@ export interface ChimeraRendererProps {
   includeBackdrop?: boolean;
   includeFrame?: boolean;
   variationSeed?: number;
-  /** Kept for prop compatibility; live Altar renders pure static 1:1 PNG layers without distortion */
+  /** Pure CSS/GPU socket-anchored idle breathing (0 Canvas-2D, default true) */
   animated?: boolean;
   /** 3/4 orientation: 'right' (player default) or 'left' (enemy mirrored via scaleX(-1)) */
   facing?: ChimeraFacingDirection;
@@ -37,11 +38,28 @@ export type ChimeraLayerCanvasProps = ChimeraRendererProps;
 
 const MISSING_ZONE_ORDER: readonly BodyZoneId[] = ['legs', 'arms', 'torso', 'head'];
 
+const LAYER_GPU_DEPTH_FILTERS: Record<Pure1to1DomLayer['id'], string> = {
+  arm_back: 'brightness(0.88) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.46))',
+  lower_body: 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.48))',
+  torso: 'drop-shadow(0 5px 7px rgba(0, 0, 0, 0.52))',
+  head: 'drop-shadow(0 4px 5px rgba(0, 0, 0, 0.48))',
+  arm_front: 'drop-shadow(0 5px 7px rgba(0, 0, 0, 0.54))',
+};
+
+const LAYER_IDLE_CLASS: Record<Pure1to1DomLayer['id'], string> = {
+  arm_back: 'ashfall-idle-arm-back',
+  lower_body: '',
+  torso: 'ashfall-idle-torso',
+  head: 'ashfall-idle-head',
+  arm_front: 'ashfall-idle-arm-front',
+};
+
 /**
- * Pure 1:1 PNG-Layer Ashfall Hero Renderer (`ChimeraRenderer`):
- * Stacks the 5 transparent PNG cutouts (`1_arm_back` -> `2_lower_body` -> `3_torso` -> `4_head` -> `5_arm_front`)
- * directly as unadulterated `<img>` layers using Rig-v6 anchor coordinates —
- * ZERO Canvas-2D filters, ZERO blend effects, ZERO procedural drawing, ZERO live distortions!
+ * Pure HiDPI WebP Ashfall Hero Renderer (`ChimeraRenderer` Rig-v7):
+ * - Stacks the 5 transparent 1024x1024 HiDPI WebP cutouts (`1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front`)
+ *   directly as unadulterated `<img>` layers — ZERO Canvas-2D drawing!
+ * - Subtle dark radial spotlight (`#1e232d` -> `#07080b`), CSS ground shadow oval, GPU `drop-shadow` + `brightness(0.88)`
+ *   depth separation on `arm_back`, and calm socket-anchored CSS/GPU idle breathing (`3.8s` cycle).
  */
 export function ChimeraRenderer({
   partIds,
@@ -50,6 +68,7 @@ export function ChimeraRenderer({
   hasHighSetBonus = false,
   includeBackdrop = true,
   includeFrame = true,
+  animated = true,
   facing = 'right',
   className = '',
   ariaLabel = 'Ashfall 5-Ebenen-3/4-Helden-Vorschau',
@@ -105,7 +124,7 @@ export function ChimeraRenderer({
       : null,
   };
 
-  const domLayers = computePure1to1DomLayers(sprites);
+  const { layers: domLayers, groundShadow } = computePure1to1StagePresentation(sprites);
 
   const handleClick = useCallback(
     (e: MouseEvent<HTMLDivElement>) => {
@@ -144,32 +163,62 @@ export function ChimeraRenderer({
       onClick={onSelectZone ? handleClick : undefined}
       data-testid="pure-png-layer-stage"
       className={`relative aspect-square overflow-hidden select-none ${
-        includeBackdrop ? 'bg-[#080a0f]' : 'bg-transparent'
+        includeBackdrop ? 'bg-[#07080b]' : 'bg-transparent'
       } ${className}`}
+      style={
+        includeBackdrop
+          ? {
+              background:
+                'radial-gradient(circle at 50% 48%, #1e232d 0%, #11151c 56%, #07080b 100%)',
+            }
+          : undefined
+      }
     >
-      {/* Pure 1:1 PNG Layer Stack (`1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front`) */}
+      {/* Pure 1:1 HiDPI WebP Layer Stack + Ground Shadow (`1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front`) */}
       <div
         className="pointer-events-none absolute inset-0"
         style={facing === 'left' ? { transform: 'scaleX(-1)' } : undefined}
       >
-        {domLayers.map((layer, idx) => (
-          <img
-            key={`${layer.id}-${layer.src}`}
-            src={layer.src}
-            alt=""
-            draggable={false}
-            data-layer={layer.id}
+        {groundShadow && (
+          <div
+            data-testid="chimera-ground-shadow"
             style={{
               position: 'absolute',
-              left: `${layer.leftPct.toFixed(3)}%`,
-              top: `${layer.topPct.toFixed(3)}%`,
-              width: `${layer.sizePct.toFixed(3)}%`,
-              height: `${layer.sizePct.toFixed(3)}%`,
-              maxWidth: 'none',
-              zIndex: idx + 1,
+              left: `${groundShadow.leftPct.toFixed(2)}%`,
+              top: `${groundShadow.topPct.toFixed(2)}%`,
+              width: `${groundShadow.widthPct.toFixed(2)}%`,
+              height: `${groundShadow.heightPct.toFixed(2)}%`,
+              background: `radial-gradient(ellipse at center, rgba(0, 0, 0, ${groundShadow.opacity}) 0%, rgba(0, 0, 0, ${(groundShadow.opacity * 0.46).toFixed(2)}) 52%, rgba(0, 0, 0, 0) 76%)`,
+              zIndex: 0,
             }}
           />
-        ))}
+        )}
+
+        {domLayers.map((layer, idx) => {
+          const idleCls = animated ? LAYER_IDLE_CLASS[layer.id] : '';
+          return (
+            <img
+              key={`${layer.id}-${layer.src}`}
+              src={layer.src}
+              alt=""
+              draggable={false}
+              decoding="async"
+              data-layer={layer.id}
+              className={idleCls || undefined}
+              style={{
+                position: 'absolute',
+                left: `${layer.leftPct.toFixed(3)}%`,
+                top: `${layer.topPct.toFixed(3)}%`,
+                width: `${layer.sizePct.toFixed(3)}%`,
+                height: `${layer.sizePct.toFixed(3)}%`,
+                maxWidth: 'none',
+                zIndex: idx + 1,
+                filter: LAYER_GPU_DEPTH_FILTERS[layer.id],
+                transformOrigin: `${layer.originXPct.toFixed(2)}% ${layer.originYPct.toFixed(2)}%`,
+              }}
+            />
+          );
+        })}
       </div>
 
       {/* Empty-slot text placeholders only when a slot is unequipped */}
@@ -197,7 +246,7 @@ export function ChimeraRenderer({
         );
       })}
 
-      {/* Ornate border frame (CSS border only, zero pixel manipulation over the PNGs) */}
+      {/* Ornate border frame (CSS border only, zero pixel manipulation over the WebPs) */}
       {includeFrame && (
         <div
           className={`pointer-events-none absolute inset-[6px] border-2 ${

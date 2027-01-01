@@ -43,6 +43,7 @@ import {
   getCachedChimeraImageUrl,
   getCachedPartCount,
   getCachedPartImageUrl,
+  getCachedPartThumbnailUrl,
   getKnockoutPoolStats,
   getUnusedOwnedPartsStats,
   importFullArchiveFromJsonFile,
@@ -268,7 +269,7 @@ export function KreaturenSchmiedeModal({
       if (def.zone !== activeZone) continue;
       const owned = ownedParts[def.partId];
       if (!owned?.unlocked) continue;
-      const thumbUrl = getCachedPartImageUrl(def.partId);
+      const thumbUrl = getCachedPartThumbnailUrl(def.partId);
       if (!thumbUrl) continue;
       out.push({
         partId: def.partId,
@@ -1446,11 +1447,11 @@ export function KreaturenSchmiedeModal({
           >
             <span className="inline-flex items-center gap-1.5 border border-[#6ee7b7]/75 bg-[#0f261f] px-2.5 py-1 font-mono text-[10px] font-bold tracking-wide text-[#6ee7b7] shadow-sm">
               <Sparkles className="h-3 w-3 shrink-0 text-[#34d399]" />
-              <span>ALTAR · RIG-V6.5 REINE 1:1 PNG-EBENEN · 0 API-CALLS</span>
+              <span>ALTAR · RIG-V7 HIDPI WEBP-EBENEN · 0 API-CALLS</span>
             </span>
           </div>
 
-          {/* (b) GROSSE, FREIE LIVE-VORSCHAU-BÜHNE (REINE 1:1 PNG-EBENEN OHNE FILTER!) */}
+          {/* (b) GROSSE, FREIE LIVE-VORSCHAU-BÜHNE (HIDPI WEBP-EBENEN + CSS SPOTLIGHT) */}
           <section
             data-testid="forge-preview-stage"
             aria-label="Live-Vorschau der zusammengesetzten Chimäre am Altar"
@@ -1581,7 +1582,7 @@ export function KreaturenSchmiedeModal({
               const partId = equipped[zone];
               const def = partId ? BASE_PARTS_BY_ID.get(partId) : undefined;
               const owned = partId ? ownedParts[partId] : undefined;
-              const thumbUrl = partId ? getCachedPartImageUrl(partId) : null;
+              const thumbUrl = partId ? getCachedPartThumbnailUrl(partId) : null;
               const isSelected = activeZone === zone;
               const raceCode = def
                 ? (RACE_FRAME_THEMES[def.race]?.shortCode ?? def.race)
@@ -2084,7 +2085,7 @@ export function KreaturenSchmiedeModal({
             <div className="mt-2.5 grid flex-1 grid-cols-2 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-3">
               {filteredWishlistCatalog.map((part) => {
                 const wished = wishlistSet.has(part.partId);
-                const cachedThumb = getCachedPartImageUrl(part.partId);
+                const cachedThumb = getCachedPartThumbnailUrl(part.partId);
                 const owned = ownedParts[part.partId];
                 const displayStars = owned?.stars ?? part.baseStars;
                 return (
@@ -2153,14 +2154,14 @@ export function KreaturenSchmiedeModal({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Sanctum-Archiv, Hero-First PNG-Ebenen und Backup"
+          aria-label="Sanctum-Archiv, Hero-First HiDPI WebP-Ebenen und Backup"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-xs sm:p-4"
         >
           <div className="flex max-h-[92dvh] w-full max-w-lg flex-col border-2 border-[#a68750] bg-[#11171c] p-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#7d643d]/50 pb-2.5">
               <div>
                 <h2 className="font-display text-sm font-bold text-[#ebd096]">
-                  Sanctum-Archiv &amp; Rig-v6.5 (Reine 1:1 PNGs)
+                  Sanctum-Archiv &amp; Rig-v7 (1024×1024 HiDPI WebP)
                 </h2>
                 <p className="mt-0.5 font-mono text-[10.5px] text-[#b9a47e]">
                   Hero-First-Assets: {cacheStatus.cachedCount}/
@@ -2195,15 +2196,15 @@ export function KreaturenSchmiedeModal({
                     Hero-First-Archiv ({knockoutStats.totalCatalogGlobal} Teile · 0 API-Calls)
                   </h3>
                   <span className="border border-[#34d399]/60 bg-[#11261f] px-2 py-0.5 font-mono text-[9.5px] font-bold text-[#6ee7b7]">
-                    512×512 1:1 PNG
+                    1024×1024 WEBP + 160px THUMB
                   </span>
                 </div>
 
                 <p className="mt-1 text-[10.5px] leading-snug text-[#b9a47e]">
                   Alle {knockoutStats.totalCatalogGlobal} Nano-Banana-Bauteile aus{' '}
                   <code className="text-[#ebd096]">public/assets/parts/</code>{' '}
-                  werden über Rig-v6.5 unverfälscht als reine 1:1-PNG-Ebenen am
-                  Altar zusammengesetzt — ohne Canvas-Filter und ohne API-Kosten.
+                  werden über Rig-v7 in voller HiDPI-Auflösung als scharfe WebP-Ebenen am
+                  Altar zusammengesetzt — ohne Canvas-2D und ohne API-Kosten.
                 </p>
 
                 <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -2280,7 +2281,7 @@ export function KreaturenSchmiedeModal({
                         Alle erweckten Kreaturen und Bestände zurücksetzen und
                         frisch mit{' '}
                         <strong className="text-[#fde68a]">
-                          60 Schriftrollen
+                          120 Schriftrollen
                         </strong>{' '}
                         starten?
                       </p>

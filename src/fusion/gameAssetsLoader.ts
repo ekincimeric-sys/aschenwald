@@ -92,8 +92,8 @@ export type RenderLayer5Id =
   | 'head'
   | 'arm_front';
 
-/** Version tag for Ashfall Hero-First Pure 1:1 PNG Live Catalog (8 Nano-Banana Heroes = 32 Parts, 0 Canvas). */
-export const PART_SPRITE_ASSET_VERSION = 'ashfall-hero-first-8only-live-v3';
+/** Version tag for Ashfall Hero-First Rig-v7 Crisp HiDPI WebP Catalog (1024x1024 WebP + 160x160 Thumbnails, 0 Canvas). */
+export const PART_SPRITE_ASSET_VERSION = 'ashfall-hero-first-rigv7-crisp-webp-22heroes-v2';
 
 export const MASTER_RIG_V2_COMPLETE_ARCHETYPES: ReadonlySet<string> = new Set(
   Object.keys(rigSockets34Config.active5LayerArchetypes)
@@ -125,7 +125,7 @@ function zoneToDefaultLayer5(zone: BodyZoneId): RenderLayer5Id {
 }
 
 /**
- * Resolves the exact Nano-Banana Rig-v6.5 5-layer 3/4-Right PNG URL
+ * Resolves the full-resolution 1024x1024 HiDPI Nano-Banana Rig-v7 5-layer 3/4-Right WebP URL
  * (`arm_back`, `lower_body`, `torso`, `head`, `arm_front`) with ZERO procedural SVG/Canvas fallbacks.
  */
 export function getBundled5LayerAssetUrl(
@@ -136,13 +136,13 @@ export function getBundled5LayerAssetUrl(
   if (!parsed || !MASTER_RIG_V2_COMPLETE_ARCHETYPES.has(parsed.archetypeId)) {
     return '';
   }
-  const fileName = `part_${parsed.raceSlug}_${layer}_${parsed.archetypeId}.png`;
+  const fileName = `part_${parsed.raceSlug}_${layer}_${parsed.archetypeId}.webp`;
   const basePath = resolvePublicAssetUrl(`assets/parts/${fileName}`);
   return `${basePath}?v=${PART_SPRITE_ASSET_VERSION}`;
 }
 
 /**
- * Returns the static local Nano-Banana PNG URL in `public/assets/parts/` for the 4 UI slot cards
+ * Returns the full-resolution 1024x1024 HiDPI WebP URL in `public/assets/parts/` for Altar & Bestiary
  * (`head` -> `head`, `torso` -> `torso`, `arms` -> `arm_front`, `legs` -> `lower_body`).
  */
 export function getBundledPartAssetUrl(partId: string): string {
@@ -152,6 +152,21 @@ export function getBundledPartAssetUrl(partId: string): string {
   }
   const layer = zoneToDefaultLayer5(parsed.zone);
   return getBundled5LayerAssetUrl(partId, layer);
+}
+
+/**
+ * Returns the dedicated lightweight 160x160 WebP thumbnail URL (`_thumb.webp`) exclusively
+ * for small UI selection cards, slot buttons, pull reveal grids, and wishlist tiles.
+ */
+export function getBundledPartThumbnailUrl(partId: string): string {
+  const parsed = parseCanonicalPartId(partId);
+  if (!parsed || !MASTER_RIG_V2_COMPLETE_ARCHETYPES.has(parsed.archetypeId)) {
+    return '';
+  }
+  const layer = zoneToDefaultLayer5(parsed.zone);
+  const fileName = `part_${parsed.raceSlug}_${layer}_${parsed.archetypeId}_thumb.webp`;
+  const basePath = resolvePublicAssetUrl(`assets/parts/${fileName}`);
+  return `${basePath}?v=${PART_SPRITE_ASSET_VERSION}`;
 }
 
 export function getBundledCreatureAssetUrl(_uid: string): string | null {

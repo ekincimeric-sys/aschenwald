@@ -211,10 +211,70 @@
   animation: altarFlashPulse 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes ashfallIdleTorso {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+@keyframes ashfallIdleHead {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) rotate(-0.65deg);
+  }
+}
+
+@keyframes ashfallIdleArmFront {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes ashfallIdleArmBack {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -2.3px, 0) rotate(-1.35deg);
+  }
+}
+
+.ashfall-idle-torso {
+  animation: ashfallIdleTorso 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ashfall-idle-head {
+  animation: ashfallIdleHead 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ashfall-idle-arm-front {
+  animation: ashfallIdleArmFront 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ashfall-idle-arm-back {
+  animation: ashfallIdleArmBack 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rune-spin,
   .animate-rune-spin-reverse,
-  .animate-breathe {
+  .animate-breathe,
+  .ashfall-idle-torso,
+  .ashfall-idle-head,
+  .ashfall-idle-arm-front,
+  .ashfall-idle-arm-back {
     animation: none;
   }
 }
