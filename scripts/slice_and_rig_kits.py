@@ -326,6 +326,243 @@ def contiguous_segment_containing_x(
     return (int(best[0]), int(best[1]))
 
 
+TARGET_GOLDILOCKS_CRANIUM = 69.5
+ARTIST_NATURAL_HEAD_SCALE = 0.385
+MAX_BARE_SKULL_BALL_STAGE = 68.5
+
+
+def measure_true_collar_mount(torso_rgba: np.ndarray, waist_x: float) -> Tuple[Dict[str, float], bool]:
+    fg = torso_rgba[:, :, 3] > 80
+    ys, _ = np.where(fg)
+    y_min_all, y_max_all = int(ys.min()), int(ys.max())
+
+    r = torso_rgba[:, :, 0].astype(np.float32)
+    g = torso_rgba[:, :, 1].astype(np.float32)
+    b = torso_rgba[:, :, 2].astype(np.float32)
+    luma = 0.299 * r + 0.587 * g + 0.114 * b
+    chroma = np.maximum(np.maximum(np.abs(r - g), np.abs(g - b)), np.abs(r - b))
+
+    interior_fg = (
+        cv2.erode(fg.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))) > 0
+    )
+
+    k19 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))
+    eroded = cv2.erode(fg.astype(np.uint8), k19)
+    mid_y0 = int(y_min_all + 0.25 * (y_max_all - y_min_all))
+    mid_y1 = int(y_min_all + 0.62 * (y_max_all - y_min_all))
+    _, mxs = np.where(eroded[mid_y0:mid_y1, :] > 0)
+    chest_cx = float(0.5 * (np.percentile(mxs, 15) + np.percentile(mxs, 85))) if len(mxs) > 40 else waist_x
+    spine_cx = 0.55 * chest_cx + 0.45 * waist_x
+
+    col_tops: List[int] = []
+    for x in range(max(0, int(spine_cx - 16)), min(512, int(spine_cx + 17))):
+        cys = np.where(fg[:, x])[0]
+        if len(cys) > 0:
+            col_tops.append(int(cys.min()))
+    y_throat_top = float(np.percentile(col_tops, 85)) if col_tops else float(y_min_all)
+
+    outer_mids: List[float] = []
+    outer_ws: List[float] = []
+    for dy in range(5, 22, 2):
+        yy = min(511, int(round(y_throat_top + dy)))
+        seg = contiguous_segment_containing_x(fg[yy], spine_cx)
+        if seg:
+            sw = seg[1] - seg[0] + 1
+            if 52 <= sw <= 148:
+                outer_mids.append(0.5 * (seg[0] + seg[1]))
+                outer_ws.append(float(sw))
+
+    outer_cx = float(np.median(outer_mids)) if outer_mids else None
+    outer_w = float(np.median(outer_ws)) if outer_ws else None
+
+    ref_cx = outer_cx if outer_cx is not None else spine_cx
+    search_half_w = 58 if outer_w is None else int(min(66, 0.50 * outer_w))
+    sx0 = max(0, int(round(ref_cx - search_half_w)))
+    sx1 = min(512, int(round(ref_cx + search_half_w)) + 1)
+    sy0 = max(0, int(round(y_throat_top - 6)))
+    sy1 = min(512, int(round(y_throat_top + 86)))
+
+    sub_int = interior_fg[sy0:sy1, sx0:sx1]
+    sub_luma = luma[sy0:sy1, sx0:sx1]
+    sub_chroma = chroma[sy0:sy1, sx0:sx1]
+
+    seed_raw = sub_int & (sub_luma < 58.0) & (sub_chroma < 54.0)
+    seed_clean = cv2.morphologyEx(
+        seed_raw.astype(np.uint8),
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)),
+    )
+    nl_s, lab_s, st_s, _ = cv2.connectedComponentsWithStats(seed_clean, connectivity=8)
+    best_seed = None
+    best_sc = -1e9
+    local_ref_x = ref_cx - sx0
+    for cid in range(1, nl_s):
+        area = int(st_s[cid, cv2.CC_STAT_AREA])
+        cw = int(st_s[cid, cv2.CC_STAT_WIDTH])
+        ch = int(st_s[cid, cv2.CC_STAT_HEIGHT])
+        cx_l = float(st_s[cid, cv2.CC_STAT_LEFT]) + 0.5 * cw
+        cy_l = float(st_s[cid, cv2.CC_STAT_TOP]) + 0.5 * ch
+        if area >= 24 and cw >= 10 and ch >= 4:
+            sc = min(area, 650) - 7.5 * abs(cx_l - local_ref_x) - 4.0 * abs(cy_l - 22.0)
+            if sc > best_sc:
+                best_sc = sc
+                best_seed = lab_s == cid
+
+    used_fallback = False
+    if best_seed is not None:
+        sys_s, _ = np.where(best_seed)
+        seed_l_med = float(np.median(sub_luma[best_seed]))
+        l_cap = min(96.0, max(68.0, seed_l_med + 56.0))
+        y_cap = min(sub_int.shape[0], int(sys_s.max()) + 10)
+        grow_allow = np.zeros_like(sub_int)
+        grow_allow[:y_cap, :] = (
+            sub_int[:y_cap, :] & (sub_luma[:y_cap, :] < l_cap) & (sub_chroma[:y_cap, :] < 44.0)
+        )
+        grow_clean = cv2.morphologyEx(
+            grow_allow.astype(np.uint8),
+            cv2.MORPH_OPEN,
+            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)),
+        )
+        nl_g, lab_g, st_g, _ = cv2.connectedComponentsWithStats(grow_clean, connectivity=8)
+        comp = best_seed
+        for cid in range(1, nl_g):
+            c_g = lab_g == cid
+            if np.any(c_g & best_seed):
+                if st_g[cid, cv2.CC_STAT_HEIGHT] <= 78 and st_g[cid, cv2.CC_STAT_WIDTH] <= 104:
+                    comp = c_g
+                break
+
+        bys, bxs = np.where(comp)
+        hole_xl = float(sx0 + np.percentile(bxs, 2))
+        hole_xr = float(sx0 + np.percentile(bxs, 98))
+        hole_cx = 0.5 * (hole_xl + hole_xr)
+        hole_w = max(38.0, hole_xr - hole_xl + 4.0)
+        back_rim_y = float(sy0 + np.percentile(bys, 4))
+        front_lip_y = float(sy0 + np.percentile(bys, 98)) + 2.5
+        hole_cy = 0.5 * (back_rim_y + front_lip_y)
+    else:
+        used_fallback = True
+        hole_cx = ref_cx
+        hole_w = (0.68 * outer_w) if outer_w is not None else 60.0
+        back_rim_y = y_throat_top + 5.0
+        front_lip_y = y_throat_top + 24.0
+        hole_cy = 0.5 * (back_rim_y + front_lip_y)
+
+    outer_is_pure_collar = (
+        outer_cx is not None
+        and outer_w is not None
+        and outer_w <= 116.0
+        and len(outer_mids) >= 3
+        and float(np.std(outer_mids)) <= 3.2
+    )
+
+    if not used_fallback and (not outer_is_pure_collar or hole_w >= 46.0):
+        if outer_is_pure_collar and abs(hole_cx - outer_cx) <= 10.0:
+            final_cx = 0.72 * hole_cx + 0.28 * outer_cx
+            rim_w = outer_w
+        else:
+            final_cx = hole_cx
+            rim_w = max(hole_w + 14.0, outer_w if (outer_is_pure_collar and outer_w) else hole_w + 16.0)
+    elif outer_is_pure_collar:
+        final_cx = outer_cx
+        rim_w = outer_w
+        hole_w = min(rim_w - 10.0, max(hole_w, 0.70 * rim_w))
+    else:
+        final_cx = hole_cx
+        rim_w = hole_w + 16.0
+
+    hole_w = min(hole_w, rim_w - 8.0)
+    front_lip_y = max(front_lip_y, hole_cy + 8.0)
+    return {
+        "x": round(final_cx, 1),
+        "y": round(hole_cy, 1),
+        "backRimY": round(back_rim_y, 1),
+        "frontLipY": round(front_lip_y, 1),
+        "holeWidth": round(hole_w, 1),
+        "rimWidth": round(rim_w, 1),
+    }, used_fallback
+
+
+def extrude_material_matched_neck_plug(
+    rgba: np.ndarray,
+    y_src: int,
+    neck_xl: int,
+    neck_xr: int,
+    plug_depth: int = 34,
+    only_fill_transparent: bool = False,
+) -> float:
+    w_src = neck_xr - neck_xl + 1
+    if w_src < 14 or y_src < 4 or y_src >= 500:
+        return float(max(76, w_src))
+
+    rows_rgb = []
+    for yy in range(max(0, y_src - 6), y_src + 1):
+        seg_a = rgba[yy, neck_xl : neck_xr + 1, 3]
+        if (seg_a > 120).mean() >= 0.65:
+            row_c = rgba[yy, neck_xl : neck_xr + 1, :3].astype(np.float32)
+            row_l = float(np.median(0.299 * row_c[:, 0] + 0.587 * row_c[:, 1] + 0.114 * row_c[:, 2]))
+            if row_l >= 38.0:
+                rows_rgb.append(row_c)
+    if not rows_rgb:
+        for yy in range(max(0, y_src - 3), y_src + 1):
+            seg_a = rgba[yy, neck_xl : neck_xr + 1, 3]
+            if (seg_a > 120).mean() >= 0.65:
+                rows_rgb.append(rgba[yy, neck_xl : neck_xr + 1, :3].astype(np.float32))
+    if not rows_rgb:
+        return float(w_src)
+    strip_rgb = np.median(np.stack(rows_rgb, axis=0), axis=0)
+
+    ink_col = np.array([18.0, 14.0, 12.0], dtype=np.float32)
+    strip_rgb[:2] = np.minimum(strip_rgb[:2], ink_col * 1.35)
+    strip_rgb[-2:] = np.minimum(strip_rgb[-2:], ink_col * 1.35)
+
+    cx = 0.5 * (neck_xl + neck_xr)
+    target_base_w = min(142.0, max(float(w_src) * 1.22, 124.0))
+    curve_lift = min(8.0, 0.35 * plug_depth)
+
+    for dy in range(1, plug_depth + 1):
+        yy = y_src + dy
+        if yy >= 511:
+            break
+        v = dy / float(plug_depth)
+        flare_w = float(w_src) + (target_base_w - float(w_src)) * (v ** 0.85)
+        half_w = 0.5 * flare_w
+        x0 = max(2, int(round(cx - half_w)))
+        x1 = min(509, int(round(cx + half_w)))
+        if x1 <= x0 + 4:
+            continue
+
+        xs_row = np.arange(x0, x1 + 1, dtype=np.float32)
+        u_norm = (xs_row - cx) / max(1.0, half_w)
+        max_dy_at_x = (plug_depth - curve_lift) + curve_lift * np.sqrt(
+            np.maximum(0.0, 1.0 - u_norm * u_norm)
+        )
+        inside_curve = dy <= max_dy_at_x
+        if not np.any(inside_curve):
+            continue
+
+        src_idx = np.clip(np.round((u_norm * 0.5 + 0.5) * (w_src - 1)).astype(np.int32), 0, w_src - 1)
+        sampled = strip_rgb[src_idx].copy()
+
+        shade = 0.97 - 0.30 * (v ** 1.15)
+        sampled[:, 0] *= shade
+        sampled[:, 1] *= shade * 0.98
+        sampled[:, 2] *= shade * 0.95
+
+        bottom_ink = inside_curve & (dy >= max_dy_at_x - 2.0)
+        sampled[bottom_ink] = np.minimum(sampled[bottom_ink], ink_col * 1.25)
+
+        for idx_i, xx in enumerate(range(x0, x1 + 1)):
+            if not inside_curve[idx_i]:
+                continue
+            if only_fill_transparent and rgba[yy, xx, 3] > 140:
+                continue
+            rgba[yy, xx, :3] = np.clip(np.round(sampled[idx_i]), 0, 255).astype(np.uint8)
+            rgba[yy, xx, 3] = 255
+
+    return target_base_w
+
+
 def process_head_layer(
     raw_rgba: np.ndarray,
     orig_rgb: np.ndarray,
@@ -341,14 +578,16 @@ def process_head_layer(
     if len(ys) == 0:
         return rgba, {
             "neckPlugX": 256.0,
-            "neckPlugY": 380.0,
-            "stageScale": 0.36,
+            "neckPlugY": 388.0,
+            "neckBaseWidth": 110.0,
+            "stageScale": 0.365,
             "isFloating": False,
+            "drapingFront": False,
         }
 
     y_min, y_max = int(ys.min()), int(ys.max())
     span_h = max(1, y_max - y_min)
-    is_floating = arch_id in ("ophanimseraph", "glockenwaechter")
+    is_floating = arch_id == "ophanimseraph"
 
     r = rgba[:, :, 0].astype(np.float32)
     g = rgba[:, :, 1].astype(np.float32)
@@ -357,146 +596,214 @@ def process_head_layer(
     luma = 0.299 * r + 0.587 * g + 0.114 * b
 
     erased = np.zeros(fg.shape, dtype=bool)
-    neck_pivot_x = float(0.5 * (np.percentile(xs, 10) + np.percentile(xs, 90)))
+    mid_x_all = float(np.median(xs))
+    neck_pivot_x = float(0.5 * (np.percentile(xs, 15) + np.percentile(xs, 85)))
     neck_pivot_y = float(y_max - 14)
+    neck_base_w = 112.0
+    skull_bottom_y = y_max
+    has_draping_features = head_mode == "draping_front"
 
-    if head_mode == "draping_front":
-        y_search_top = int(y_min + 0.48 * span_h)
+    seg_rows: Dict[int, Tuple[int, int, int, float, float]] = {}
+    for y in range(int(y_min + 0.34 * span_h), y_max + 1):
+        seg = contiguous_segment_containing_x(fg[y], mid_x_all)
+        if not seg:
+            continue
+        s0, s1 = seg
+        rw = s1 - s0 + 1
+        if rw < 6:
+            continue
+        rc = float(np.median(chroma[y, s0 : s1 + 1]))
+        rl = float(np.median(luma[y, s0 : s1 + 1]))
+        seg_rows[y] = (s0, s1, rw, rc, rl)
+
+    bot_sample_ys = [y for y in range(max(y_min, y_max - 17), max(y_min, y_max - 3)) if y in seg_rows]
+    found_contiguous_peg = False
+    if head_mode != "draping_front" and len(bot_sample_ys) >= 5:
+        bot_ws = [seg_rows[y][2] for y in bot_sample_ys]
+        w_peg = float(np.median(bot_ws))
+        c_peg = float(np.median([seg_rows[y][3] for y in bot_sample_ys]))
+        l_peg = float(np.median([seg_rows[y][4] for y in bot_sample_ys]))
+        cx_peg = float(np.median([0.5 * (seg_rows[y][0] + seg_rows[y][1]) for y in bot_sample_ys]))
+        w_spread = float(np.percentile(bot_ws, 90) - np.percentile(bot_ws, 10))
+
+        if 20.0 <= w_peg <= 88.0 and c_peg < 41.0 and l_peg < 145.0 and w_spread <= 22.0:
+            y_junction = y_max - 10
+            for y in range(y_max - 6, int(y_min + 0.36 * span_h), -1):
+                seg_p = contiguous_segment_containing_x(fg[y], cx_peg)
+                if not seg_p:
+                    break
+                x0, x1 = seg_p
+                rw = x1 - x0 + 1
+                rc = float(np.median(chroma[y, x0 : x1 + 1]))
+                rl = float(np.median(luma[y, x0 : x1 + 1]))
+                rcx = 0.5 * (x0 + x1)
+                if (
+                    rw > max(w_peg * 1.22 + 6.0, w_peg + 13.0)
+                    or rc > 42.0
+                    or rl > 152.0
+                    or abs(rcx - cx_peg) > 18.0
+                ):
+                    y_junction = y
+                    break
+                y_junction = y
+
+            if y_max - y_junction >= 9:
+                found_contiguous_peg = True
+                skull_bottom_y = y_junction
+
+                side_pixels_preserved = 0
+                for y in range(y_junction + 1, y_max + 1):
+                    seg_p = contiguous_segment_containing_x(fg[y], cx_peg)
+                    if seg_p:
+                        p0, p1 = seg_p
+                        if (p1 - p0 + 1) <= w_peg * 1.35 + 10:
+                            erased[y, max(0, p0 - 2) : min(512, p1 + 3)] |= fg[
+                                y, max(0, p0 - 2) : min(512, p1 + 3)
+                            ]
+                        else:
+                            c0 = max(0, int(round(cx_peg - 0.56 * w_peg)))
+                            c1 = min(512, int(round(cx_peg + 0.56 * w_peg)) + 1)
+                            erased[y, c0:c1] |= fg[y, c0:c1]
+                    rem_row = fg[y] & (~erased[y])
+                    side_pixels_preserved += int(rem_row.sum())
+
+                if side_pixels_preserved >= 80:
+                    has_draping_features = True
+
+                rgba[erased] = 0
+                bevel_cut_edge_to_dark_ink(rgba, erased)
+
+                y_src = max(y_min + 12, y_junction - 2)
+                real_seg = contiguous_segment_containing_x(rgba[y_src, :, 3] > 100, cx_peg)
+                y_upper = max(y_min + 12, y_junction - 9)
+                upper_seg = contiguous_segment_containing_x(rgba[y_upper, :, 3] > 100, cx_peg)
+
+                if real_seg:
+                    n_xl, n_xr = real_seg
+                    real_w = float(n_xr - n_xl + 1)
+                    real_mid = 0.5 * (n_xl + n_xr)
+                else:
+                    real_w = w_peg * 1.45
+                    real_mid = cx_peg
+                    n_xl = int(round(real_mid - 0.5 * real_w))
+                    n_xr = int(round(real_mid + 0.5 * real_w))
+
+                if upper_seg and (upper_seg[1] - upper_seg[0] + 1) <= 136:
+                    upper_mid = 0.5 * (upper_seg[0] + upper_seg[1])
+                    neck_pivot_x = 0.55 * real_mid + 0.45 * upper_mid
+                else:
+                    neck_pivot_x = real_mid
+
+                if is_floating:
+                    neck_pivot_y = float(y_junction)
+                    neck_base_w = round(real_w, 1)
+                elif arch_id == "glockenwaechter":
+                    neck_pivot_y = float(y_junction - 5)
+                    neck_base_w = round(real_w, 1)
+                else:
+                    if real_w > 128.0:
+                        target_nw = min(real_w, max(88.0, w_peg * 1.58))
+                        ex_xl = int(round(neck_pivot_x - 0.5 * target_nw))
+                        ex_xr = int(round(neck_pivot_x + 0.5 * target_nw))
+                    elif real_w < 72.0:
+                        target_nw = min(84.0, max(real_w * 1.18, w_peg * 1.36))
+                        ex_xl = max(2, int(round(neck_pivot_x - 0.5 * target_nw)))
+                        ex_xr = min(509, int(round(neck_pivot_x + 0.5 * target_nw)))
+                    else:
+                        ex_xl, ex_xr = n_xl, n_xr
+
+                    plug_d = 17 if has_draping_features else 34
+                    plug_base_w = extrude_material_matched_neck_plug(
+                        rgba,
+                        y_src,
+                        ex_xl,
+                        ex_xr,
+                        plug_depth=plug_d,
+                        only_fill_transparent=has_draping_features,
+                    )
+                    neck_base_w = round(plug_base_w, 1)
+
+                    if upper_seg and (upper_seg[1] - upper_seg[0] + 1) < w_peg * 1.70:
+                        neck_pivot_y = float(y_junction - 5)
+                    else:
+                        neck_pivot_y = float(y_junction + 1)
+
+    if not found_contiguous_peg:
+        has_draping_features = True
+        y_search_top = int(y_min + 0.46 * span_h)
         peg_runs: List[Tuple[int, int, int]] = []
         for y in range(y_search_top, y_max + 1):
             row_fg = fg[y]
             if not np.any(row_fg):
                 continue
-            is_gray_cyl = row_fg & (chroma[y] < 27.0) & (luma[y] < 142.0)
+            is_gray_cyl = row_fg & (chroma[y] < 29.0) & (luma[y] < 142.0)
             padded = np.concatenate([[0], is_gray_cyl.astype(np.uint8), [0]])
             starts = np.where((padded[1:] == 1) & (padded[:-1] == 0))[0]
             ends = np.where((padded[1:] == 0) & (padded[:-1] == 1))[0] - 1
             for s, e in zip(starts, ends):
                 rw = e - s + 1
-                if 20 <= rw <= 72:
+                if 18 <= rw <= 78:
                     peg_runs.append((y, int(s), int(e)))
 
-        if len(peg_runs) >= 14:
+        if len(peg_runs) >= 10:
             cxs = np.array([0.5 * (s + e) for (_, s, e) in peg_runs])
             med_cx = float(np.median(cxs))
-            col_runs = [
-                (y, s, e) for (y, s, e) in peg_runs if abs(0.5 * (s + e) - med_cx) <= 26.0
-            ]
-            if len(col_runs) >= 12:
+            col_runs = [(y, s, e) for (y, s, e) in peg_runs if abs(0.5 * (s + e) - med_cx) <= 26.0]
+            if len(col_runs) >= 8:
                 ys_col = [r0[0] for r0 in col_runs]
                 y_peg_top = int(min(ys_col))
                 y_peg_bot = int(max(ys_col))
                 x0_med = int(np.percentile([r0[1] for r0 in col_runs], 10)) - 4
                 x1_med = int(np.percentile([r0[2] for r0 in col_runs], 90)) + 4
-                neck_pivot_x = float(0.5 * (x0_med + x1_med))
-                neck_pivot_y = float(y_peg_top + 2)
-                for y in range(y_peg_top + 6, min(512, y_peg_bot + 5)):
+
+                for y in range(y_peg_top, min(512, y_peg_bot + 5)):
                     sl = slice(max(0, x0_med), min(512, x1_med + 1))
-                    kill = fg[y, sl] & (chroma[y, sl] < 32.0) & (luma[y, sl] < 150.0)
+                    kill = fg[y, sl] & (chroma[y, sl] < 32.0) & (luma[y, sl] < 148.0)
                     kill_dil = (
-                        cv2.dilate(
-                            kill[None, :].astype(np.uint8), np.ones((1, 7), np.uint8)
-                        ).ravel()
+                        cv2.dilate(kill[None, :].astype(np.uint8), np.ones((1, 7), np.uint8)).ravel()
                         > 0
                     )
-                    kill_final = kill_dil & fg[y, sl] & (chroma[y, sl] < 36.0)
-                    erased[y, sl] |= kill_final
+                    erased[y, sl] |= kill_dil & fg[y, sl] & (chroma[y, sl] < 35.0)
                 rgba[erased] = 0
                 bevel_cut_edge_to_dark_ink(rgba, erased)
-    else:
-        row_bounds: Dict[int, Tuple[int, int, int, float, float]] = {}
-        for y in range(int(y_min + 0.35 * span_h), y_max + 1):
-            rxs = np.where(fg[y])[0]
-            if len(rxs) < 6:
-                continue
-            x0, x1 = int(rxs.min()), int(rxs.max())
-            rw = x1 - x0 + 1
-            rc = float(np.median(chroma[y, rxs]))
-            rl = float(np.median(luma[y, rxs]))
-            row_bounds[y] = (x0, x1, rw, rc, rl)
 
-        bot_sample_ys = [
-            y for y in range(max(y_min, y_max - 22), max(y_min, y_max - 5)) if y in row_bounds
-        ]
-        if len(bot_sample_ys) >= 5:
-            bot_ws = [row_bounds[y][2] for y in bot_sample_ys]
-            w_peg = float(np.median(bot_ws))
-            c_peg = float(np.median([row_bounds[y][3] for y in bot_sample_ys]))
-            l_peg = float(np.median([row_bounds[y][4] for y in bot_sample_ys]))
-            cx_peg = float(
-                np.median([0.5 * (row_bounds[y][0] + row_bounds[y][1]) for y in bot_sample_ys])
-            )
-            w_spread = float(np.percentile(bot_ws, 90) - np.percentile(bot_ws, 10))
+                y_src = max(y_min + 20, y_peg_top - 2)
+                seg_above = contiguous_segment_containing_x(
+                    rgba[y_src, :, 3] > 100, 0.5 * (x0_med + x1_med)
+                )
+                if seg_above:
+                    ex_xl = max(seg_above[0], x0_med - 10)
+                    ex_xr = min(seg_above[1], x1_med + 26)
+                    if ex_xr - ex_xl >= 26:
+                        extrude_material_matched_neck_plug(
+                            rgba, y_src, ex_xl, ex_xr, plug_depth=28, only_fill_transparent=True
+                        )
+                    skull_seg = contiguous_segment_containing_x(
+                        rgba[max(y_min + 15, y_peg_top - 24), :, 3] > 100, 0.5 * (x0_med + x1_med)
+                    )
+                    if skull_seg:
+                        skull_mid = 0.5 * (skull_seg[0] + skull_seg[1])
+                        peg_mid = 0.5 * (x0_med + x1_med)
+                        neck_pivot_x = 0.52 * peg_mid + 0.48 * skull_mid
+                    else:
+                        neck_pivot_x = 0.5 * (x0_med + x1_med) + 6.0
+                else:
+                    neck_pivot_x = 0.5 * (x0_med + x1_med) + 6.0
 
-            if w_peg <= 84.0 and c_peg < 32.0 and l_peg < 142.0 and w_spread <= 18.0:
-                y_junction = y_max - 10
-                for y in range(y_max - 8, int(y_min + 0.38 * span_h), -1):
-                    if y not in row_bounds:
-                        break
-                    x0, x1, rw, rc, rl = row_bounds[y]
-                    rcx = 0.5 * (x0 + x1)
-                    if (
-                        rw > max(w_peg * 1.23 + 7.0, w_peg + 14.0)
-                        or rc > 31.0
-                        or rl > 152.0
-                        or abs(rcx - cx_peg) > 18.0
-                    ):
-                        y_junction = y
-                        break
-                    y_junction = y
-
-                peg_h = y_max - y_junction
-                if peg_h >= 10:
-                    neck_pivot_x = cx_peg
-                    tab_base = 1.0 if is_floating else 10.0
-                    tab_arc = 1.5 if is_floating else 6.0
-                    for y in range(y_junction + 1, y_max + 1):
-                        dx_lim = max(12.0, 0.46 * w_peg)
-                        for x in range(
-                            max(0, int(cx_peg - dx_lim - 8)),
-                            min(512, int(cx_peg + dx_lim + 9)),
-                        ):
-                            if not fg[y, x]:
-                                continue
-                            norm_x = (x - cx_peg) / dx_lim
-                            curve_y = (y_junction + tab_base) + tab_arc * max(
-                                0.0, 1.0 - norm_x * norm_x
-                            )
-                            if y > curve_y or abs(norm_x) > 0.96:
-                                erased[y, x] = True
-                            elif not is_floating and y >= y_junction + 2:
-                                t_sh = min(1.0, (y - y_junction) / max(1.0, tab_base + tab_arc))
-                                mul = 0.42 * (1.0 - 0.58 * t_sh)
-                                rgba[y, x, 0] = int(rgba[y, x, 0] * mul)
-                                rgba[y, x, 1] = int(rgba[y, x, 1] * mul * 0.92)
-                                rgba[y, x, 2] = int(rgba[y, x, 2] * mul * 0.88)
-                    rgba[erased] = 0
-                    bevel_cut_edge_to_dark_ink(rgba, erased)
-
-                    upper_neck_y = y_junction + 1
-                    if (
-                        not is_floating
-                        and (y_junction - 12) in row_bounds
-                        and row_bounds[y_junction - 12][2] < w_peg * 1.72
-                    ):
-                        upper_neck_y = y_junction - 5
-                    neck_pivot_y = float(upper_neck_y)
-            else:
-                taper_y = max(y_min + int(0.55 * span_h), y_max - 18)
-                if taper_y in row_bounds:
-                    neck_pivot_x = 0.5 * (row_bounds[taper_y][0] + row_bounds[taper_y][1])
-                neck_pivot_y = float(taper_y)
+                neck_pivot_y = float(y_peg_top + 2)
+                neck_base_w = 122.0
+                skull_bottom_y = y_peg_top + 2
 
     fg_clean = (rgba[:, :, 3] > 80).astype(np.uint8)
     skull_region = fg_clean.copy()
-    skull_region[min(511, int(neck_pivot_y + 4)) :, :] = 0
+    skull_region[min(511, int(skull_bottom_y + 2)) :, :] = 0
 
     solid_skull = flood_filled_solid_mask(skull_region)
     dist_map = cv2.distanceTransform(solid_skull, cv2.DIST_L2, 5)
     d_ball = 2.0 * float(dist_map.max())
 
-    k25 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))
-    opened = cv2.morphologyEx(solid_skull, cv2.MORPH_OPEN, k25)
+    k23 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))
+    opened = cv2.morphologyEx(solid_skull, cv2.MORPH_OPEN, k23)
     oys, oxs = np.where(opened > 0)
     if len(oxs) < 50:
         oys, oxs = np.where(solid_skull > 0)
@@ -505,28 +812,38 @@ def process_head_layer(
         core_w = float(np.percentile(oxs, 96) - np.percentile(oxs, 4))
         core_h = float(np.percentile(oys, 96) - np.percentile(oys, 4))
     else:
-        core_w, core_h = max(80.0, d_ball), max(80.0, d_ball)
+        core_w, core_h = max(90.0, d_ball), max(90.0, d_ball)
 
-    cranium_metric = 0.56 * d_ball + 0.28 * core_w + 0.16 * core_h
-    stage_scale = TARGET_STAGE_CRANIUM_METRIC / max(95.0, cranium_metric)
+    cranium_metric = 0.54 * d_ball + 0.30 * core_w + 0.16 * core_h
+    s_cranium = TARGET_GOLDILOCKS_CRANIUM / max(105.0, cranium_metric)
+    stage_scale = 0.62 * s_cranium + 0.38 * ARTIST_NATURAL_HEAD_SCALE
 
+    sys_sk, sxs_sk = np.where(skull_region > 0)
     cys, cxs = np.where(fg_clean > 0)
-    if len(cxs) > 20:
-        full_w = float(cxs.max() - cxs.min() + 1)
-        above_neck_h = float(max(40.0, neck_pivot_y - float(cys.min())))
-        stage_scale = min(stage_scale, 118.0 / full_w, 128.0 / above_neck_h)
+    if len(sxs_sk) > 20:
+        full_w = float(sxs_sk.max() - sxs_sk.min() + 1)
+        above_neck_h = float(max(50.0, neck_pivot_y - float(sys_sk.min())))
 
-    stage_scale = float(np.clip(stage_scale, 0.22, 0.42))
+        ornament_ratio = full_w / max(60.0, d_ball)
+        if ornament_ratio < 1.38 and arch_id not in ("sporenpilz", "wuestenkaktus", "glockenwaechter"):
+            stage_scale = min(stage_scale, MAX_BARE_SKULL_BALL_STAGE / max(80.0, d_ball))
+
+        stage_scale = min(stage_scale, 168.0 / full_w, 160.0 / above_neck_h)
+
+        if full_w * 0.348 <= 176.0 and above_neck_h * 0.348 <= 168.0:
+            stage_scale = max(stage_scale, 0.348)
+
+    stage_scale = float(np.clip(stage_scale, 0.325, 0.425))
 
     if len(cxs) > 0:
         pad_scale = min(
             1.0,
-            456.0 / max(100.0, float(max(cxs.max() - cxs.min(), cys.max() - cys.min()))),
+            458.0 / max(100.0, float(max(cxs.max() - cxs.min() + 1, cys.max() - cys.min() + 1))),
         )
     else:
         pad_scale = 1.0
     tx = 256.0 - neck_pivot_x * pad_scale
-    ty = 396.0 - neck_pivot_y * pad_scale
+    ty = 384.0 - neck_pivot_y * pad_scale
     if len(cxs) > 0:
         if cys.min() * pad_scale + ty < 10:
             ty = 10.0 - cys.min() * pad_scale
@@ -540,24 +857,25 @@ def process_head_layer(
     warped = warp_rgba_to_512(rgba, pad_scale, pad_scale, tx, ty)
     final_pivot_x = round(neck_pivot_x * pad_scale + tx, 1)
     final_pivot_y = round(neck_pivot_y * pad_scale + ty, 1)
+    final_neck_w = round(neck_base_w * pad_scale, 1)
     final_stage_scale = round(stage_scale / pad_scale, 4)
+
     h_dw = round(512.0 * final_stage_scale)
-    seat_off = 2.0 if is_floating else 8.5
+    seat_off = 5.0 if is_floating else 8.5
 
     return warped, {
         "neckPlugX": final_pivot_x,
         "neckPlugY": final_pivot_y,
+        "neckBaseWidth": final_neck_w,
         "stageScale": final_stage_scale,
         "stageBox": {
             "dx": round(CANONICAL_COLLAR_STAGE_X - final_pivot_x * final_stage_scale),
-            "dy": round(
-                (CANONICAL_COLLAR_STAGE_Y + seat_off) - final_pivot_y * final_stage_scale
-            ),
+            "dy": round((CANONICAL_COLLAR_STAGE_Y + seat_off) - final_pivot_y * final_stage_scale),
             "dw": h_dw,
             "dh": h_dw,
         },
         "isFloating": is_floating,
-        "drapingFront": head_mode == "draping_front",
+        "drapingFront": has_draping_features,
     }
 
 
@@ -815,6 +1133,7 @@ def process_torso_layer(
             "y": w_collar_y,
             "width": round(collar_hole_w * pad_s, 1),
         },
+        "headMountSocket": measure_true_collar_mount(warped, w_waist_x)[0],
         "frontShoulderSocket": {
             "x": w_front_x,
             "y": w_front_y,

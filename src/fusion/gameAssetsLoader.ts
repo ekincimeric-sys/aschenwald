@@ -100,8 +100,8 @@ export type RenderLayer5Id =
   | 'head'
   | 'arm_front';
 
-/** Version tag for Ashfall Master-Rig v4 (5-Layer 3/4-Right dynamic socket-to-socket compositing). */
-export const PART_SPRITE_ASSET_VERSION = 'ashfall-5layer-34-v7-universal-rig';
+/** Version tag for Ashfall Master-Rig v5.1 (5-Layer 3/4-Right dynamic socket-to-socket compositing + centered Goldilocks heads). */
+export const PART_SPRITE_ASSET_VERSION = 'ashfall-5layer-34-v8-centered-heads';
 
 /**
  * Complete 5-Layer 3/4-Right archetypes registered in `rigSockets34Config.json`

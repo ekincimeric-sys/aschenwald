@@ -73,10 +73,20 @@ export interface LegRigConfig {
   isHovering?: boolean;
 }
 
+export interface TorsoHeadMountSocket34 {
+  x: number;
+  y: number;
+  backRimY: number;
+  frontLipY: number;
+  holeWidth: number;
+  rimWidth: number;
+}
+
 export interface TorsoSocketConfig34 {
   stageScale: number;
   stageBox?: StageBoxRect;
   neckCollarSocket: { x: number; y: number; width?: number };
+  headMountSocket?: TorsoHeadMountSocket34;
   frontShoulderSocket: { x: number; y: number; radius?: number };
   backShoulderSocket: { x: number; y: number };
   waistPlug: { x: number; seatY: number; tipY: number; width: number };
@@ -85,6 +95,7 @@ export interface TorsoSocketConfig34 {
 export interface HeadSocketConfig34 {
   neckPlugX: number;
   neckPlugY: number;
+  neckBaseWidth?: number;
   stageScale?: number;
   stageBox?: StageBoxRect;
   isFloating?: boolean;
@@ -340,7 +351,8 @@ function buildMasterRigPartCanvas(
   zone: BodyZoneId,
   legRigConfig?: LegRigConfig,
   partId?: string,
-  hasV4PegStrippedHead?: boolean
+  hasV4PegStrippedHead?: boolean,
+  headMountSocket?: TorsoHeadMountSocket34
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = FUSION_CANVAS_SIZE;
@@ -354,7 +366,53 @@ function buildMasterRigPartCanvas(
   ctx.drawImage(img, 0, 0, FUSION_CANVAS_SIZE, FUSION_CANVAS_SIZE);
 
   const slug = partId?.split('_').pop() ?? '';
-  if (
+  if (zone === 'torso' && headMountSocket) {
+    try {
+      const rx = Math.max(14, 0.5 * headMountSocket.holeWidth);
+      const ry = Math.max(
+        8,
+        0.52 * (headMountSocket.frontLipY - headMountSocket.backRimY)
+      );
+      const x0 = Math.max(0, Math.floor(headMountSocket.x - rx - 2));
+      const x1 = Math.min(
+        FUSION_CANVAS_SIZE - 1,
+        Math.ceil(headMountSocket.x + rx + 2)
+      );
+      const y0 = Math.max(0, Math.floor(headMountSocket.y - ry - 2));
+      const y1 = Math.min(
+        FUSION_CANVAS_SIZE - 1,
+        Math.ceil(headMountSocket.y + ry + 2)
+      );
+      if (x1 > x0 && y1 > y0) {
+        const bw = x1 - x0 + 1;
+        const bh = y1 - y0 + 1;
+        const imgData = ctx.getImageData(x0, y0, bw, bh);
+        const d = imgData.data;
+        let touched = false;
+        for (let yy = 0; yy < bh; yy++) {
+          const dyN = (y0 + yy - headMountSocket.y) / ry;
+          for (let xx = 0; xx < bw; xx++) {
+            const dxN = (x0 + xx - headMountSocket.x) / rx;
+            if (dxN * dxN + dyN * dyN > 1) continue;
+            const i = (yy * bw + xx) * 4;
+            if (d[i + 3] <= 200) continue;
+            const luma = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (luma < 48) {
+              d[i] = Math.round(0.35 * d[i] + 0.65 * 56);
+              d[i + 1] = Math.round(0.35 * d[i + 1] + 0.65 * 45);
+              d[i + 2] = Math.round(0.35 * d[i + 2] + 0.65 * 37);
+              touched = true;
+            }
+          }
+        }
+        if (touched) {
+          ctx.putImageData(imgData, x0, y0);
+        }
+      }
+    } catch {
+      // Ignore if pixel read is unavailable
+    }
+  } else if (
     zone === 'head' &&
     !hasV4PegStrippedHead &&
     !DRAPING_FRONT_HEAD_ARCHETYPES.has(slug)
@@ -732,6 +790,9 @@ export async function preloadPartSprite(
             stageScale: rawTorso.stageScale,
             stageBox: rawTorso.stageBox,
             neckCollarSocket: rawTorso.neckCollarSocket,
+            headMountSocket: (
+              rawTorso as { headMountSocket?: TorsoHeadMountSocket34 }
+            ).headMountSocket,
             frontShoulderSocket: rawTorso.frontShoulderSocket,
             backShoulderSocket: rawTorso.backShoulderSocket,
             waistPlug: rawTorso.waistPlug,
@@ -746,7 +807,8 @@ export async function preloadPartSprite(
       zone,
       legRigConfig,
       isFloatingHead ? `${partId}_floating` : partId,
-      hasV4PegStrippedHead
+      hasV4PegStrippedHead,
+      torsoSocketConfig?.headMountSocket
     );
     const stageBoxOverride =
       zone === 'head'
@@ -1267,6 +1329,13 @@ export function renderChimeraLayersToCanvas(
     x: CANONICAL_COLLAR_STAGE_X,
     y: CANONICAL_COLLAR_STAGE_Y,
   };
+  let headMountWorld = {
+    x: CANONICAL_COLLAR_STAGE_X,
+    y: CANONICAL_COLLAR_STAGE_Y,
+    backRimY: CANONICAL_COLLAR_STAGE_Y - 5.5,
+    frontLipY: CANONICAL_COLLAR_STAGE_Y + 6.5,
+    holeWidth: 42,
+  };
   let frontShoulderWorld = {
     x: rigSockets34Config.stageReceivers34.frontShoulder.x,
     y: rigSockets34Config.stageReceivers34.frontShoulder.y,
@@ -1296,6 +1365,25 @@ export function renderChimeraLayersToCanvas(
       x: tDx + equippedTorsoCfg.neckCollarSocket.x * ts,
       y: tDy + equippedTorsoCfg.neckCollarSocket.y * ts,
     };
+    const hm = equippedTorsoCfg.headMountSocket;
+    if (hm) {
+      headMountWorld = {
+        x: tDx + hm.x * ts,
+        y: tDy + hm.y * ts,
+        backRimY: tDy + hm.backRimY * ts,
+        frontLipY: tDy + hm.frontLipY * ts,
+        holeWidth: hm.holeWidth * ts,
+      };
+    } else {
+      const cw = (equippedTorsoCfg.neckCollarSocket.width ?? 82) * ts;
+      headMountWorld = {
+        x: collarWorld.x,
+        y: collarWorld.y,
+        backRimY: collarWorld.y - 5.5,
+        frontLipY: collarWorld.y + 6.5,
+        holeWidth: cw,
+      };
+    }
     frontShoulderWorld = {
       x: tDx + equippedTorsoCfg.frontShoulderSocket.x * ts,
       y: tDy + equippedTorsoCfg.frontShoulderSocket.y * ts,
@@ -1327,10 +1415,12 @@ export function renderChimeraLayersToCanvas(
       const hCfg = sprite.headSocketConfig;
       const hs = hCfg.stageScale!;
       const hDw = Math.round(FUSION_CANVAS_SIZE * hs);
-      const seatOffsetY = hCfg.isFloating ? 2 : 8.5;
+      const targetNeckWy = hCfg.isFloating
+        ? headMountWorld.frontLipY + 1.5
+        : Math.max(headMountWorld.backRimY + 2.0, headMountWorld.frontLipY - 6.5);
       box = {
-        dx: Math.round(collarWorld.x - hCfg.neckPlugX * hs),
-        dy: Math.round(collarWorld.y + seatOffsetY - hCfg.neckPlugY * hs),
+        dx: Math.round(headMountWorld.x - hCfg.neckPlugX * hs),
+        dy: Math.round(targetNeckWy - hCfg.neckPlugY * hs),
         dw: hDw,
         dh: hDw,
       };
@@ -1418,7 +1508,7 @@ export function renderChimeraLayersToCanvas(
   );
 
   if (cCtx && hasAnySprite) {
-    const comboKey = `v4|${placements.head?.sprite.partId ?? '-'}|${placements.torso?.sprite.partId ?? '-'}|${placements.arms?.sprite.partId ?? '-'}|${placements.legs?.sprite.partId ?? '-'}`;
+    const comboKey = `v5|${placements.head?.sprite.partId ?? '-'}|${placements.torso?.sprite.partId ?? '-'}|${placements.arms?.sprite.partId ?? '-'}|${placements.legs?.sprite.partId ?? '-'}`;
     let autoFit = autoFitCache.get(comboKey);
     if (!autoFit) {
       let minLeft = Infinity;
@@ -1585,35 +1675,71 @@ export function renderChimeraLayersToCanvas(
       drawLayer5(placements.legs);
     }
 
-    // Subtle interior neck socket shadow before drawing Torso & Head
-    if (placements.head && placements.torso && !placements.head.sprite.isFloatingHead) {
-      cCtx.save();
-      const neckPlug = cCtx.createRadialGradient(
-        collarWorld.x,
-        collarWorld.y + 6,
-        3,
-        collarWorld.x,
-        collarWorld.y + 6,
-        22
-      );
-      neckPlug.addColorStop(0, 'rgba(10, 7, 5, 0.94)');
-      neckPlug.addColorStop(0.65, 'rgba(12, 8, 6, 0.56)');
-      neckPlug.addColorStop(1, 'rgba(12, 8, 6, 0)');
-      cCtx.fillStyle = neckPlug;
-      cCtx.beginPath();
-      cCtx.ellipse(collarWorld.x, collarWorld.y + 6, 22, 13, 0, 0, Math.PI * 2);
-      cCtx.fill();
-      cCtx.restore();
-    }
-
     // LAYER 3: `3_torso` (3/4-right chest / harness / mantle)
     drawLayer5(placements.torso);
 
-    // LAYER 4: `4_head` (3/4-right head / mask / crown / optics / blossom)
-    if (placements.head && placements.torso && !placements.head.sprite.isFloatingHead) {
-      drawJointAmbientOcclusion(cCtx, collarWorld.x, collarWorld.y + 10, 32, 14, 0.44);
+    // LAYER 4: `4_head` (dead-center on `headMountWorld` with 2.5D curved front-collar-lip seating!)
+    if (placements.head && placements.torso) {
+      const hCfg = placements.head.sprite.headSocketConfig;
+      const isFloating = Boolean(
+        placements.head.sprite.isFloatingHead || hCfg?.isFloating
+      );
+      const isDraping = Boolean(hCfg?.drapingFront);
+      const torsoAnimDy =
+        placements.torso.cy -
+        (placements.torso.restDy + placements.torso.dh / 2);
+      const mountWx = headMountWorld.x;
+      const lipWy = headMountWorld.frontLipY + torsoAnimDy + 0.8;
+      const collarRx = Math.max(14.5, 0.53 * headMountWorld.holeWidth + 1.5);
+
+      if (!isFloating) {
+        drawJointAmbientOcclusion(
+          cCtx,
+          mountWx,
+          lipWy + 1.5,
+          Math.max(22, collarRx * 1.15),
+          11,
+          0.34
+        );
+      }
+
+      if (!isFloating && !isDraping && hCfg && typeof hCfg.stageScale === 'number') {
+        const hs = hCfg.stageScale;
+        const headTopLive =
+          placements.head.cy -
+          (placements.head.dh * placements.head.animScaleY) / 2;
+        const plugWy =
+          headTopLive + hCfg.neckPlugY * hs * placements.head.animScaleY;
+
+        cCtx.save();
+        cCtx.beginPath();
+        cCtx.moveTo(-OVERSCAN_PAD, -OVERSCAN_PAD);
+        cCtx.lineTo(FUSION_CANVAS_SIZE + OVERSCAN_PAD, -OVERSCAN_PAD);
+        cCtx.lineTo(FUSION_CANVAS_SIZE + OVERSCAN_PAD, plugWy);
+        cCtx.lineTo(mountWx + collarRx + 2.2, plugWy);
+        const ARC_STEPS = 14;
+        for (let k = 0; k <= ARC_STEPS; k++) {
+          const u = 1 - (2 * k) / ARC_STEPS;
+          const px = mountWx + u * collarRx;
+          const py = Math.max(
+            plugWy,
+            lipWy - 4.2 + 4.2 * Math.sqrt(Math.max(0, 1 - u * u))
+          );
+          cCtx.lineTo(px, py);
+        }
+        cCtx.lineTo(mountWx - collarRx - 2.2, plugWy);
+        cCtx.lineTo(-OVERSCAN_PAD, plugWy);
+        cCtx.closePath();
+        cCtx.clip();
+
+        drawLayer5(placements.head);
+        cCtx.restore();
+      } else {
+        drawLayer5(placements.head);
+      }
+    } else {
+      drawLayer5(placements.head);
     }
-    drawLayer5(placements.head);
 
     // LAYER 5: `5_arm_front` (near/right arm overlapping in front of torso & hip!)
     if (placements.arms && placements.torso) {

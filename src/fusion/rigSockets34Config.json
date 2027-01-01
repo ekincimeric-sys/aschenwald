@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "ashfall-5layer-34-v4-dynamic-sockets",
+  "schemaVersion": "ashfall-5layer-34-v5.1-centered-heads",
   "canvasSize": 512,
   "defaultFacing": "right",
   "enemyMirrorTransform": "scaleX(-1)",
@@ -133,16 +133,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2859,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3625,
         "stageBox": {
-          "dx": 183,
-          "dy": 66,
-          "dw": 146,
-          "dh": 146
-        }
+          "dx": 163,
+          "dy": 43,
+          "dw": 186,
+          "dh": 186
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.515,
@@ -171,6 +172,14 @@
           "seatY": 365.9,
           "tipY": 421.5,
           "width": 151.0
+        },
+        "headMountSocket": {
+          "x": 263.8,
+          "y": 119.2,
+          "backRimY": 107.0,
+          "frontLipY": 131.5,
+          "holeWidth": 89.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -200,16 +209,17 @@
       "locomotion": "quadruped_centaur_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.29,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3717,
         "stageBox": {
-          "dx": 182,
-          "dy": 64,
-          "dw": 148,
-          "dh": 148
-        }
+          "dx": 161,
+          "dy": 40,
+          "dw": 190,
+          "dh": 190
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5156,
@@ -238,6 +248,14 @@
           "seatY": 365.4,
           "tipY": 421.0,
           "width": 150.0
+        },
+        "headMountSocket": {
+          "x": 261.8,
+          "y": 118.8,
+          "backRimY": 106.0,
+          "frontLipY": 131.5,
+          "holeWidth": 79.0,
+          "rimWidth": 97.0
         }
       },
       "arm_back": {
@@ -267,16 +285,17 @@
       "locomotion": "quadruped_centaur_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3217,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3944,
         "stageBox": {
-          "dx": 174,
-          "dy": 52,
-          "dw": 165,
-          "dh": 165
-        }
+          "dx": 155,
+          "dy": 31,
+          "dw": 202,
+          "dh": 202
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5198,
@@ -305,6 +324,14 @@
           "seatY": 365.6,
           "tipY": 421.0,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 262.2,
+          "y": 120.2,
+          "backRimY": 108.0,
+          "frontLipY": 132.5,
+          "holeWidth": 89.5,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -334,16 +361,17 @@
       "locomotion": "serpentine_naga_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2578,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 190,
-          "dy": 77,
-          "dw": 132,
-          "dh": 132
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5147,
@@ -372,6 +400,14 @@
           "seatY": 365.7,
           "tipY": 422.0,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 264.2,
+          "y": 116.2,
+          "backRimY": 102.0,
+          "frontLipY": 130.5,
+          "holeWidth": 69.5,
+          "rimWidth": 86.0
         }
       },
       "arm_back": {
@@ -401,16 +437,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2634,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.35,
         "stageBox": {
-          "dx": 189,
-          "dy": 75,
-          "dw": 135,
-          "dh": 135
-        }
+          "dx": 166,
+          "dy": 48,
+          "dw": 179,
+          "dh": 179
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5162,
@@ -439,6 +476,14 @@
           "seatY": 365.5,
           "tipY": 421.5,
           "width": 146.0
+        },
+        "headMountSocket": {
+          "x": 262.4,
+          "y": 116.2,
+          "backRimY": 101.0,
+          "frontLipY": 131.5,
+          "holeWidth": 87.8,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -468,16 +513,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2842,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3505,
         "stageBox": {
-          "dx": 183,
-          "dy": 66,
-          "dw": 146,
-          "dh": 146
-        }
+          "dx": 166,
+          "dy": 48,
+          "dw": 179,
+          "dh": 179
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.507,
@@ -506,6 +552,14 @@
           "seatY": 366.7,
           "tipY": 423.5,
           "width": 167.0
+        },
+        "headMountSocket": {
+          "x": 263.9,
+          "y": 115.8,
+          "backRimY": 101.0,
+          "frontLipY": 130.5,
+          "holeWidth": 85.0,
+          "rimWidth": 102.0
         }
       },
       "arm_back": {
@@ -535,16 +589,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2636,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 189,
-          "dy": 75,
-          "dw": 135,
-          "dh": 135
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5326,
@@ -573,6 +628,14 @@
           "seatY": 366.4,
           "tipY": 420.5,
           "width": 143.0
+        },
+        "headMountSocket": {
+          "x": 262.2,
+          "y": 131.2,
+          "backRimY": 109.0,
+          "frontLipY": 153.5,
+          "holeWidth": 88.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -602,16 +665,17 @@
       "locomotion": "quadruped_centaur_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 356.0,
-        "stageScale": 0.3191,
-        "isFloating": false,
-        "drapingFront": true,
+        "neckPlugY": 353.0,
+        "neckBaseWidth": 122.0,
+        "stageScale": 0.3989,
         "stageBox": {
-          "dx": 174,
-          "dy": 65,
-          "dw": 163,
-          "dh": 163
-        }
+          "dx": 154,
+          "dy": 42,
+          "dw": 204,
+          "dh": 204
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5192,
@@ -640,6 +704,14 @@
           "seatY": 365.8,
           "tipY": 421.5,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 261.9,
+          "y": 119.2,
+          "backRimY": 106.0,
+          "frontLipY": 132.5,
+          "holeWidth": 89.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -669,16 +741,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2359,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 196,
-          "dy": 86,
-          "dw": 121,
-          "dh": 121
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5267,
@@ -707,6 +780,14 @@
           "seatY": 367.5,
           "tipY": 421.5,
           "width": 161.0
+        },
+        "headMountSocket": {
+          "x": 259.8,
+          "y": 131.1,
+          "backRimY": 112.0,
+          "frontLipY": 150.2,
+          "holeWidth": 89.0,
+          "rimWidth": 108.0
         }
       },
       "arm_back": {
@@ -736,16 +817,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3024,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3795,
         "stageBox": {
-          "dx": 179,
-          "dy": 59,
-          "dw": 155,
-          "dh": 155
-        }
+          "dx": 159,
+          "dy": 37,
+          "dw": 194,
+          "dh": 194
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5312,
@@ -774,6 +856,14 @@
           "seatY": 369.4,
           "tipY": 425.0,
           "width": 133.0
+        },
+        "headMountSocket": {
+          "x": 263.5,
+          "y": 121.8,
+          "backRimY": 107.0,
+          "frontLipY": 136.5,
+          "holeWidth": 89.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -803,16 +893,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3207,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3924,
         "stageBox": {
-          "dx": 174,
-          "dy": 52,
-          "dw": 164,
-          "dh": 164
-        }
+          "dx": 156,
+          "dy": 32,
+          "dw": 201,
+          "dh": 201
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5206,
@@ -841,6 +932,14 @@
           "seatY": 369.6,
           "tipY": 425.0,
           "width": 146.0
+        },
+        "headMountSocket": {
+          "x": 265.0,
+          "y": 126.2,
+          "backRimY": 102.0,
+          "frontLipY": 150.5,
+          "holeWidth": 80.0,
+          "rimWidth": 96.0
         }
       },
       "arm_back": {
@@ -870,16 +969,17 @@
       "locomotion": "root_canopy_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2695,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 187,
-          "dy": 72,
-          "dw": 138,
-          "dh": 138
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5355,
@@ -908,6 +1008,14 @@
           "seatY": 367.3,
           "tipY": 421.0,
           "width": 143.0
+        },
+        "headMountSocket": {
+          "x": 261.7,
+          "y": 132.8,
+          "backRimY": 109.0,
+          "frontLipY": 156.5,
+          "holeWidth": 88.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -937,16 +1045,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3136,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3819,
         "stageBox": {
-          "dx": 176,
-          "dy": 55,
-          "dw": 161,
-          "dh": 161
-        }
+          "dx": 158,
+          "dy": 36,
+          "dw": 196,
+          "dh": 196
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5189,
@@ -975,6 +1084,14 @@
           "seatY": 366.4,
           "tipY": 421.5,
           "width": 151.0
+        },
+        "headMountSocket": {
+          "x": 257.6,
+          "y": 141.8,
+          "backRimY": 107.0,
+          "frontLipY": 176.5,
+          "holeWidth": 88.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -1004,16 +1121,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2534,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 136.6,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 191,
-          "dy": 79,
-          "dw": 130,
-          "dh": 130
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5231,
@@ -1042,6 +1160,14 @@
           "seatY": 367.5,
           "tipY": 422.0,
           "width": 181.0
+        },
+        "headMountSocket": {
+          "x": 262.2,
+          "y": 134.8,
+          "backRimY": 108.0,
+          "frontLipY": 161.5,
+          "holeWidth": 88.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -1071,16 +1197,17 @@
       "locomotion": "root_canopy_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3007,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 134.2,
+        "stageScale": 0.3806,
         "stageBox": {
-          "dx": 179,
-          "dy": 60,
-          "dw": 154,
-          "dh": 154
-        }
+          "dx": 159,
+          "dy": 36,
+          "dw": 195,
+          "dh": 195
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5279,
@@ -1109,6 +1236,14 @@
           "seatY": 367.2,
           "tipY": 421.5,
           "width": 146.0
+        },
+        "headMountSocket": {
+          "x": 266.0,
+          "y": 129.2,
+          "backRimY": 110.0,
+          "frontLipY": 148.5,
+          "holeWidth": 88.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -1138,16 +1273,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2767,
-        "isFloating": false,
-        "drapingFront": true,
+        "neckPlugY": 311.0,
+        "neckBaseWidth": 122.0,
+        "stageScale": 0.425,
         "stageBox": {
-          "dx": 185,
-          "dy": 69,
-          "dw": 142,
-          "dh": 142
-        }
+          "dx": 147,
+          "dy": 50,
+          "dw": 218,
+          "dh": 218
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5332,
@@ -1176,6 +1312,14 @@
           "seatY": 375.6,
           "tipY": 429.5,
           "width": 144.0
+        },
+        "headMountSocket": {
+          "x": 272.0,
+          "y": 139.2,
+          "backRimY": 114.0,
+          "frontLipY": 164.5,
+          "holeWidth": 83.2,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -1205,16 +1349,17 @@
       "locomotion": "tracked_crawler_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.319,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3817,
         "stageBox": {
-          "dx": 174,
-          "dy": 53,
-          "dw": 163,
-          "dh": 163
-        }
+          "dx": 158,
+          "dy": 36,
+          "dw": 195,
+          "dh": 195
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.521,
@@ -1243,6 +1388,14 @@
           "seatY": 365.8,
           "tipY": 421.0,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 262.1,
+          "y": 120.2,
+          "backRimY": 108.0,
+          "frontLipY": 132.5,
+          "holeWidth": 89.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -1272,16 +1425,17 @@
       "locomotion": "arachnid_walker_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3191,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3794,
         "stageBox": {
-          "dx": 174,
-          "dy": 53,
-          "dw": 163,
-          "dh": 163
-        }
+          "dx": 159,
+          "dy": 37,
+          "dw": 194,
+          "dh": 194
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5224,
@@ -1310,6 +1464,14 @@
           "seatY": 374.3,
           "tipY": 429.5,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 263.0,
+          "y": 128.8,
+          "backRimY": 116.0,
+          "frontLipY": 141.5,
+          "holeWidth": 90.0,
+          "rimWidth": 106.0
         }
       },
       "arm_back": {
@@ -1339,16 +1501,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3181,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3831,
         "stageBox": {
-          "dx": 175,
-          "dy": 53,
-          "dw": 163,
-          "dh": 163
-        }
+          "dx": 158,
+          "dy": 35,
+          "dw": 196,
+          "dh": 196
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5303,
@@ -1377,6 +1540,14 @@
           "seatY": 366.9,
           "tipY": 421.0,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 261.7,
+          "y": 133.2,
+          "backRimY": 110.0,
+          "frontLipY": 156.5,
+          "holeWidth": 88.4,
+          "rimWidth": 106.0
         }
       },
       "arm_back": {
@@ -1406,16 +1577,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3022,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3656,
         "stageBox": {
-          "dx": 179,
-          "dy": 59,
-          "dw": 155,
-          "dh": 155
-        }
+          "dx": 162,
+          "dy": 42,
+          "dw": 187,
+          "dh": 187
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5169,
@@ -1444,6 +1616,14 @@
           "seatY": 382.0,
           "tipY": 438.0,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 277.5,
+          "y": 134.2,
+          "backRimY": 120.0,
+          "frontLipY": 148.5,
+          "holeWidth": 89.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -1473,16 +1653,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2999,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3795,
         "stageBox": {
-          "dx": 179,
-          "dy": 60,
-          "dw": 154,
-          "dh": 154
-        }
+          "dx": 159,
+          "dy": 37,
+          "dw": 194,
+          "dh": 194
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5243,
@@ -1511,6 +1692,14 @@
           "seatY": 374.1,
           "tipY": 430.0,
           "width": 138.0
+        },
+        "headMountSocket": {
+          "x": 265.5,
+          "y": 130.2,
+          "backRimY": 108.0,
+          "frontLipY": 152.5,
+          "holeWidth": 87.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -1540,16 +1729,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3122,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3833,
         "stageBox": {
-          "dx": 176,
-          "dy": 55,
-          "dw": 160,
-          "dh": 160
-        }
+          "dx": 158,
+          "dy": 35,
+          "dw": 196,
+          "dh": 196
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5365,
@@ -1578,6 +1768,14 @@
           "seatY": 367.7,
           "tipY": 421.5,
           "width": 141.0
+        },
+        "headMountSocket": {
+          "x": 261.9,
+          "y": 131.2,
+          "backRimY": 111.0,
+          "frontLipY": 151.5,
+          "holeWidth": 89.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -1607,16 +1805,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3098,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 130.5,
+        "stageScale": 0.3815,
         "stageBox": {
-          "dx": 177,
-          "dy": 56,
-          "dw": 159,
-          "dh": 159
-        }
+          "dx": 158,
+          "dy": 36,
+          "dw": 195,
+          "dh": 195
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5146,
@@ -1645,6 +1844,14 @@
           "seatY": 385.0,
           "tipY": 441.0,
           "width": 148.0
+        },
+        "headMountSocket": {
+          "x": 261.5,
+          "y": 138.2,
+          "backRimY": 123.0,
+          "frontLipY": 153.5,
+          "holeWidth": 88.2,
+          "rimWidth": 102.0
         }
       },
       "arm_back": {
@@ -1674,16 +1881,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2997,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3777,
         "stageBox": {
-          "dx": 179,
-          "dy": 60,
-          "dw": 153,
-          "dh": 153
-        }
+          "dx": 159,
+          "dy": 37,
+          "dw": 193,
+          "dh": 193
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.512,
@@ -1712,6 +1920,14 @@
           "seatY": 364.2,
           "tipY": 420.5,
           "width": 148.0
+        },
+        "headMountSocket": {
+          "x": 262.4,
+          "y": 116.8,
+          "backRimY": 101.0,
+          "frontLipY": 132.5,
+          "holeWidth": 88.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -1741,16 +1957,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2658,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3526,
         "stageBox": {
-          "dx": 188,
-          "dy": 74,
-          "dw": 136,
-          "dh": 136
-        }
+          "dx": 166,
+          "dy": 47,
+          "dw": 181,
+          "dh": 181
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5136,
@@ -1779,6 +1996,14 @@
           "seatY": 375.2,
           "tipY": 431.0,
           "width": 225.0
+        },
+        "headMountSocket": {
+          "x": 282.0,
+          "y": 135.8,
+          "backRimY": 112.0,
+          "frontLipY": 159.5,
+          "holeWidth": 84.0,
+          "rimWidth": 100.0
         }
       },
       "arm_back": {
@@ -1808,16 +2033,17 @@
       "locomotion": "arachnid_walker_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3259,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.4,
         "stageBox": {
-          "dx": 173,
-          "dy": 50,
-          "dw": 167,
-          "dh": 167
-        }
+          "dx": 154,
+          "dy": 29,
+          "dw": 205,
+          "dh": 205
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5257,
@@ -1846,6 +2072,14 @@
           "seatY": 371.5,
           "tipY": 426.0,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 262.5,
+          "y": 132.8,
+          "backRimY": 104.0,
+          "frontLipY": 161.5,
+          "holeWidth": 88.0,
+          "rimWidth": 100.0
         }
       },
       "arm_back": {
@@ -1875,16 +2109,17 @@
       "locomotion": "serpentine_naga_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3169,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.392,
         "stageBox": {
-          "dx": 175,
-          "dy": 54,
-          "dw": 162,
-          "dh": 162
-        }
+          "dx": 156,
+          "dy": 32,
+          "dw": 201,
+          "dh": 201
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5256,
@@ -1913,6 +2148,14 @@
           "seatY": 366.2,
           "tipY": 421.0,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 268.6,
+          "y": 129.2,
+          "backRimY": 104.0,
+          "frontLipY": 154.5,
+          "holeWidth": 86.0,
+          "rimWidth": 106.0
         }
       },
       "arm_back": {
@@ -1942,16 +2185,17 @@
       "locomotion": "hover_rings_smoke_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3058,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3848,
         "stageBox": {
-          "dx": 178,
-          "dy": 58,
-          "dw": 157,
-          "dh": 157
-        }
+          "dx": 157,
+          "dy": 35,
+          "dw": 197,
+          "dh": 197
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5328,
@@ -1980,6 +2224,14 @@
           "seatY": 369.1,
           "tipY": 423.5,
           "width": 140.0
+        },
+        "headMountSocket": {
+          "x": 284.7,
+          "y": 131.8,
+          "backRimY": 105.0,
+          "frontLipY": 158.5,
+          "holeWidth": 88.0,
+          "rimWidth": 102.0
         }
       },
       "arm_back": {
@@ -2009,16 +2261,17 @@
       "locomotion": "arachnid_walker_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3008,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3777,
         "stageBox": {
-          "dx": 179,
-          "dy": 60,
-          "dw": 154,
-          "dh": 154
-        }
+          "dx": 159,
+          "dy": 37,
+          "dw": 193,
+          "dh": 193
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5425,
@@ -2047,6 +2300,14 @@
           "seatY": 369.0,
           "tipY": 421.0,
           "width": 163.0
+        },
+        "headMountSocket": {
+          "x": 274.6,
+          "y": 125.8,
+          "backRimY": 101.0,
+          "frontLipY": 150.6,
+          "holeWidth": 86.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -2076,16 +2337,17 @@
       "locomotion": "arachnid_walker_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2998,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3648,
         "stageBox": {
-          "dx": 179,
-          "dy": 60,
-          "dw": 153,
-          "dh": 153
-        }
+          "dx": 163,
+          "dy": 42,
+          "dw": 187,
+          "dh": 187
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5168,
@@ -2114,6 +2376,14 @@
           "seatY": 366.8,
           "tipY": 423.5,
           "width": 140.0
+        },
+        "headMountSocket": {
+          "x": 262.1,
+          "y": 122.8,
+          "backRimY": 99.0,
+          "frontLipY": 146.5,
+          "holeWidth": 87.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -2143,16 +2413,17 @@
       "locomotion": "arachnid_walker_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3384,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.4102,
         "stageBox": {
-          "dx": 169,
-          "dy": 45,
-          "dw": 173,
-          "dh": 173
-        }
+          "dx": 151,
+          "dy": 25,
+          "dw": 210,
+          "dh": 210
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5236,
@@ -2181,6 +2452,14 @@
           "seatY": 370.2,
           "tipY": 425.5,
           "width": 143.0
+        },
+        "headMountSocket": {
+          "x": 262.9,
+          "y": 135.2,
+          "backRimY": 102.0,
+          "frontLipY": 168.5,
+          "holeWidth": 84.0,
+          "rimWidth": 98.0
         }
       },
       "arm_back": {
@@ -2210,16 +2489,17 @@
       "locomotion": "arachnid_walker_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2992,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3728,
         "stageBox": {
-          "dx": 179,
-          "dy": 61,
-          "dw": 153,
-          "dh": 153
-        }
+          "dx": 161,
+          "dy": 39,
+          "dw": 191,
+          "dh": 191
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5504,
@@ -2248,6 +2528,14 @@
           "seatY": 369.5,
           "tipY": 422.0,
           "width": 137.0
+        },
+        "headMountSocket": {
+          "x": 263.6,
+          "y": 133.2,
+          "backRimY": 102.0,
+          "frontLipY": 164.5,
+          "holeWidth": 88.0,
+          "rimWidth": 101.0
         }
       },
       "arm_back": {
@@ -2277,16 +2565,17 @@
       "locomotion": "serpentine_naga_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2738,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.36,
         "stageBox": {
-          "dx": 186,
-          "dy": 71,
-          "dw": 140,
-          "dh": 140
-        }
+          "dx": 164,
+          "dy": 44,
+          "dw": 184,
+          "dh": 184
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5199,
@@ -2315,6 +2604,14 @@
           "seatY": 366.4,
           "tipY": 422.0,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 288.0,
+          "y": 116.8,
+          "backRimY": 103.0,
+          "frontLipY": 130.5,
+          "holeWidth": 76.0,
+          "rimWidth": 92.0
         }
       },
       "arm_back": {
@@ -2344,16 +2641,17 @@
       "locomotion": "arachnid_walker_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2861,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3685,
         "stageBox": {
-          "dx": 183,
-          "dy": 66,
-          "dw": 146,
-          "dh": 146
-        }
+          "dx": 162,
+          "dy": 41,
+          "dw": 189,
+          "dh": 189
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5329,
@@ -2382,6 +2680,14 @@
           "seatY": 366.4,
           "tipY": 420.5,
           "width": 142.0
+        },
+        "headMountSocket": {
+          "x": 262.4,
+          "y": 130.6,
+          "backRimY": 110.0,
+          "frontLipY": 151.3,
+          "holeWidth": 88.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -2411,16 +2717,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3271,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.4004,
         "stageBox": {
-          "dx": 172,
-          "dy": 49,
-          "dw": 167,
-          "dh": 167
-        }
+          "dx": 153,
+          "dy": 29,
+          "dw": 205,
+          "dh": 205
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.4586,
@@ -2449,6 +2756,14 @@
           "seatY": 389.1,
           "tipY": 454.0,
           "width": 182.0
+        },
+        "headMountSocket": {
+          "x": 265.3,
+          "y": 120.2,
+          "backRimY": 89.0,
+          "frontLipY": 151.5,
+          "holeWidth": 103.5,
+          "rimWidth": 111.5
         }
       },
       "arm_back": {
@@ -2478,16 +2793,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2882,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3669,
         "stageBox": {
-          "dx": 182,
-          "dy": 65,
-          "dw": 148,
-          "dh": 148
-        }
+          "dx": 162,
+          "dy": 42,
+          "dw": 188,
+          "dh": 188
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5288,
@@ -2516,6 +2832,14 @@
           "seatY": 373.2,
           "tipY": 428.0,
           "width": 141.0
+        },
+        "headMountSocket": {
+          "x": 265.5,
+          "y": 133.8,
+          "backRimY": 113.0,
+          "frontLipY": 154.5,
+          "holeWidth": 79.0,
+          "rimWidth": 95.0
         }
       },
       "arm_back": {
@@ -2545,16 +2869,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2646,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.351,
         "stageBox": {
-          "dx": 188,
-          "dy": 74,
-          "dw": 135,
-          "dh": 135
-        }
+          "dx": 166,
+          "dy": 48,
+          "dw": 180,
+          "dh": 180
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5098,
@@ -2583,6 +2908,14 @@
           "seatY": 374.5,
           "tipY": 431.0,
           "width": 149.0
+        },
+        "headMountSocket": {
+          "x": 274.0,
+          "y": 127.2,
+          "backRimY": 112.0,
+          "frontLipY": 142.5,
+          "holeWidth": 80.0,
+          "rimWidth": 96.0
         }
       },
       "arm_back": {
@@ -2612,16 +2945,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2743,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3575,
         "stageBox": {
-          "dx": 186,
-          "dy": 70,
-          "dw": 140,
-          "dh": 140
-        }
+          "dx": 164,
+          "dy": 45,
+          "dw": 183,
+          "dh": 183
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5165,
@@ -2650,6 +2984,14 @@
           "seatY": 365.8,
           "tipY": 422.0,
           "width": 144.0
+        },
+        "headMountSocket": {
+          "x": 268.2,
+          "y": 116.2,
+          "backRimY": 101.0,
+          "frontLipY": 131.5,
+          "holeWidth": 88.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -2679,16 +3021,17 @@
       "locomotion": "tentacle_mantle_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 366.0,
-        "stageScale": 0.355,
-        "isFloating": false,
-        "drapingFront": true,
+        "neckPlugY": 365.0,
+        "neckBaseWidth": 122.0,
+        "stageScale": 0.424,
         "stageBox": {
-          "dx": 165,
-          "dy": 49,
-          "dw": 182,
-          "dh": 182
-        }
+          "dx": 147,
+          "dy": 28,
+          "dw": 217,
+          "dh": 217
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5218,
@@ -2717,6 +3060,14 @@
           "seatY": 366.8,
           "tipY": 422.0,
           "width": 146.0
+        },
+        "headMountSocket": {
+          "x": 262.7,
+          "y": 133.8,
+          "backRimY": 103.0,
+          "frontLipY": 164.5,
+          "holeWidth": 85.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -2746,16 +3097,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2592,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 190,
-          "dy": 76,
-          "dw": 133,
-          "dh": 133
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5175,
@@ -2784,6 +3136,14 @@
           "seatY": 379.3,
           "tipY": 435.0,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 273.5,
+          "y": 132.8,
+          "backRimY": 119.0,
+          "frontLipY": 146.5,
+          "holeWidth": 83.0,
+          "rimWidth": 99.0
         }
       },
       "arm_back": {
@@ -2813,16 +3173,17 @@
       "locomotion": "quadruped_centaur_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3147,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3931,
         "stageBox": {
-          "dx": 175,
-          "dy": 54,
-          "dw": 161,
-          "dh": 161
-        }
+          "dx": 155,
+          "dy": 32,
+          "dw": 201,
+          "dh": 201
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5217,
@@ -2851,6 +3212,14 @@
           "seatY": 374.8,
           "tipY": 429.5,
           "width": 185.0
+        },
+        "headMountSocket": {
+          "x": 288.9,
+          "y": 130.2,
+          "backRimY": 116.0,
+          "frontLipY": 144.5,
+          "holeWidth": 82.5,
+          "rimWidth": 90.5
         }
       },
       "arm_back": {
@@ -2880,16 +3249,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3174,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 128.1,
+        "stageScale": 0.3954,
         "stageBox": {
-          "dx": 175,
-          "dy": 53,
-          "dw": 163,
-          "dh": 163
-        }
+          "dx": 155,
+          "dy": 31,
+          "dw": 202,
+          "dh": 202
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5182,
@@ -2918,6 +3288,14 @@
           "seatY": 373.9,
           "tipY": 429.0,
           "width": 159.0
+        },
+        "headMountSocket": {
+          "x": 290.2,
+          "y": 134.2,
+          "backRimY": 108.0,
+          "frontLipY": 160.5,
+          "holeWidth": 90.0,
+          "rimWidth": 100.0
         }
       },
       "arm_back": {
@@ -2947,16 +3325,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2802,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 184,
-          "dy": 68,
-          "dw": 143,
-          "dh": 143
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5026,
@@ -2985,6 +3364,14 @@
           "seatY": 364.6,
           "tipY": 422.0,
           "width": 204.0
+        },
+        "headMountSocket": {
+          "x": 267.4,
+          "y": 104.8,
+          "backRimY": 90.0,
+          "frontLipY": 119.5,
+          "holeWidth": 101.3,
+          "rimWidth": 117.3
         }
       },
       "arm_back": {
@@ -3014,16 +3401,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3149,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.39,
         "stageBox": {
-          "dx": 175,
-          "dy": 54,
-          "dw": 161,
-          "dh": 161
-        }
+          "dx": 156,
+          "dy": 33,
+          "dw": 200,
+          "dh": 200
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5089,
@@ -3052,6 +3440,14 @@
           "seatY": 384.7,
           "tipY": 441.5,
           "width": 148.0
+        },
+        "headMountSocket": {
+          "x": 287.9,
+          "y": 138.2,
+          "backRimY": 119.0,
+          "frontLipY": 157.5,
+          "holeWidth": 87.0,
+          "rimWidth": 108.0
         }
       },
       "arm_back": {
@@ -3081,16 +3477,17 @@
       "locomotion": "serpentine_naga_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2913,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3728,
         "stageBox": {
-          "dx": 181,
-          "dy": 64,
-          "dw": 149,
-          "dh": 149
-        }
+          "dx": 161,
+          "dy": 39,
+          "dw": 191,
+          "dh": 191
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5103,
@@ -3119,6 +3516,14 @@
           "seatY": 364.5,
           "tipY": 421.0,
           "width": 149.0
+        },
+        "headMountSocket": {
+          "x": 290.4,
+          "y": 117.2,
+          "backRimY": 102.0,
+          "frontLipY": 132.5,
+          "holeWidth": 88.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -3148,16 +3553,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2911,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3721,
         "stageBox": {
-          "dx": 181,
-          "dy": 64,
-          "dw": 149,
-          "dh": 149
-        }
+          "dx": 161,
+          "dy": 40,
+          "dw": 191,
+          "dh": 191
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5133,
@@ -3186,6 +3592,14 @@
           "seatY": 376.0,
           "tipY": 432.5,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 275.3,
+          "y": 128.8,
+          "backRimY": 113.0,
+          "frontLipY": 144.5,
+          "holeWidth": 88.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -3215,16 +3629,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2966,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.377,
         "stageBox": {
-          "dx": 180,
-          "dy": 62,
-          "dw": 152,
-          "dh": 152
-        }
+          "dx": 159,
+          "dy": 38,
+          "dw": 193,
+          "dh": 193
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5083,
@@ -3253,6 +3668,14 @@
           "seatY": 352.9,
           "tipY": 409.5,
           "width": 155.0
+        },
+        "headMountSocket": {
+          "x": 278.6,
+          "y": 105.8,
+          "backRimY": 90.0,
+          "frontLipY": 121.5,
+          "holeWidth": 88.0,
+          "rimWidth": 106.0
         }
       },
       "arm_back": {
@@ -3282,16 +3705,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3132,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3881,
         "stageBox": {
-          "dx": 176,
-          "dy": 55,
-          "dw": 160,
-          "dh": 160
-        }
+          "dx": 157,
+          "dy": 33,
+          "dw": 199,
+          "dh": 199
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5045,
@@ -3320,6 +3744,14 @@
           "seatY": 374.8,
           "tipY": 432.0,
           "width": 150.0
+        },
+        "headMountSocket": {
+          "x": 284.5,
+          "y": 127.8,
+          "backRimY": 104.0,
+          "frontLipY": 151.5,
+          "holeWidth": 87.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -3349,16 +3781,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3111,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3768,
         "stageBox": {
-          "dx": 176,
-          "dy": 56,
-          "dw": 159,
-          "dh": 159
-        }
+          "dx": 160,
+          "dy": 38,
+          "dw": 193,
+          "dh": 193
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5213,
@@ -3387,6 +3820,14 @@
           "seatY": 365.7,
           "tipY": 421.0,
           "width": 146.0
+        },
+        "headMountSocket": {
+          "x": 262.4,
+          "y": 120.2,
+          "backRimY": 108.0,
+          "frontLipY": 132.5,
+          "holeWidth": 90.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -3416,16 +3857,17 @@
       "locomotion": "hover_rings_smoke_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2865,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3484,
         "stageBox": {
-          "dx": 183,
-          "dy": 66,
-          "dw": 147,
-          "dh": 147
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5207,
@@ -3454,6 +3896,14 @@
           "seatY": 365.8,
           "tipY": 421.0,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 262.3,
+          "y": 120.2,
+          "backRimY": 108.0,
+          "frontLipY": 132.5,
+          "holeWidth": 90.0,
+          "rimWidth": 99.0
         }
       },
       "arm_back": {
@@ -3483,16 +3933,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3279,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.396,
         "stageBox": {
-          "dx": 172,
-          "dy": 49,
-          "dw": 168,
-          "dh": 168
-        }
+          "dx": 155,
+          "dy": 30,
+          "dw": 203,
+          "dh": 203
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5262,
@@ -3521,6 +3972,14 @@
           "seatY": 366.2,
           "tipY": 421.0,
           "width": 144.0
+        },
+        "headMountSocket": {
+          "x": 261.8,
+          "y": 122.2,
+          "backRimY": 111.0,
+          "frontLipY": 133.5,
+          "holeWidth": 91.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -3550,16 +4009,17 @@
       "locomotion": "tentacle_mantle_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3068,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3656,
         "stageBox": {
-          "dx": 177,
-          "dy": 58,
-          "dw": 157,
-          "dh": 157
-        }
+          "dx": 162,
+          "dy": 42,
+          "dw": 187,
+          "dh": 187
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5211,
@@ -3588,6 +4048,14 @@
           "seatY": 365.7,
           "tipY": 421.0,
           "width": 146.0
+        },
+        "headMountSocket": {
+          "x": 261.4,
+          "y": 120.8,
+          "backRimY": 109.0,
+          "frontLipY": 132.5,
+          "holeWidth": 90.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -3617,16 +4085,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3173,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3845,
         "stageBox": {
-          "dx": 175,
-          "dy": 53,
-          "dw": 162,
-          "dh": 162
-        }
+          "dx": 158,
+          "dy": 35,
+          "dw": 197,
+          "dh": 197
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5213,
@@ -3655,6 +4124,14 @@
           "seatY": 365.7,
           "tipY": 421.0,
           "width": 146.0
+        },
+        "headMountSocket": {
+          "x": 263.5,
+          "y": 120.2,
+          "backRimY": 107.0,
+          "frontLipY": 133.5,
+          "holeWidth": 82.2,
+          "rimWidth": 99.0
         }
       },
       "arm_back": {
@@ -3684,16 +4161,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2978,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3794,
         "stageBox": {
-          "dx": 180,
-          "dy": 61,
-          "dw": 152,
-          "dh": 152
-        }
+          "dx": 159,
+          "dy": 37,
+          "dw": 194,
+          "dh": 194
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5127,
@@ -3722,6 +4200,14 @@
           "seatY": 371.9,
           "tipY": 428.5,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 281.0,
+          "y": 123.8,
+          "backRimY": 108.0,
+          "frontLipY": 139.5,
+          "holeWidth": 88.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -3751,16 +4237,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3037,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 125.7,
+        "stageScale": 0.3691,
         "stageBox": {
-          "dx": 178,
-          "dy": 59,
-          "dw": 155,
-          "dh": 155
-        }
+          "dx": 162,
+          "dy": 41,
+          "dw": 189,
+          "dh": 189
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5216,
@@ -3789,6 +4276,14 @@
           "seatY": 377.4,
           "tipY": 433.0,
           "width": 143.0
+        },
+        "headMountSocket": {
+          "x": 295.0,
+          "y": 129.8,
+          "backRimY": 114.0,
+          "frontLipY": 145.5,
+          "holeWidth": 54.0,
+          "rimWidth": 70.0
         }
       },
       "arm_back": {
@@ -3818,16 +4313,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3155,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3917,
         "stageBox": {
-          "dx": 175,
-          "dy": 54,
-          "dw": 162,
-          "dh": 162
-        }
+          "dx": 156,
+          "dy": 32,
+          "dw": 201,
+          "dh": 201
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5156,
@@ -3856,6 +4352,14 @@
           "seatY": 387.6,
           "tipY": 443.5,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 284.0,
+          "y": 141.2,
+          "backRimY": 125.0,
+          "frontLipY": 157.5,
+          "holeWidth": 66.0,
+          "rimWidth": 82.0
         }
       },
       "arm_back": {
@@ -3885,16 +4389,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3213,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3959,
         "stageBox": {
-          "dx": 174,
-          "dy": 52,
-          "dw": 165,
-          "dh": 165
-        }
+          "dx": 155,
+          "dy": 30,
+          "dw": 203,
+          "dh": 203
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5104,
@@ -3923,6 +4428,14 @@
           "seatY": 382.3,
           "tipY": 438.5,
           "width": 181.0
+        },
+        "headMountSocket": {
+          "x": 259.4,
+          "y": 135.2,
+          "backRimY": 104.0,
+          "frontLipY": 166.5,
+          "holeWidth": 107.5,
+          "rimWidth": 115.5
         }
       },
       "arm_back": {
@@ -3952,16 +4465,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3119,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3808,
         "stageBox": {
-          "dx": 176,
-          "dy": 55,
-          "dw": 160,
-          "dh": 160
-        }
+          "dx": 159,
+          "dy": 36,
+          "dw": 195,
+          "dh": 195
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5133,
@@ -3990,6 +4504,14 @@
           "seatY": 353.7,
           "tipY": 409.5,
           "width": 225.0
+        },
+        "headMountSocket": {
+          "x": 290.1,
+          "y": 113.2,
+          "backRimY": 90.0,
+          "frontLipY": 136.5,
+          "holeWidth": 87.9,
+          "rimWidth": 111.5
         }
       },
       "arm_back": {
@@ -4019,16 +4541,17 @@
       "locomotion": "hover_rings_smoke_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2404,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 122.0,
+        "stageScale": 0.3495,
         "stageBox": {
-          "dx": 194,
-          "dy": 84,
-          "dw": 123,
-          "dh": 123
-        }
+          "dx": 167,
+          "dy": 48,
+          "dw": 179,
+          "dh": 179
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5096,
@@ -4057,6 +4580,14 @@
           "seatY": 364.6,
           "tipY": 421.0,
           "width": 168.0
+        },
+        "headMountSocket": {
+          "x": 264.7,
+          "y": 117.2,
+          "backRimY": 102.0,
+          "frontLipY": 132.5,
+          "holeWidth": 88.0,
+          "rimWidth": 102.0
         }
       },
       "arm_back": {
@@ -4086,16 +4617,17 @@
       "locomotion": "hover_rings_smoke_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2967,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3812,
         "stageBox": {
-          "dx": 180,
-          "dy": 62,
-          "dw": 152,
-          "dh": 152
-        }
+          "dx": 158,
+          "dy": 36,
+          "dw": 195,
+          "dh": 195
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5288,
@@ -4124,6 +4656,14 @@
           "seatY": 367.9,
           "tipY": 422.0,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 262.5,
+          "y": 134.8,
+          "backRimY": 108.0,
+          "frontLipY": 161.5,
+          "holeWidth": 89.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -4153,16 +4693,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2616,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 189,
-          "dy": 75,
-          "dw": 134,
-          "dh": 134
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.516,
@@ -4191,6 +4732,14 @@
           "seatY": 365.3,
           "tipY": 421.0,
           "width": 149.0
+        },
+        "headMountSocket": {
+          "x": 261.8,
+          "y": 118.8,
+          "backRimY": 105.0,
+          "frontLipY": 132.5,
+          "holeWidth": 89.8,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -4220,16 +4769,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3189,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3945,
         "stageBox": {
-          "dx": 174,
-          "dy": 53,
-          "dw": 163,
-          "dh": 163
-        }
+          "dx": 155,
+          "dy": 31,
+          "dw": 202,
+          "dh": 202
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5139,
@@ -4258,6 +4808,14 @@
           "seatY": 365.2,
           "tipY": 421.5,
           "width": 146.0
+        },
+        "headMountSocket": {
+          "x": 241.4,
+          "y": 116.2,
+          "backRimY": 101.0,
+          "frontLipY": 131.5,
+          "holeWidth": 88.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -4287,16 +4845,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2895,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 129.3,
+        "stageScale": 0.3717,
         "stageBox": {
-          "dx": 182,
-          "dy": 64,
-          "dw": 148,
-          "dh": 148
-        }
+          "dx": 161,
+          "dy": 40,
+          "dw": 190,
+          "dh": 190
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5088,
@@ -4325,6 +4884,14 @@
           "seatY": 378.0,
           "tipY": 435.5,
           "width": 143.0
+        },
+        "headMountSocket": {
+          "x": 269.0,
+          "y": 123.8,
+          "backRimY": 108.0,
+          "frontLipY": 139.5,
+          "holeWidth": 88.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -4354,16 +4921,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3256,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3984,
         "stageBox": {
-          "dx": 173,
-          "dy": 50,
-          "dw": 167,
-          "dh": 167
-        }
+          "dx": 154,
+          "dy": 30,
+          "dw": 204,
+          "dh": 204
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5199,
@@ -4392,6 +4960,14 @@
           "seatY": 377.4,
           "tipY": 434.5,
           "width": 134.0
+        },
+        "headMountSocket": {
+          "x": 266.5,
+          "y": 122.8,
+          "backRimY": 109.0,
+          "frontLipY": 136.5,
+          "holeWidth": 69.0,
+          "rimWidth": 85.0
         }
       },
       "arm_back": {
@@ -4421,16 +4997,17 @@
       "locomotion": "hover_rings_smoke_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3135,
-        "isFloating": true,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 95.0,
+        "stageScale": 0.3907,
         "stageBox": {
-          "dx": 176,
-          "dy": 55,
-          "dw": 161,
-          "dh": 161
-        }
+          "dx": 156,
+          "dy": 32,
+          "dw": 200,
+          "dh": 200
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.533,
@@ -4459,6 +5036,14 @@
           "seatY": 369.2,
           "tipY": 426.5,
           "width": 121.0
+        },
+        "headMountSocket": {
+          "x": 267.6,
+          "y": 114.8,
+          "backRimY": 102.0,
+          "frontLipY": 127.5,
+          "holeWidth": 90.0,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -4488,16 +5073,17 @@
       "locomotion": "quadruped_centaur_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3343,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.402,
         "stageBox": {
-          "dx": 170,
-          "dy": 47,
-          "dw": 171,
-          "dh": 171
-        }
+          "dx": 153,
+          "dy": 28,
+          "dw": 206,
+          "dh": 206
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.4993,
@@ -4526,6 +5112,14 @@
           "seatY": 363.6,
           "tipY": 421.5,
           "width": 151.0
+        },
+        "headMountSocket": {
+          "x": 266.7,
+          "y": 133.8,
+          "backRimY": 115.0,
+          "frontLipY": 152.5,
+          "holeWidth": 82.0,
+          "rimWidth": 102.0
         }
       },
       "arm_back": {
@@ -4555,16 +5149,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2921,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3493,
         "stageBox": {
-          "dx": 181,
-          "dy": 63,
-          "dw": 150,
-          "dh": 150
-        }
+          "dx": 167,
+          "dy": 48,
+          "dw": 179,
+          "dh": 179
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5082,
@@ -4593,6 +5188,14 @@
           "seatY": 358.9,
           "tipY": 415.5,
           "width": 215.0
+        },
+        "headMountSocket": {
+          "x": 271.1,
+          "y": 106.8,
+          "backRimY": 95.0,
+          "frontLipY": 118.5,
+          "holeWidth": 89.0,
+          "rimWidth": 115.0
         }
       },
       "arm_back": {
@@ -4622,16 +5225,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3135,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3807,
         "stageBox": {
-          "dx": 176,
-          "dy": 55,
-          "dw": 161,
-          "dh": 161
-        }
+          "dx": 159,
+          "dy": 36,
+          "dw": 195,
+          "dh": 195
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.537,
@@ -4660,6 +5264,14 @@
           "seatY": 368.1,
           "tipY": 422.0,
           "width": 140.0
+        },
+        "headMountSocket": {
+          "x": 261.8,
+          "y": 133.4,
+          "backRimY": 114.0,
+          "frontLipY": 152.8,
+          "holeWidth": 89.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -4689,16 +5301,17 @@
       "locomotion": "hover_rings_smoke_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3031,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3834,
         "stageBox": {
-          "dx": 178,
-          "dy": 59,
-          "dw": 155,
-          "dh": 155
-        }
+          "dx": 158,
+          "dy": 35,
+          "dw": 196,
+          "dh": 196
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.521,
@@ -4727,6 +5340,14 @@
           "seatY": 365.8,
           "tipY": 421.0,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 261.6,
+          "y": 120.8,
+          "backRimY": 109.0,
+          "frontLipY": 132.5,
+          "holeWidth": 89.8,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -4756,16 +5377,17 @@
       "locomotion": "quadruped_centaur_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2953,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3761,
         "stageBox": {
-          "dx": 180,
-          "dy": 62,
-          "dw": 151,
-          "dh": 151
-        }
+          "dx": 160,
+          "dy": 38,
+          "dw": 193,
+          "dh": 193
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5342,
@@ -4794,6 +5416,14 @@
           "seatY": 384.0,
           "tipY": 437.0,
           "width": 156.0
+        },
+        "headMountSocket": {
+          "x": 280.7,
+          "y": 152.2,
+          "backRimY": 130.0,
+          "frontLipY": 174.5,
+          "holeWidth": 88.6,
+          "rimWidth": 101.0
         }
       },
       "arm_back": {
@@ -4823,16 +5453,17 @@
       "locomotion": "hover_rings_smoke_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3116,
-        "isFloating": true,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 70.0,
+        "stageScale": 0.3864,
         "stageBox": {
-          "dx": 176,
-          "dy": 56,
-          "dw": 160,
-          "dh": 160
-        }
+          "dx": 157,
+          "dy": 31,
+          "dw": 198,
+          "dh": 198
+        },
+        "isFloating": true,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5379,
@@ -4861,6 +5492,14 @@
           "seatY": 368.0,
           "tipY": 422.0,
           "width": 138.0
+        },
+        "headMountSocket": {
+          "x": 262.3,
+          "y": 131.8,
+          "backRimY": 109.0,
+          "frontLipY": 154.5,
+          "holeWidth": 89.7,
+          "rimWidth": 105.0
         }
       },
       "arm_back": {
@@ -4890,16 +5529,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2593,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.348,
         "stageBox": {
-          "dx": 190,
-          "dy": 76,
-          "dw": 133,
-          "dh": 133
-        }
+          "dx": 167,
+          "dy": 49,
+          "dw": 178,
+          "dh": 178
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5331,
@@ -4928,6 +5568,14 @@
           "seatY": 379.4,
           "tipY": 432.5,
           "width": 159.0
+        },
+        "headMountSocket": {
+          "x": 276.4,
+          "y": 146.8,
+          "backRimY": 125.0,
+          "frontLipY": 168.5,
+          "holeWidth": 83.0,
+          "rimWidth": 91.0
         }
       },
       "arm_back": {
@@ -4957,16 +5605,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2646,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.349,
         "stageBox": {
-          "dx": 188,
-          "dy": 74,
-          "dw": 135,
-          "dh": 135
-        }
+          "dx": 167,
+          "dy": 48,
+          "dw": 179,
+          "dh": 179
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5446,
@@ -4995,6 +5644,14 @@
           "seatY": 376.7,
           "tipY": 432.0,
           "width": 123.0
+        },
+        "headMountSocket": {
+          "x": 262.2,
+          "y": 123.2,
+          "backRimY": 93.0,
+          "frontLipY": 153.5,
+          "holeWidth": 85.0,
+          "rimWidth": 101.0
         }
       },
       "arm_back": {
@@ -5024,16 +5681,17 @@
       "locomotion": "arachnid_walker_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3074,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3742,
         "stageBox": {
-          "dx": 177,
-          "dy": 57,
-          "dw": 157,
-          "dh": 157
-        }
+          "dx": 160,
+          "dy": 39,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5359,
@@ -5062,6 +5720,14 @@
           "seatY": 370.5,
           "tipY": 423.5,
           "width": 149.0
+        },
+        "headMountSocket": {
+          "x": 262.4,
+          "y": 129.2,
+          "backRimY": 100.0,
+          "frontLipY": 158.5,
+          "holeWidth": 86.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -5091,16 +5757,17 @@
       "locomotion": "hover_rings_smoke_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3148,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3862,
         "stageBox": {
-          "dx": 175,
-          "dy": 54,
-          "dw": 161,
-          "dh": 161
-        }
+          "dx": 157,
+          "dy": 34,
+          "dw": 198,
+          "dh": 198
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5278,
@@ -5129,6 +5796,14 @@
           "seatY": 366.5,
           "tipY": 421.0,
           "width": 145.0
+        },
+        "headMountSocket": {
+          "x": 261.9,
+          "y": 130.2,
+          "backRimY": 108.0,
+          "frontLipY": 152.5,
+          "holeWidth": 87.0,
+          "rimWidth": 107.0
         }
       },
       "arm_back": {
@@ -5158,16 +5833,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3118,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3875,
         "stageBox": {
-          "dx": 176,
-          "dy": 56,
-          "dw": 160,
-          "dh": 160
-        }
+          "dx": 157,
+          "dy": 34,
+          "dw": 198,
+          "dh": 198
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5268,
@@ -5196,6 +5872,14 @@
           "seatY": 365.2,
           "tipY": 421.0,
           "width": 136.0
+        },
+        "headMountSocket": {
+          "x": 262.1,
+          "y": 117.8,
+          "backRimY": 103.0,
+          "frontLipY": 132.5,
+          "holeWidth": 87.0,
+          "rimWidth": 106.0
         }
       },
       "arm_back": {
@@ -5225,16 +5909,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3111,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3876,
         "stageBox": {
-          "dx": 176,
-          "dy": 56,
-          "dw": 159,
-          "dh": 159
-        }
+          "dx": 157,
+          "dy": 34,
+          "dw": 198,
+          "dh": 198
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.5197,
@@ -5263,6 +5948,14 @@
           "seatY": 374.6,
           "tipY": 429.5,
           "width": 151.0
+        },
+        "headMountSocket": {
+          "x": 261.9,
+          "y": 122.8,
+          "backRimY": 98.0,
+          "frontLipY": 147.5,
+          "holeWidth": 87.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
@@ -5292,16 +5985,17 @@
       "locomotion": "serpentine_naga_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2993,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3759,
         "stageBox": {
-          "dx": 179,
-          "dy": 60,
-          "dw": 153,
-          "dh": 153
-        }
+          "dx": 160,
+          "dy": 38,
+          "dw": 192,
+          "dh": 192
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5125,
@@ -5330,6 +6024,14 @@
           "seatY": 365.1,
           "tipY": 421.5,
           "width": 147.0
+        },
+        "headMountSocket": {
+          "x": 262.1,
+          "y": 120.2,
+          "backRimY": 101.0,
+          "frontLipY": 139.5,
+          "holeWidth": 87.0,
+          "rimWidth": 103.0
         }
       },
       "arm_back": {
@@ -5359,16 +6061,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.3128,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.3885,
         "stageBox": {
-          "dx": 176,
-          "dy": 55,
-          "dw": 160,
-          "dh": 160
-        }
+          "dx": 157,
+          "dy": 33,
+          "dw": 199,
+          "dh": 199
+        },
+        "isFloating": false,
+        "drapingFront": false
       },
       "torso": {
         "stageScale": 0.5524,
@@ -5397,6 +6100,14 @@
           "seatY": 372.3,
           "tipY": 427.0,
           "width": 120.0
+        },
+        "headMountSocket": {
+          "x": 261.7,
+          "y": 134.2,
+          "backRimY": 104.0,
+          "frontLipY": 164.5,
+          "holeWidth": 99.0,
+          "rimWidth": 107.0
         }
       },
       "arm_back": {
@@ -5426,16 +6137,17 @@
       "locomotion": "biped_34",
       "head": {
         "neckPlugX": 256.0,
-        "neckPlugY": 396.0,
-        "stageScale": 0.2889,
-        "isFloating": false,
-        "drapingFront": false,
+        "neckPlugY": 384.0,
+        "neckBaseWidth": 124.0,
+        "stageScale": 0.37,
         "stageBox": {
-          "dx": 182,
-          "dy": 65,
-          "dw": 148,
-          "dh": 148
-        }
+          "dx": 161,
+          "dy": 40,
+          "dw": 189,
+          "dh": 189
+        },
+        "isFloating": false,
+        "drapingFront": true
       },
       "torso": {
         "stageScale": 0.525,
@@ -5464,6 +6176,14 @@
           "seatY": 391.7,
           "tipY": 448.0,
           "width": 134.0
+        },
+        "headMountSocket": {
+          "x": 284.2,
+          "y": 148.8,
+          "backRimY": 121.0,
+          "frontLipY": 176.5,
+          "holeWidth": 91.0,
+          "rimWidth": 104.0
         }
       },
       "arm_back": {
