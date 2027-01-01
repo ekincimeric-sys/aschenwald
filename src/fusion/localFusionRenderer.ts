@@ -238,7 +238,7 @@ export function computeLegRigPlacement(
   waistReceiver?: { x: number; seatY: number; width: number }
 ): StageBoxRect {
   const targetWaistW = waistReceiver
-    ? 0.42 * waistReceiver.width + 0.58 * BASE_PELVIS_COLLAR_STAGE_WIDTH
+    ? 0.45 * waistReceiver.width + 0.55 * BASE_PELVIS_COLLAR_STAGE_WIDTH
     : BASE_PELVIS_COLLAR_STAGE_WIDTH;
   const scale = waistReceiver
     ? computeCollarNormalizedLegScale(cfg.cupOuterWidth, cfg.massMultiplier, targetWaistW)
@@ -976,86 +976,65 @@ export function drawAshenStageBackdrop(
     animPhase?: number;
   }
 ): void {
-  const seed = options?.variationSeed ?? 0;
   const phase = options?.animPhase ?? 0;
   const breath = Math.sin(phase);
-  const accentHex = options?.accentRace
-    ? RACE_FLAVOR_PROFILES[options.accentRace].accentHex
-    : '#f59e0b';
 
   ctx.save();
 
-  // Deep dark-fantasy obsidian/ash atmosphere
+  // Noble, deep, color-neutral obsidian-charcoal Sanctum chamber (zero muddy olive/brown haze!)
   const skyGrad = ctx.createLinearGradient(0, 0, 0, size);
-  skyGrad.addColorStop(0, '#080605');
-  skyGrad.addColorStop(0.45, '#140f0b');
-  skyGrad.addColorStop(0.76, '#211710');
-  skyGrad.addColorStop(1, '#0d0907');
+  skyGrad.addColorStop(0, '#06070a');
+  skyGrad.addColorStop(0.48, '#0c0e14');
+  skyGrad.addColorStop(0.78, '#10131b');
+  skyGrad.addColorStop(1, '#08090d');
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle atmospheric backlight glow (never loud neon — keeps creature silhouette dominant)
-  const glowShiftX = ((seed % 5) - 2) * 4;
-  const baseAura = options?.hasHighSetBonus ? 0.28 : 0.19;
-  const auraAlpha = Math.max(0.12, Math.min(0.36, baseAura + breath * 0.035));
-  const auraRadius = size * (0.48 + breath * 0.02);
-  const raceAura = ctx.createRadialGradient(
-    size * 0.48 + glowShiftX,
+  // Restrained color-neutral silver-slate spotlight behind the figure so dark silhouettes separate cleanly
+  // without tinting or washing out any faction's colors!
+  const spotAlpha = options?.hasHighSetBonus ? 0.075 : 0.055;
+  const centerSpot = ctx.createRadialGradient(
+    size * 0.5,
     size * 0.44,
-    24,
+    18,
     size * 0.5,
-    size * 0.5,
-    auraRadius
+    size * 0.46,
+    size * (0.45 + breath * 0.012)
   );
-  raceAura.addColorStop(0, hexToRgba(accentHex, auraAlpha));
-  raceAura.addColorStop(0.48, hexToRgba(accentHex, auraAlpha * 0.36));
-  raceAura.addColorStop(0.82, 'rgba(92, 42, 16, 0.09)');
-  raceAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = raceAura;
+  centerSpot.addColorStop(0, `rgba(210, 222, 242, ${spotAlpha})`);
+  centerSpot.addColorStop(0.55, `rgba(175, 190, 216, ${(spotAlpha * 0.38).toFixed(3)})`);
+  centerSpot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = centerSpot;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle upper-left directional atmospheric light shaft matching the creature's shared key light
-  const keyBeam = ctx.createRadialGradient(
-    size * 0.22,
-    size * 0.12,
-    8,
-    size * 0.34,
-    size * 0.28,
-    size * 0.58
-  );
-  keyBeam.addColorStop(0, 'rgba(255, 224, 178, 0.085)');
-  keyBeam.addColorStop(0.55, 'rgba(217, 166, 108, 0.03)');
-  keyBeam.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = keyBeam;
-  ctx.fillRect(0, 0, size, size);
-
-  // Distant smoky ash horizon ridge
-  ctx.fillStyle = '#120d0a';
+  // Dark slate-basalt Sanctum pedestal horizon & floor
+  ctx.fillStyle = '#090b10';
   ctx.beginPath();
-  ctx.moveTo(0, size * 0.755);
-  ctx.quadraticCurveTo(size * 0.22, size * 0.72, size * 0.4, size * 0.75);
-  ctx.quadraticCurveTo(size * 0.64, size * 0.77, size * 0.84, size * 0.73);
-  ctx.lineTo(size, size * 0.748);
+  ctx.moveTo(0, size * 0.775);
+  ctx.quadraticCurveTo(size * 0.25, size * 0.755, size * 0.5, size * 0.77);
+  ctx.quadraticCurveTo(size * 0.76, size * 0.782, size, size * 0.762);
   ctx.lineTo(size, size);
   ctx.lineTo(0, size);
   ctx.closePath();
   ctx.fill();
 
-  // Cracked dark basalt floor
-  ctx.fillStyle = '#19120d';
+  const floorGrad = ctx.createLinearGradient(0, size * 0.8, 0, size);
+  floorGrad.addColorStop(0, '#0d1017');
+  floorGrad.addColorStop(1, '#07080c');
+  ctx.fillStyle = floorGrad;
   ctx.beginPath();
   ctx.moveTo(0, size * 0.805);
-  ctx.lineTo(size * 0.24, size * 0.785);
-  ctx.lineTo(size * 0.48, size * 0.802);
-  ctx.lineTo(size * 0.74, size * 0.782);
-  ctx.lineTo(size, size * 0.8);
+  ctx.lineTo(size * 0.25, size * 0.79);
+  ctx.lineTo(size * 0.5, size * 0.803);
+  ctx.lineTo(size * 0.76, size * 0.788);
+  ctx.lineTo(size, size * 0.802);
   ctx.lineTo(size, size);
   ctx.lineTo(0, size);
   ctx.closePath();
   ctx.fill();
 
-  // Subtle ember ground cracks (restrained so feet stay clearly legible)
-  const drawCracks = (color: string, width: number, alpha: number) => {
+  // Restrained, noble dark-gold geometric Altar floor inlay lines
+  const drawInlay = (color: string, width: number, alpha: number) => {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
@@ -1063,57 +1042,48 @@ export function drawAshenStageBackdrop(
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(size * 0.08, size * 0.95);
-    ctx.lineTo(size * 0.23, size * 0.9);
-    ctx.lineTo(size * 0.37, size * 0.925);
-    ctx.lineTo(size * 0.49, size * 0.88);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(size * 0.34, size * 0.97);
-    ctx.lineTo(size * 0.48, size * 0.928);
-    ctx.lineTo(size * 0.63, size * 0.948);
-    ctx.lineTo(size * 0.77, size * 0.896);
-    ctx.lineTo(size * 0.92, size * 0.94);
+    ctx.moveTo(size * 0.06, size * 0.935);
+    ctx.lineTo(size * 0.25, size * 0.885);
+    ctx.lineTo(size * 0.5, size * 0.912);
+    ctx.lineTo(size * 0.75, size * 0.885);
+    ctx.lineTo(size * 0.94, size * 0.935);
     ctx.stroke();
     ctx.restore();
   };
 
-  drawCracks('#c2410c', 4.2, 0.36 + breath * 0.05);
-  drawCracks('#f59e0b', 1.6, 0.52 + breath * 0.07);
+  drawInlay('#b8893e', 2.2, 0.22 + breath * 0.03);
+  drawInlay('#f3cf7a', 0.9, 0.26 + breath * 0.04);
 
-  // Ambient stage floor darkness (paired with adaptive stance shadow under each Chimera)
+  // Ambient stage floor grounding vignette
   const footShadow = ctx.createRadialGradient(
     size * 0.5,
-    size * 0.915,
-    18,
+    size * 0.92,
+    16,
     size * 0.5,
-    size * 0.915,
-    size * 0.34
+    size * 0.92,
+    size * 0.36
   );
-  footShadow.addColorStop(0, 'rgba(2, 1, 1, 0.58)');
-  footShadow.addColorStop(0.6, 'rgba(5, 3, 2, 0.36)');
+  footShadow.addColorStop(0, 'rgba(1, 2, 4, 0.62)');
+  footShadow.addColorStop(0.6, 'rgba(3, 4, 7, 0.34)');
   footShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = footShadow;
   ctx.beginPath();
-  ctx.ellipse(size * 0.5, size * 0.915, size * 0.33, size * 0.056, 0, 0, Math.PI * 2);
+  ctx.ellipse(size * 0.5, size * 0.92, size * 0.35, size * 0.055, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Restrained drifting ash/ember motes
+  // Subtle, sparse golden dust motes near frame edges (never obstructing or tinting the creature)
   const sparks: Array<[number, number, number, string]> = [
-    [0.12, 0.64, 2.0, '#fb923c'],
-    [0.19, 0.38, 1.5, '#fde68a'],
-    [0.82, 0.44, 1.8, '#fb923c'],
-    [0.87, 0.66, 2.1, '#fbbf24'],
-    [0.15, 0.24, 1.4, accentHex],
-    [0.84, 0.29, 1.4, accentHex],
+    [0.11, 0.66, 1.4, '#e6c06e'],
+    [0.16, 0.32, 1.2, '#cbd5e1'],
+    [0.85, 0.36, 1.3, '#e6c06e'],
+    [0.89, 0.68, 1.5, '#cbd5e1'],
   ];
   for (let i = 0; i < sparks.length; i++) {
     const [rx, ry, sr, col] = sparks[i];
-    const driftY = Math.sin(phase * 0.85 + i * 1.15) * 6;
-    const driftX = Math.cos(phase * 0.65 + i * 0.85) * 3.5;
+    const driftY = Math.sin(phase * 0.8 + i * 1.2) * 5;
+    const driftX = Math.cos(phase * 0.6 + i * 0.9) * 3;
     ctx.fillStyle = col;
-    ctx.globalAlpha = 0.44 + 0.26 * Math.sin(phase * 1.2 + i);
+    ctx.globalAlpha = 0.28 + 0.16 * Math.sin(phase * 1.1 + i);
     ctx.beginPath();
     ctx.arc(rx * size + driftX, ry * size + driftY, sr, 0, Math.PI * 2);
     ctx.fill();
@@ -1216,30 +1186,6 @@ function drawMissingZonePlaceholder(
   ctx.textBaseline = 'middle';
   ctx.fillText(`${ZONE_SHORT_LABELS[zone]} fehlt`, cx, cy);
   ctx.restore();
-}
-
-/** Draws localized Ambient Occlusion shadow clipped strictly onto already-drawn creature pixels (`source-atop`). */
-function drawJointAmbientOcclusion(
-  cCtx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  strength: number
-): void {
-  cCtx.save();
-  cCtx.globalCompositeOperation = 'source-atop';
-  cCtx.translate(cx, cy);
-  cCtx.scale(rx, ry);
-  const ao = cCtx.createRadialGradient(0, 0, 0.08, 0, 0, 1.0);
-  ao.addColorStop(0, `rgba(6, 4, 3, ${strength})`);
-  ao.addColorStop(0.55, `rgba(8, 5, 4, ${strength * 0.55})`);
-  ao.addColorStop(1, 'rgba(8, 5, 4, 0)');
-  cCtx.fillStyle = ao;
-  cCtx.beginPath();
-  cCtx.arc(0, 0, 1, 0, Math.PI * 2);
-  cCtx.fill();
-  cCtx.restore();
 }
 
 export interface RenderChimeraOptions {
@@ -1417,7 +1363,7 @@ export function renderChimeraLayersToCanvas(
       const hDw = Math.round(FUSION_CANVAS_SIZE * hs);
       const targetNeckWy = hCfg.isFloating
         ? headMountWorld.frontLipY + 1.5
-        : Math.max(headMountWorld.backRimY + 2.0, headMountWorld.frontLipY - 6.5);
+        : Math.max(headMountWorld.backRimY + 3.8, headMountWorld.frontLipY - 4.2);
       box = {
         dx: Math.round(headMountWorld.x - hCfg.neckPlugX * hs),
         dy: Math.round(targetNeckWy - hCfg.neckPlugY * hs),
@@ -1508,7 +1454,7 @@ export function renderChimeraLayersToCanvas(
   );
 
   if (cCtx && hasAnySprite) {
-    const comboKey = `v5|${placements.head?.sprite.partId ?? '-'}|${placements.torso?.sprite.partId ?? '-'}|${placements.arms?.sprite.partId ?? '-'}|${placements.legs?.sprite.partId ?? '-'}`;
+    const comboKey = `v6|${placements.head?.sprite.partId ?? '-'}|${placements.torso?.sprite.partId ?? '-'}|${placements.arms?.sprite.partId ?? '-'}|${placements.legs?.sprite.partId ?? '-'}`;
     let autoFit = autoFitCache.get(comboKey);
     if (!autoFit) {
       let minLeft = Infinity;
@@ -1589,14 +1535,14 @@ export function renderChimeraLayersToCanvas(
       const fittedShadowRight = rawShadowRight * fitScale + offsetX;
       const shadowCx = 0.5 * (fittedShadowLeft + fittedShadowRight);
       const shadowSpan = Math.max(96, fittedShadowRight - fittedShadowLeft);
-      const shadowRx = Math.min(214, shadowSpan * (isHovering ? 0.38 : 0.52));
+      const shadowRx = Math.min(208, shadowSpan * (isHovering ? 0.36 : 0.48));
 
       autoFit = {
         scale: fitScale,
         offsetX,
         offsetY,
         shadowCx,
-        shadowCy: 478,
+        shadowCy: 477,
         shadowRx,
         isHovering,
       };
@@ -1613,72 +1559,75 @@ export function renderChimeraLayersToCanvas(
       cCtx.translate(p.cx, p.cy);
       cCtx.scale(p.animScaleX, p.animScaleY);
       if (farPlaneDim) {
-        cCtx.filter = 'brightness(0.88)';
+        cCtx.filter = 'brightness(0.90)';
       }
       cCtx.drawImage(p.canvas, -p.dw / 2, -p.dh / 2, p.dw, p.dh);
       cCtx.restore();
     };
 
-    // =========================================================================
-    // DETERMINISTIC 5-LAYER 3/4-RIGHT COMPOSITING PIPELINE (v4 DYNAMIC SOCKETS):
-    //   1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front
-    // =========================================================================
+    const castShadowCanvas = getScratchCanvas('rim');
+    const sCtx = castShadowCanvas.getContext('2d');
 
-    // LAYER 1: `1_arm_back` (far/left arm tucked behind lower_body & torso)
-    drawLayer5(backArmLayer, true);
+    /**
+     * Casts a soft, form-following 3D silhouette shadow from `caster` strictly onto already-drawn
+     * receiving body layers (`source-atop` — zero bleed onto transparent background air!).
+     */
+    const drawClippedSilhouetteShadow = (
+      caster: LayerPlacement5 | undefined | null,
+      offX: number,
+      offY: number,
+      blurPx: number,
+      alpha: number
+    ) => {
+      if (!caster || !sCtx) return;
+      sCtx.clearRect(0, 0, OVERSCAN_CANVAS_SIZE, OVERSCAN_CANVAS_SIZE);
+      sCtx.save();
+      sCtx.translate(OVERSCAN_PAD + caster.cx, OVERSCAN_PAD + caster.cy);
+      sCtx.scale(caster.animScaleX, caster.animScaleY);
+      sCtx.shadowColor = 'rgba(3, 3, 6, 1)';
+      sCtx.shadowBlur = blurPx;
+      sCtx.shadowOffsetX = offX;
+      sCtx.shadowOffsetY = offY;
+      sCtx.drawImage(
+        caster.canvas,
+        -caster.dw / 2,
+        -caster.dh / 2,
+        caster.dw,
+        caster.dh
+      );
+      sCtx.restore();
 
-    // LAYER 2: `2_lower_body` (with GPU evenodd clip tucking ONLY upper pelvis back-rim ears behind slim torsos!)
-    if (placements.legs && placements.torso && placements.legs.sprite.legRigConfig) {
-      const lbCfg = placements.legs.sprite.legRigConfig;
-      const lbScale = placements.legs.dw / FUSION_CANVAS_SIZE;
-      const rimTopWy =
-        placements.legs.restDy +
-        (lbCfg.rimTopY ?? Math.max(0, lbCfg.hipSocketY - 32)) * lbScale -
-        3;
-      const seatLimitWy = waistWorld.seatY + 5;
-      const cupHalfW = 0.56 * lbCfg.cupOuterWidth * lbScale;
-      const allowHalfW = Math.max(26, 0.46 * waistWorld.width);
+      sCtx.save();
+      sCtx.globalCompositeOperation = 'source-in';
+      sCtx.fillStyle = '#030306';
+      sCtx.fillRect(0, 0, OVERSCAN_CANVAS_SIZE, OVERSCAN_CANVAS_SIZE);
+      sCtx.restore();
 
       cCtx.save();
-      if (seatLimitWy > rimTopWy && cupHalfW > allowHalfW + 1) {
-        cCtx.beginPath();
-        cCtx.rect(
-          -OVERSCAN_PAD,
-          -OVERSCAN_PAD,
-          OVERSCAN_CANVAS_SIZE,
-          OVERSCAN_CANVAS_SIZE
-        );
-        // Subtract left upper back-rim ear trapezoid
-        cCtx.moveTo(waistWorld.x - cupHalfW, rimTopWy);
-        cCtx.lineTo(waistWorld.x - allowHalfW, rimTopWy);
-        cCtx.lineTo(waistWorld.x - cupHalfW, seatLimitWy);
-        cCtx.closePath();
-        // Subtract right upper back-rim ear trapezoid
-        cCtx.moveTo(waistWorld.x + allowHalfW, rimTopWy);
-        cCtx.lineTo(waistWorld.x + cupHalfW, rimTopWy);
-        cCtx.lineTo(waistWorld.x + cupHalfW, seatLimitWy);
-        cCtx.closePath();
-        cCtx.clip('evenodd');
-      }
-      drawLayer5(placements.legs);
+      cCtx.globalCompositeOperation = 'source-atop';
+      cCtx.globalAlpha = alpha;
+      cCtx.drawImage(castShadowCanvas, -OVERSCAN_PAD, -OVERSCAN_PAD);
       cCtx.restore();
+    };
 
-      drawJointAmbientOcclusion(
-        cCtx,
-        waistWorld.x,
-        waistWorld.seatY + 8,
-        Math.max(48, waistWorld.width * 0.62),
-        22,
-        0.5
-      );
-    } else {
-      drawLayer5(placements.legs);
+    // =========================================================================
+    // DETERMINISTIC 5-LAYER 3/4-RIGHT COMPOSITING PIPELINE (RIG v6 SEAMLESS & CRISP):
+    //   1_arm_back -> 2_lower_body -> [3D shadow] -> 3_torso -> [3D shadow] -> 4_head -> [3D shadow] -> 5_arm_front
+    // =========================================================================
+
+    // LAYER 1: `1_arm_back` (far/right-on-screen arm emerging at natural 3/4 shoulder length)
+    drawLayer5(backArmLayer, true);
+
+    // LAYER 2: `2_lower_body` (socket dome & material infill baked cleanly into sprite — side legs 100% intact!)
+    drawLayer5(placements.legs);
+
+    // LAYER 3: `3_torso` (casts form-following 3D V-belt shadow onto `2_lower_body`!)
+    if (placements.torso && placements.legs) {
+      drawClippedSilhouetteShadow(placements.torso, 1, 8, 11, 0.48);
     }
-
-    // LAYER 3: `3_torso` (3/4-right chest / harness / mantle)
     drawLayer5(placements.torso);
 
-    // LAYER 4: `4_head` (dead-center on `headMountWorld` with 2.5D curved front-collar-lip seating!)
+    // LAYER 4: `4_head` (casts 3D chin/collar shadow onto `3_torso`, seated snug & centered!)
     if (placements.head && placements.torso) {
       const hCfg = placements.head.sprite.headSocketConfig;
       const isFloating = Boolean(
@@ -1693,14 +1642,7 @@ export function renderChimeraLayersToCanvas(
       const collarRx = Math.max(14.5, 0.53 * headMountWorld.holeWidth + 1.5);
 
       if (!isFloating) {
-        drawJointAmbientOcclusion(
-          cCtx,
-          mountWx,
-          lipWy + 1.5,
-          Math.max(22, collarRx * 1.15),
-          11,
-          0.34
-        );
+        drawClippedSilhouetteShadow(placements.head, 2, 6, 9, 0.38);
       }
 
       if (!isFloating && !isDraping && hCfg && typeof hCfg.stageScale === 'number') {
@@ -1741,41 +1683,22 @@ export function renderChimeraLayersToCanvas(
       drawLayer5(placements.head);
     }
 
-    // LAYER 5: `5_arm_front` (near/right arm overlapping in front of torso & hip!)
-    if (placements.arms && placements.torso) {
-      drawJointAmbientOcclusion(
-        cCtx,
-        frontShoulderWorld.x + 5,
-        frontShoulderWorld.y + 7,
-        26,
-        20,
-        0.4
-      );
+    // LAYER 5: `5_arm_front` (casts 3D directional arm/weapon shadow across `3_torso` chest & `2_lower_body` hip!)
+    if (placements.arms && (placements.torso || placements.legs)) {
+      drawClippedSilhouetteShadow(placements.arms, 7, 8, 11, 0.42);
     }
     drawLayer5(placements.arms);
 
-    // Step 2: Clean Natural Studio Key-Light + Code/Shader Rarity & Status Filter (preserves vibrant rich colors!)
-    cCtx.save();
-    cCtx.globalCompositeOperation = 'source-atop';
-    const lightGrad = cCtx.createLinearGradient(96, 32, 420, 580);
-    lightGrad.addColorStop(0, 'rgba(255, 242, 214, 0.09)');
-    lightGrad.addColorStop(0.55, 'rgba(255, 245, 230, 0.0)');
-    lightGrad.addColorStop(1, 'rgba(10, 8, 10, 0.15)');
-    cCtx.fillStyle = lightGrad;
-    cCtx.fillRect(
-      -OVERSCAN_PAD,
-      -OVERSCAN_PAD,
-      OVERSCAN_CANVAS_SIZE,
-      OVERSCAN_CANVAS_SIZE
-    );
-
+    // Optional Code/Shader Rarity & Combat Status Overlay ONLY when explicitly active (`none` = 100% pure colors & jet-black ink!)
     if (shaderOverlay !== 'none') {
+      cCtx.save();
+      cCtx.globalCompositeOperation = 'source-atop';
       const shaderColors: Record<Exclude<ChimeraShaderOverlay, 'none'>, string> = {
-        rarity_4star: 'rgba(167, 139, 250, 0.18)',
-        rarity_5star: 'rgba(251, 191, 36, 0.22)',
-        status_poison: 'rgba(52, 211, 153, 0.28)',
-        status_burn: 'rgba(249, 115, 22, 0.28)',
-        status_aegis: 'rgba(56, 189, 248, 0.25)',
+        rarity_4star: 'rgba(167, 139, 250, 0.16)',
+        rarity_5star: 'rgba(251, 191, 36, 0.20)',
+        status_poison: 'rgba(52, 211, 153, 0.26)',
+        status_burn: 'rgba(249, 115, 22, 0.26)',
+        status_aegis: 'rgba(56, 189, 248, 0.24)',
       };
       cCtx.fillStyle = shaderColors[shaderOverlay];
       cCtx.fillRect(
@@ -1784,18 +1707,15 @@ export function renderChimeraLayersToCanvas(
         OVERSCAN_CANVAS_SIZE,
         OVERSCAN_CANVAS_SIZE
       );
+      cCtx.restore();
     }
-    cCtx.restore();
 
     cCtx.restore();
 
-    // Step 3: Shared Outer Rim-Light hugging ONLY the outer edge of the unified 5-layer silhouette
-    const rimCanvas = getScratchCanvas('rim');
-    const rCtx = rimCanvas.getContext('2d');
-    if (rCtx) {
-      rCtx.clearRect(0, 0, OVERSCAN_CANVAS_SIZE, OVERSCAN_CANVAS_SIZE);
-      rCtx.drawImage(creatureCanvas, 0, 0);
-      rCtx.globalCompositeOperation = 'source-in';
+    if (shaderOverlay !== 'none' && sCtx) {
+      sCtx.clearRect(0, 0, OVERSCAN_CANVAS_SIZE, OVERSCAN_CANVAS_SIZE);
+      sCtx.drawImage(creatureCanvas, 0, 0);
+      sCtx.globalCompositeOperation = 'source-in';
       const rimAccent =
         shaderOverlay === 'rarity_5star'
           ? '#fde047'
@@ -1806,26 +1726,16 @@ export function renderChimeraLayersToCanvas(
               : shaderOverlay === 'status_burn'
                 ? '#fb923c'
                 : accentHex;
-      const rimGrad = rCtx.createLinearGradient(
-        96 + OVERSCAN_PAD,
-        24 + OVERSCAN_PAD,
-        410 + OVERSCAN_PAD,
-        440 + OVERSCAN_PAD
-      );
-      rimGrad.addColorStop(0, 'rgba(255, 244, 214, 0.52)');
-      rimGrad.addColorStop(0.48, hexToRgba(rimAccent, 0.34));
-      rimGrad.addColorStop(1, hexToRgba(rimAccent, 0.14));
-      rCtx.fillStyle = rimGrad;
-      rCtx.fillRect(0, 0, OVERSCAN_CANVAS_SIZE, OVERSCAN_CANVAS_SIZE);
-
-      rCtx.globalCompositeOperation = 'destination-out';
-      rCtx.drawImage(creatureCanvas, 2.8, 3.2);
-      rCtx.globalCompositeOperation = 'source-over';
+      sCtx.fillStyle = hexToRgba(rimAccent, 0.48);
+      sCtx.fillRect(0, 0, OVERSCAN_CANVAS_SIZE, OVERSCAN_CANVAS_SIZE);
+      sCtx.globalCompositeOperation = 'destination-out';
+      sCtx.drawImage(creatureCanvas, 2.2, 2.5);
+      sCtx.globalCompositeOperation = 'source-over';
 
       cCtx.save();
       cCtx.globalCompositeOperation = 'screen';
-      cCtx.globalAlpha = shaderOverlay !== 'none' ? 0.74 : 0.54;
-      cCtx.drawImage(rimCanvas, 0, 0);
+      cCtx.globalAlpha = 0.65;
+      cCtx.drawImage(castShadowCanvas, 0, 0);
       cCtx.restore();
     }
 
@@ -1836,20 +1746,22 @@ export function renderChimeraLayersToCanvas(
       ctx.scale(-1, 1);
     }
 
+    // Grounded dual-layer floor contact shadow directly beneath feet / hooves / treads / tentacles
     if (options.includeBackdrop !== false && placements.legs) {
       ctx.save();
-      const shStrength = autoFit.isHovering ? 0.52 : 0.86;
-      const shRy = autoFit.isHovering ? 16 : 24;
+      const shStrength = autoFit.isHovering ? 0.54 : 0.90;
+      const shRy = autoFit.isHovering ? 15 : 23;
       const stanceShadow = ctx.createRadialGradient(
         autoFit.shadowCx,
         autoFit.shadowCy,
-        10,
+        6,
         autoFit.shadowCx,
         autoFit.shadowCy,
         autoFit.shadowRx
       );
-      stanceShadow.addColorStop(0, `rgba(2, 1, 1, ${shStrength})`);
-      stanceShadow.addColorStop(0.58, `rgba(5, 3, 2, ${(shStrength * 0.58).toFixed(3)})`);
+      stanceShadow.addColorStop(0, `rgba(1, 2, 4, ${shStrength})`);
+      stanceShadow.addColorStop(0.45, `rgba(2, 3, 6, ${(shStrength * 0.72).toFixed(3)})`);
+      stanceShadow.addColorStop(0.78, `rgba(4, 5, 9, ${(shStrength * 0.30).toFixed(3)})`);
       stanceShadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = stanceShadow;
       ctx.beginPath();
@@ -1870,10 +1782,10 @@ export function renderChimeraLayersToCanvas(
     const destY = autoFit.offsetY - OVERSCAN_PAD * autoFit.scale;
     const destSize = OVERSCAN_CANVAS_SIZE * autoFit.scale;
 
-    ctx.shadowColor = 'rgba(2, 1, 1, 0.82)';
-    ctx.shadowBlur = 16;
+    ctx.shadowColor = 'rgba(1, 2, 5, 0.86)';
+    ctx.shadowBlur = 14;
     ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 7;
+    ctx.shadowOffsetY = 6;
     ctx.drawImage(creatureCanvas, destX, destY, destSize, destSize);
     ctx.restore();
   }

@@ -1485,7 +1485,7 @@ export function KreaturenSchmiedeModal({
             aria-label="Live-Vorschau der zusammengesetzten Chimäre am Altar"
             className="flex shrink-0 flex-col items-center gap-2"
           >
-            <div className="relative h-[272px] w-[272px] max-w-full shrink-0 overflow-hidden bg-[#0c0907] shadow-[0_10px_28px_rgba(0,0,0,0.85)] sm:h-[304px] sm:w-[304px]">
+            <div className="relative h-[272px] w-[272px] max-w-full shrink-0 overflow-hidden bg-[#07080c] shadow-[0_10px_28px_rgba(0,0,0,0.88)] sm:h-[304px] sm:w-[304px]">
               <ChimeraRenderer
                 partIds={equipped}
                 preferredUrls={{

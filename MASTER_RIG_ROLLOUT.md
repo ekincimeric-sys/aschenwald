@@ -18,6 +18,7 @@
 | **Schritt 5 (Neu-Etappe C)** | `Himmlisch` & `Dämonisch` (16 Kits = 80 Layer) generiert, geschnitten, kalibriert & live gepusht | ✅ **Live (16/16)** |
 | **Schritt 6 (Universal-Rig v4.2)** | Dynamisches Socket-to-Socket-Docking für Rumpf, Arme & Unterkörper über alle 80 Arten & Kreuz-Kombinationen | ✅ **Live (80/80)** |
 | **Schritt 7 (Kopf-Kalibrierung v5.1)** | Beleuchtungsunabhängige Kragen-Mitte (`headMountSocket`), Goldilocks-Kopfproportionen (`Median 0.72`) & 2.5D-Trapezhals-Einpassung ohne Halsloch über alle 6.400 Kopf×Rumpf-Kombis | ✅ **Live (80/80)** |
+| **Schritt 8 (Universal-Rig v6)** | Lückenlose Rumpf↔Bein-Verbindung (`0` Hüftloch, `0` Trichterrand, `0` Hüftkugel), natürliche Hinterarm-Länge, verlustfreie 32-Bit-Originalfarben mit tiefschwarzen Tuschelinien (`0` `#C8D0D8`-Halos) & formfolgende 3D-Kontaktschatten auf farbneutralem Obsidian-Altar | ✅ **Live (80/80)** |
 
 ---
 

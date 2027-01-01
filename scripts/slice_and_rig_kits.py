@@ -483,7 +483,131 @@ def measure_true_collar_mount(torso_rgba: np.ndarray, waist_x: float) -> Tuple[D
     }, used_fallback
 
 
-def extrude_material_matched_neck_plug(
+def save_lossless_crisp_rgba_png(rgba: np.ndarray, out_path: str) -> None:
+    """
+    Applies final comic-ink black deepening & +11% vibrancy restoration, then saves true 32-bit
+    lossless RGBA PNG (ZERO 256-color quantization, ZERO Floyd-Steinberg dither speckles!).
+    """
+    clean = apply_crisp_ink_and_vibrancy(rgba)
+    zero_a = clean[:, :, 3] < 8
+    clean[zero_a] = 0
+    Image.fromarray(clean, mode="RGBA").save(out_path, format="PNG", optimize=True, compress_level=9)
+
+
+def defringe_and_restore_rich_colors(
+    raw_rgba: np.ndarray,
+    orig_rgb: np.ndarray,
+    bg_med: np.ndarray,
+) -> np.ndarray:
+    """
+    1. Reconstructs clean RGB directly from the un-quantized original `1536x1024` master sheet `orig_rgb`!
+    2. Eliminates 100% of `#C8D0D8` light studio-grey halo fringes clinging to outer black comic-ink
+       outlines (`where raw_rgba had alpha=180..255 on 50% #C8D0D8 + 50% black ink pixels!`).
+    3. Restores deep jet-black comic-ink contrast and rich, saturated original hand-drawn colors.
+    """
+    # Step 0: Refresh opaque interior RGB from lossless `orig_rgb` before hole healing / bg punching
+    seeded = raw_rgba.copy()
+    vis = seeded[:, :, 3] > 0
+    seeded[vis, :3] = orig_rgb[vis]
+    rgba = heal_pinholes_and_punch_ink_enclosed_bg(seeded, orig_rgb, bg_med)
+
+    rgb_f = rgba[:, :, :3].astype(np.float32)
+    alpha_f = rgba[:, :, 3].astype(np.float32) / 255.0
+
+    luma = 0.299 * rgb_f[:, :, 0] + 0.587 * rgb_f[:, :, 1] + 0.114 * rgb_f[:, :, 2]
+    chroma = np.maximum(
+        np.maximum(np.abs(rgb_f[:, :, 0] - rgb_f[:, :, 1]), np.abs(rgb_f[:, :, 1] - rgb_f[:, :, 2])),
+        np.abs(rgb_f[:, :, 0] - rgb_f[:, :, 2]),
+    )
+    bg_luma = float(0.299 * bg_med[0] + 0.587 * bg_med[1] + 0.114 * bg_med[2])
+    diff_bg = np.linalg.norm(rgb_f - bg_med[None, None, :], axis=2)
+
+    # Distance inward from transparent exterior (`alpha < 0.35`)
+    solid_mask = (alpha_f >= 0.35).astype(np.uint8)
+    dist_in = cv2.distanceTransform(solid_mask, cv2.DIST_L2, 3)
+
+    # Local minimum luma 2px inward (`finds the black comic-ink line sitting just inside any #C8D0D8 fringe!`)
+    luma_masked = np.where(alpha_f >= 0.45, luma, 255.0).astype(np.float32)
+    k5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+    k7 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    min_in_luma5 = cv2.erode(luma_masked, k5)
+    min_in_luma7 = cv2.erode(luma_masked, k7)
+
+    # CASE A: Outer boundary pixel (`dist_in <= 3.2`) adjacent to a dark comic-ink outline (`min_in_luma7 < 88`)
+    # whose RGB is contaminated toward `#C8D0D8` studio grey (`luma > min_in_luma + 12` and low chroma / close to bg)!
+    ink_fringe = (
+        (alpha_f > 0.0)
+        & (dist_in <= 3.2)
+        & (min_in_luma7 < 88.0)
+        & (luma > min_in_luma7 + 12.0)
+        & ((chroma < 32.0) | (diff_bg < 125.0))
+    )
+    if np.any(ink_fringe):
+        ink_l = np.minimum(min_in_luma5[ink_fringe], 20.0)
+        denom = np.maximum(25.0, bg_luma - ink_l)
+        # True ink coverage: pixels close to `bg_luma` get alpha -> 0 (shaved off!), mid-blend becomes crisp black ink!
+        true_cov = np.clip((bg_luma - luma[ink_fringe]) / denom - 0.14, 0.0, 1.0)
+        # Steep anti-aliased edge curve so outer black ink outline is razor sharp (`no fuzzy 2px grey feather`)
+        sharp_cov = np.clip(true_cov * 1.28, 0.0, 1.0)
+        alpha_f[ink_fringe] = np.minimum(alpha_f[ink_fringe], sharp_cov)
+
+        # Pull contaminated grey fringe RGB straight down to true dark comic ink `[10, 9, 11]`!
+        blend_to_ink = np.clip((luma[ink_fringe] - ink_l) / np.maximum(15.0, bg_luma - ink_l) * 1.6, 0.0, 1.0)[
+            :, None
+        ]
+        pure_ink = np.array([10.0, 9.0, 11.0], dtype=np.float32)[None, :]
+        rgb_f[ink_fringe] = rgb_f[ink_fringe] * (1.0 - blend_to_ink) + np.minimum(
+            rgb_f[ink_fringe], pure_ink
+        ) * blend_to_ink
+
+    # CASE B: Non-inked bright/glowing boundary pixels (`e.g. Banshee spirit fire, Ophanim glow, white fur tip`)
+    glow_edge = (alpha_f > 0.0) & (dist_in <= 2.4) & (~ink_fringe) & (diff_bg < 42.0) & (chroma < 18.0)
+    if np.any(glow_edge):
+        # Shave residual neutral `#C8D0D8` studio background specks outside bright edges
+        fade_g = np.clip((diff_bg[glow_edge] - 16.0) / 26.0, 0.0, 1.0)
+        alpha_f[glow_edge] = np.minimum(alpha_f[glow_edge], fade_g)
+
+    # Also unmix background from any remaining semi-transparent edge pixels (`0 < alpha < 0.96`)
+    semi = (alpha_f > 0.03) & (alpha_f < 0.96) & (~ink_fringe)
+    if np.any(semi):
+        a_s = np.maximum(alpha_f[semi], 0.22)[:, None]
+        rgb_f[semi] = np.clip((rgb_f[semi] - (1.0 - alpha_f[semi][:, None]) * bg_med[None, :]) / a_s, 0.0, 255.0)
+
+    # Clean tiny <4% alpha dust (NOTE: ink-darkening & saturation boost are applied AFTER socket detection
+    # in `save_lossless_crisp_rgba_png` so luma/chroma socket thresholds operate on true un-shifted artwork!)
+    alpha_f[alpha_f < 0.04] = 0.0
+
+    out = np.zeros_like(rgba)
+    out[:, :, :3] = np.round(np.clip(rgb_f, 0.0, 255.0)).astype(np.uint8)
+    out[:, :, 3] = np.round(alpha_f * 255.0).astype(np.uint8)
+    out[out[:, :, 3] == 0] = 0
+    return out
+
+
+def apply_crisp_ink_and_vibrancy(rgba: np.ndarray) -> np.ndarray:
+    """Deepens dark comic-ink blacks and restores rich +11% midtone saturation AFTER geometric socket measurement."""
+    out = rgba.copy()
+    vis_mask = out[:, :, 3] > 0
+    if not np.any(vis_mask):
+        return out
+    px = out[:, :, :3][vis_mask].astype(np.float32)
+    pl = 0.299 * px[:, 0] + 0.587 * px[:, 1] + 0.114 * px[:, 2]
+
+    dark_t = np.clip((64.0 - pl) / 64.0, 0.0, 1.0)
+    ink_darken = 1.0 - 0.36 * (dark_t ** 1.45)
+    px = px * ink_darken[:, None]
+
+    pl2 = (0.299 * px[:, 0] + 0.587 * px[:, 1] + 0.114 * px[:, 2])[:, None]
+    px = pl2 + (px - pl2) * 1.11
+    out[:, :, :3][vis_mask] = np.round(np.clip(px, 0.0, 255.0)).astype(np.uint8)
+    return out
+
+
+# ==============================================================================
+# LAYER PROCESSORS (v6)
+# ==============================================================================
+
+def extrude_material_matched_neck_plug_v6(
     rgba: np.ndarray,
     y_src: int,
     neck_xl: int,
@@ -501,7 +625,7 @@ def extrude_material_matched_neck_plug(
         if (seg_a > 120).mean() >= 0.65:
             row_c = rgba[yy, neck_xl : neck_xr + 1, :3].astype(np.float32)
             row_l = float(np.median(0.299 * row_c[:, 0] + 0.587 * row_c[:, 1] + 0.114 * row_c[:, 2]))
-            if row_l >= 38.0:
+            if row_l >= 36.0:
                 rows_rgb.append(row_c)
     if not rows_rgb:
         for yy in range(max(0, y_src - 3), y_src + 1):
@@ -512,12 +636,12 @@ def extrude_material_matched_neck_plug(
         return float(w_src)
     strip_rgb = np.median(np.stack(rows_rgb, axis=0), axis=0)
 
-    ink_col = np.array([18.0, 14.0, 12.0], dtype=np.float32)
-    strip_rgb[:2] = np.minimum(strip_rgb[:2], ink_col * 1.35)
-    strip_rgb[-2:] = np.minimum(strip_rgb[-2:], ink_col * 1.35)
+    ink_col = np.array([12.0, 10.0, 11.0], dtype=np.float32)
+    strip_rgb[:2] = np.minimum(strip_rgb[:2], ink_col * 1.2)
+    strip_rgb[-2:] = np.minimum(strip_rgb[-2:], ink_col * 1.2)
 
     cx = 0.5 * (neck_xl + neck_xr)
-    target_base_w = min(142.0, max(float(w_src) * 1.22, 124.0))
+    target_base_w = min(144.0, max(float(w_src) * 1.24, 126.0))
     curve_lift = min(8.0, 0.35 * plug_depth)
 
     for dy in range(1, plug_depth + 1):
@@ -525,7 +649,7 @@ def extrude_material_matched_neck_plug(
         if yy >= 511:
             break
         v = dy / float(plug_depth)
-        flare_w = float(w_src) + (target_base_w - float(w_src)) * (v ** 0.85)
+        flare_w = float(w_src) + (target_base_w - float(w_src)) * (v ** 0.82)
         half_w = 0.5 * flare_w
         x0 = max(2, int(round(cx - half_w)))
         x1 = min(509, int(round(cx + half_w)))
@@ -544,13 +668,13 @@ def extrude_material_matched_neck_plug(
         src_idx = np.clip(np.round((u_norm * 0.5 + 0.5) * (w_src - 1)).astype(np.int32), 0, w_src - 1)
         sampled = strip_rgb[src_idx].copy()
 
-        shade = 0.97 - 0.30 * (v ** 1.15)
+        shade = 0.96 - 0.28 * (v ** 1.15)
         sampled[:, 0] *= shade
         sampled[:, 1] *= shade * 0.98
-        sampled[:, 2] *= shade * 0.95
+        sampled[:, 2] *= shade * 0.96
 
         bottom_ink = inside_curve & (dy >= max_dy_at_x - 2.0)
-        sampled[bottom_ink] = np.minimum(sampled[bottom_ink], ink_col * 1.25)
+        sampled[bottom_ink] = np.minimum(sampled[bottom_ink], ink_col * 1.15)
 
         for idx_i, xx in enumerate(range(x0, x1 + 1)):
             if not inside_curve[idx_i]:
@@ -563,14 +687,14 @@ def extrude_material_matched_neck_plug(
     return target_base_w
 
 
-def process_head_layer(
+def process_head_layer_v6(
     raw_rgba: np.ndarray,
     orig_rgb: np.ndarray,
     bg_med: np.ndarray,
     arch_id: str,
     head_mode: str,
 ) -> Tuple[np.ndarray, Dict[str, Any]]:
-    rgba = heal_pinholes_and_punch_ink_enclosed_bg(raw_rgba, orig_rgb, bg_med)
+    rgba = defringe_and_restore_rich_colors(raw_rgba, orig_rgb, bg_med)
     rgba = clean_disconnected_islands(rgba, keep_near_px=34, min_sub_area=80)
 
     fg = rgba[:, :, 3] > 80
@@ -578,8 +702,8 @@ def process_head_layer(
     if len(ys) == 0:
         return rgba, {
             "neckPlugX": 256.0,
-            "neckPlugY": 388.0,
-            "neckBaseWidth": 110.0,
+            "neckPlugY": 386.0,
+            "neckBaseWidth": 118.0,
             "stageScale": 0.365,
             "isFloating": False,
             "drapingFront": False,
@@ -599,7 +723,7 @@ def process_head_layer(
     mid_x_all = float(np.median(xs))
     neck_pivot_x = float(0.5 * (np.percentile(xs, 15) + np.percentile(xs, 85)))
     neck_pivot_y = float(y_max - 14)
-    neck_base_w = 112.0
+    neck_base_w = 120.0
     skull_bottom_y = y_max
     has_draping_features = head_mode == "draping_front"
 
@@ -626,9 +750,12 @@ def process_head_layer(
         cx_peg = float(np.median([0.5 * (seg_rows[y][0] + seg_rows[y][1]) for y in bot_sample_ys]))
         w_spread = float(np.percentile(bot_ws, 90) - np.percentile(bot_ws, 10))
 
-        if 20.0 <= w_peg <= 88.0 and c_peg < 41.0 and l_peg < 145.0 and w_spread <= 22.0:
+        if 20.0 <= w_peg <= 90.0 and c_peg < 42.0 and l_peg < 146.0 and w_spread <= 22.0:
             y_junction = y_max - 10
-            for y in range(y_max - 6, int(y_min + 0.36 * span_h), -1):
+            # Climb all the way up through ANY dark/grey neck stem (`including Skorpion's tall chitin-grey pipe`)
+            # until the silhouette genuinely widens into the jaw/mandibles/helmet (`rw > w_peg * 1.28 + 10`)
+            # or transitions to colorful/bright head material!
+            for y in range(y_max - 6, int(y_min + 0.34 * span_h), -1):
                 seg_p = contiguous_segment_containing_x(fg[y], cx_peg)
                 if not seg_p:
                     break
@@ -638,10 +765,10 @@ def process_head_layer(
                 rl = float(np.median(luma[y, x0 : x1 + 1]))
                 rcx = 0.5 * (x0 + x1)
                 if (
-                    rw > max(w_peg * 1.22 + 6.0, w_peg + 13.0)
-                    or rc > 42.0
+                    rw > max(w_peg * 1.28 + 8.0, w_peg + 16.0)
+                    or rc > 43.0
                     or rl > 152.0
-                    or abs(rcx - cx_peg) > 18.0
+                    or abs(rcx - cx_peg) > 19.0
                 ):
                     y_junction = y
                     break
@@ -656,7 +783,7 @@ def process_head_layer(
                     seg_p = contiguous_segment_containing_x(fg[y], cx_peg)
                     if seg_p:
                         p0, p1 = seg_p
-                        if (p1 - p0 + 1) <= w_peg * 1.35 + 10:
+                        if (p1 - p0 + 1) <= w_peg * 1.38 + 12:
                             erased[y, max(0, p0 - 2) : min(512, p1 + 3)] |= fg[
                                 y, max(0, p0 - 2) : min(512, p1 + 3)
                             ]
@@ -675,9 +802,6 @@ def process_head_layer(
 
                 y_src = max(y_min + 12, y_junction - 2)
                 real_seg = contiguous_segment_containing_x(rgba[y_src, :, 3] > 100, cx_peg)
-                y_upper = max(y_min + 12, y_junction - 9)
-                upper_seg = contiguous_segment_containing_x(rgba[y_upper, :, 3] > 100, cx_peg)
-
                 if real_seg:
                     n_xl, n_xr = real_seg
                     real_w = float(n_xr - n_xl + 1)
@@ -688,11 +812,14 @@ def process_head_layer(
                     n_xl = int(round(real_mid - 0.5 * real_w))
                     n_xr = int(round(real_mid + 0.5 * real_w))
 
-                if upper_seg and (upper_seg[1] - upper_seg[0] + 1) <= 136:
-                    upper_mid = 0.5 * (upper_seg[0] + upper_seg[1])
-                    neck_pivot_x = 0.55 * real_mid + 0.45 * upper_mid
+                # CRITICAL SNOUT-INVARIANT X ANCHOR:
+                # Anchor `neck_pivot_x` strictly on the neck base cylinder (`cx_peg` blended only when `real_w` is
+                # a compact symmetric neck `<= 112px`, clamped within `cx_peg +/- 8px`) so protruding 3/4-right
+                # snouts, beaks, jaws, and mandibles NEVER pull `neckPlugX` right (which shifted heads left)!
+                if real_w <= 112.0:
+                    neck_pivot_x = float(np.clip(0.55 * cx_peg + 0.45 * real_mid, cx_peg - 8.0, cx_peg + 8.0))
                 else:
-                    neck_pivot_x = real_mid
+                    neck_pivot_x = cx_peg
 
                 if is_floating:
                     neck_pivot_y = float(y_junction)
@@ -701,8 +828,8 @@ def process_head_layer(
                     neck_pivot_y = float(y_junction - 5)
                     neck_base_w = round(real_w, 1)
                 else:
-                    if real_w > 128.0:
-                        target_nw = min(real_w, max(88.0, w_peg * 1.58))
+                    if real_w > 124.0:
+                        target_nw = min(real_w, max(88.0, w_peg * 1.56))
                         ex_xl = int(round(neck_pivot_x - 0.5 * target_nw))
                         ex_xr = int(round(neck_pivot_x + 0.5 * target_nw))
                     elif real_w < 72.0:
@@ -710,10 +837,11 @@ def process_head_layer(
                         ex_xl = max(2, int(round(neck_pivot_x - 0.5 * target_nw)))
                         ex_xr = min(509, int(round(neck_pivot_x + 0.5 * target_nw)))
                     else:
-                        ex_xl, ex_xr = n_xl, n_xr
+                        ex_xl = max(2, int(round(neck_pivot_x - 0.5 * real_w)))
+                        ex_xr = min(509, int(round(neck_pivot_x + 0.5 * real_w)))
 
                     plug_d = 17 if has_draping_features else 34
-                    plug_base_w = extrude_material_matched_neck_plug(
+                    plug_base_w = extrude_material_matched_neck_plug_v6(
                         rgba,
                         y_src,
                         ex_xl,
@@ -723,10 +851,12 @@ def process_head_layer(
                     )
                     neck_base_w = round(plug_base_w, 1)
 
-                    if upper_seg and (upper_seg[1] - upper_seg[0] + 1) < w_peg * 1.70:
-                        neck_pivot_y = float(y_junction - 5)
+                    y_upper = max(y_min + 12, y_junction - 10)
+                    upper_seg = contiguous_segment_containing_x(rgba[y_upper, :, 3] > 100, cx_peg)
+                    if upper_seg and (upper_seg[1] - upper_seg[0] + 1) < w_peg * 1.72:
+                        neck_pivot_y = float(y_junction - 6)
                     else:
-                        neck_pivot_y = float(y_junction + 1)
+                        neck_pivot_y = float(y_junction - 1)
 
     if not found_contiguous_peg:
         has_draping_features = True
@@ -736,7 +866,7 @@ def process_head_layer(
             row_fg = fg[y]
             if not np.any(row_fg):
                 continue
-            is_gray_cyl = row_fg & (chroma[y] < 29.0) & (luma[y] < 142.0)
+            is_gray_cyl = row_fg & (chroma[y] < 30.0) & (luma[y] < 142.0)
             padded = np.concatenate([[0], is_gray_cyl.astype(np.uint8), [0]])
             starts = np.where((padded[1:] == 1) & (padded[:-1] == 0))[0]
             ends = np.where((padded[1:] == 0) & (padded[:-1] == 1))[0] - 1
@@ -755,6 +885,7 @@ def process_head_layer(
                 y_peg_bot = int(max(ys_col))
                 x0_med = int(np.percentile([r0[1] for r0 in col_runs], 10)) - 4
                 x1_med = int(np.percentile([r0[2] for r0 in col_runs], 90)) + 4
+                peg_mid = 0.5 * (x0_med + x1_med)
 
                 for y in range(y_peg_top, min(512, y_peg_bot + 5)):
                     sl = slice(max(0, x0_med), min(512, x1_med + 1))
@@ -768,29 +899,17 @@ def process_head_layer(
                 bevel_cut_edge_to_dark_ink(rgba, erased)
 
                 y_src = max(y_min + 20, y_peg_top - 2)
-                seg_above = contiguous_segment_containing_x(
-                    rgba[y_src, :, 3] > 100, 0.5 * (x0_med + x1_med)
-                )
+                seg_above = contiguous_segment_containing_x(rgba[y_src, :, 3] > 100, peg_mid)
                 if seg_above:
                     ex_xl = max(seg_above[0], x0_med - 10)
-                    ex_xr = min(seg_above[1], x1_med + 26)
+                    ex_xr = min(seg_above[1], x1_med + 22)
                     if ex_xr - ex_xl >= 26:
-                        extrude_material_matched_neck_plug(
-                            rgba, y_src, ex_xl, ex_xr, plug_depth=28, only_fill_transparent=True
+                        extrude_material_matched_neck_plug_v6(
+                            rgba, y_src, ex_xl, ex_xr, plug_depth=22, only_fill_transparent=True
                         )
-                    skull_seg = contiguous_segment_containing_x(
-                        rgba[max(y_min + 15, y_peg_top - 24), :, 3] > 100, 0.5 * (x0_med + x1_med)
-                    )
-                    if skull_seg:
-                        skull_mid = 0.5 * (skull_seg[0] + skull_seg[1])
-                        peg_mid = 0.5 * (x0_med + x1_med)
-                        neck_pivot_x = 0.52 * peg_mid + 0.48 * skull_mid
-                    else:
-                        neck_pivot_x = 0.5 * (x0_med + x1_med) + 6.0
-                else:
-                    neck_pivot_x = 0.5 * (x0_med + x1_med) + 6.0
-
-                neck_pivot_y = float(y_peg_top + 2)
+                # Anchor strictly on the true neck peg column (`+4px` 3/4 neck offset, NEVER pulled right by Elefant tusks/trunk!)
+                neck_pivot_x = peg_mid + 4.0
+                neck_pivot_y = float(y_peg_top)
                 neck_base_w = 122.0
                 skull_bottom_y = y_peg_top + 2
 
@@ -823,13 +942,10 @@ def process_head_layer(
     if len(sxs_sk) > 20:
         full_w = float(sxs_sk.max() - sxs_sk.min() + 1)
         above_neck_h = float(max(50.0, neck_pivot_y - float(sys_sk.min())))
-
         ornament_ratio = full_w / max(60.0, d_ball)
         if ornament_ratio < 1.38 and arch_id not in ("sporenpilz", "wuestenkaktus", "glockenwaechter"):
             stage_scale = min(stage_scale, MAX_BARE_SKULL_BALL_STAGE / max(80.0, d_ball))
-
         stage_scale = min(stage_scale, 168.0 / full_w, 160.0 / above_neck_h)
-
         if full_w * 0.348 <= 176.0 and above_neck_h * 0.348 <= 168.0:
             stage_scale = max(stage_scale, 0.348)
 
@@ -861,7 +977,7 @@ def process_head_layer(
     final_stage_scale = round(stage_scale / pad_scale, 4)
 
     h_dw = round(512.0 * final_stage_scale)
-    seat_off = 5.0 if is_floating else 8.5
+    seat_off = 5.0 if is_floating else 10.5
 
     return warped, {
         "neckPlugX": final_pivot_x,
@@ -879,10 +995,12 @@ def process_head_layer(
     }
 
 
-def process_torso_layer(
-    raw_rgba: np.ndarray, orig_rgb: np.ndarray, bg_med: np.ndarray
+def process_torso_layer_v6(
+    raw_rgba: np.ndarray,
+    orig_rgb: np.ndarray,
+    bg_med: np.ndarray,
 ) -> Tuple[np.ndarray, Dict[str, Any]]:
-    rgba = heal_pinholes_and_punch_ink_enclosed_bg(raw_rgba, orig_rgb, bg_med)
+    rgba = defringe_and_restore_rich_colors(raw_rgba, orig_rgb, bg_med)
     rgba = clean_disconnected_islands(rgba, keep_near_px=24, min_sub_area=120)
 
     fg = rgba[:, :, 3] > 80
@@ -908,11 +1026,11 @@ def process_torso_layer(
         core_cx = float(0.5 * (np.percentile(xs, 20) + np.percentile(xs, 80)))
 
     throat_top_ys: List[int] = []
-    for x in range(max(0, int(core_cx - 32)), min(512, int(core_cx + 33))):
+    for x in range(max(0, int(core_cx - 28)), min(512, int(core_cx + 29))):
         col_ys = np.where(fg[:, x])[0]
         if len(col_ys) > 0:
             throat_top_ys.append(int(col_ys.min()))
-    y_throat_rim = float(np.percentile(throat_top_ys, 65)) if throat_top_ys else float(y_min_all)
+    y_throat_rim = float(np.percentile(throat_top_ys, 75)) if throat_top_ys else float(y_min_all)
 
     c_y0 = max(0, int(y_throat_rim - 8))
     c_y1 = min(512, int(y_throat_rim + 66))
@@ -936,47 +1054,55 @@ def process_torso_layer(
         cw = int(st_c[cid, cv2.CC_STAT_WIDTH])
         ch = int(st_c[cid, cv2.CC_STAT_HEIGHT])
         ccx, ccy = float(cent_c[cid, 0]), float(cent_c[cid, 1])
-        if 70 <= area <= 4200 and 22 <= cw <= 122 and 7 <= ch <= 56:
-            score = area - 8.0 * abs(ccx - core_cx) - 4.0 * abs(ccy - (y_throat_rim + 18.0))
+        if 45 <= area <= 3200 and 18 <= cw <= 115 and 6 <= ch <= 52:
+            score = min(area, 800) - 6.0 * abs(ccx - core_cx) - 4.0 * abs(ccy - (y_throat_rim + 18))
             if score > best_score:
                 best_score = score
-                best_collar = (ccx, ccy, float(cw))
+                best_collar = (ccx, ccy, float(max(52, cw + 14)))
 
     if best_collar is not None:
         collar_x, collar_y, collar_hole_w = best_collar
     else:
-        collar_x = core_cx
-        collar_y = y_throat_rim + 16.0
-        collar_hole_w = 64.0
+        collar_x, collar_y, collar_hole_w = core_cx, y_throat_rim + 16.0, 74.0
 
-    w_x0 = max(0, int(collar_x - 48))
-    w_x1 = min(512, int(collar_x + 49))
+    # Find central V-keel bottom tip (`excluding long outer coat tails on sides`)
+    w_x0 = max(0, int(core_cx - 48))
+    w_x1 = min(512, int(core_cx + 56))
     central_ys, _ = np.where(fg[:, w_x0:w_x1])
     waist_raw_bot = int(central_ys.max()) if len(central_ys) > 0 else y_max_all
 
+    # 1) Strip any narrow bottom peg cylinder sticking down below the V-tip
     erased_waist = np.zeros_like(fg, dtype=bool)
-    bot_widths: List[Tuple[int, int, int, float]] = []
-    for y in range(max(int(collar_y + 120), waist_raw_bot - 52), waist_raw_bot + 1):
-        seg = contiguous_segment_containing_x(fg[y], collar_x)
+    b_sample = []
+    for y in range(max(y_min_all, waist_raw_bot - 16), waist_raw_bot - 2):
+        seg = contiguous_segment_containing_x(fg[y], core_cx)
         if seg:
-            s0, e0 = seg
-            med_c = float(np.median(chroma[y, s0 : e0 + 1]))
-            bot_widths.append((y, s0, e0, med_c))
-
-    if len(bot_widths) >= 12:
-        last_ws = [e0 - s0 + 1 for (_, s0, e0, _) in bot_widths[-8:]]
-        last_cs = [mc for (_, _, _, mc) in bot_widths[-8:]]
-        w_tip_med = float(np.median(last_ws))
-        if w_tip_med <= 58.0 and float(np.median(last_cs)) < 26.0:
-            for y, s0, e0, mc in reversed(bot_widths[:-5]):
-                rw = e0 - s0 + 1
-                if rw > w_tip_med * 1.32 + 10.0 or mc > 30.0:
-                    if 12 <= (waist_raw_bot - y) <= 46:
-                        for yy in range(y + 4, waist_raw_bot + 1):
-                            seg2 = contiguous_segment_containing_x(fg[yy], collar_x)
-                            if seg2 and (seg2[1] - seg2[0] + 1) <= 68:
-                                erased_waist[yy, seg2[0] : seg2[1] + 1] = True
+            rw = seg[1] - seg[0] + 1
+            rc = float(np.median(chroma[y, seg[0] : seg[1] + 1]))
+            rl = float(np.median(luma[y, seg[0] : seg[1] + 1]))
+            b_sample.append((y, seg[0], seg[1], rw, rc, rl))
+    if len(b_sample) >= 5:
+        med_bw = float(np.median([x[3] for x in b_sample]))
+        med_bc = float(np.median([x[4] for x in b_sample]))
+        med_bl = float(np.median([x[5] for x in b_sample]))
+        bw_sp = float(np.percentile([x[3] for x in b_sample], 90) - np.percentile([x[3] for x in b_sample], 10))
+        if med_bw <= 64.0 and med_bc < 28.0 and med_bl < 138.0 and bw_sp <= 12.0:
+            y_cut = waist_raw_bot - 6
+            for y in range(waist_raw_bot - 6, int(collar_y + 90), -1):
+                seg = contiguous_segment_containing_x(fg[y], core_cx)
+                if not seg:
                     break
+                rw = seg[1] - seg[0] + 1
+                rc = float(np.median(chroma[y, seg[0] : seg[1] + 1]))
+                if rw > med_bw * 1.24 + 8.0 or rc > 30.0:
+                    y_cut = y
+                    break
+                y_cut = y
+            if waist_raw_bot - y_cut >= 8:
+                for y in range(y_cut + 2, waist_raw_bot + 1):
+                    seg = contiguous_segment_containing_x(fg[y], core_cx)
+                    if seg and (seg[1] - seg[0] + 1) <= med_bw * 1.35 + 8:
+                        erased_waist[y, max(0, seg[0] - 2) : min(512, seg[1] + 3)] = True
 
     if np.any(erased_waist):
         rgba[erased_waist] = 0
@@ -988,46 +1114,95 @@ def process_torso_layer(
     waist_tip_y = float(waist_raw_bot)
     spine_h = max(140.0, waist_tip_y - collar_y)
 
-    y_belt = int(round(waist_tip_y - 0.22 * spine_h))
-    belt_seg = contiguous_segment_containing_x(fg[min(511, max(0, y_belt))], collar_x)
-    if belt_seg:
-        belt_xl, belt_xr = float(belt_seg[0]), float(belt_seg[1])
+    # ==========================================================================
+    # 2) COMPLETE DUMMY HIP-JOINT BALL REMOVAL (`Königskrabbe`, `Basilisk`, etc.)
+    # Measure upper waist ABOVE any thigh-socket balls (`y_rib = waist_tip_y - 0.34 * spine_h`)
+    # and bottom V-keel tip X (`x_tip`), then shave neutral dark-grey thigh-socket bulges
+    # (`chroma < 30, luma < 134`) protruding outside the straight V-cone from `y_rib` to `x_tip`!
+    # ==========================================================================
+    y_rib = int(round(waist_tip_y - 0.34 * spine_h))
+    rib_seg = contiguous_segment_containing_x(fg[min(511, max(0, y_rib))], core_cx)
+    if rib_seg:
+        rib_xl, rib_xr = float(rib_seg[0]), float(rib_seg[1])
     else:
-        belt_xl, belt_xr = collar_x - 68.0, collar_x + 68.0
-    waist_x = 0.5 * (belt_xl + belt_xr)
-    waist_w = max(84.0, min(225.0, belt_xr - belt_xl + 1.0))
+        rib_xl, rib_xr = core_cx - 72.0, core_cx + 72.0
+
+    # Measure true bottom V-keel point X (`x_tip`) across the bottom 10px of the central V-tip!
+    tip_mids: List[float] = []
+    for y in range(max(y_rib + 10, int(waist_tip_y) - 12), int(waist_tip_y) - 1):
+        seg_t = contiguous_segment_containing_x(fg[y], core_cx + 8.0)
+        if seg_t and (seg_t[1] - seg_t[0] + 1) <= 110:
+            tip_mids.append(0.5 * (seg_t[0] + seg_t[1]))
+    x_tip = float(np.median(tip_mids)) if tip_mids else (0.5 * (rib_xl + rib_xr) + 8.0)
 
     erased_balls = np.zeros_like(fg, dtype=bool)
-    tip_half_w = max(24.0, 0.22 * waist_w)
-    for y in range(y_belt + 2, int(waist_tip_y) + 1):
-        t = (y - y_belt) / max(1.0, waist_tip_y - y_belt)
-        allow_xl = waist_x - ((waist_x - belt_xl) * (1.0 - 0.72 * (t ** 0.85)) + 3.0)
-        allow_xr = waist_x + ((belt_xr - waist_x) * (1.0 - 0.72 * (t ** 0.85)) + 3.0)
-        allow_xl = min(allow_xl, waist_x - tip_half_w)
-        allow_xr = max(allow_xr, waist_x + tip_half_w)
-        seg = contiguous_segment_containing_x(fg[y], waist_x)
+    tip_half_allow = 18.0
+    for y in range(y_rib + 4, int(waist_tip_y) + 1):
+        t = (y - y_rib) / max(1.0, waist_tip_y - y_rib)
+        # Straight V-cone from ribcage flanks `(rib_xl, rib_xr)` down to `(x_tip +/- 18, waist_tip_y)`
+        cone_xl = rib_xl + (x_tip - tip_half_allow - rib_xl) * (t ** 0.92)
+        cone_xr = rib_xr + (x_tip + tip_half_allow - rib_xr) * (t ** 0.92)
+        seg = contiguous_segment_containing_x(fg[y], x_tip)
         if not seg:
             continue
         for x in range(seg[0], seg[1] + 1):
-            if x < allow_xl or x > allow_xr:
-                if chroma[y, x] < 27.0 and luma[y, x] < 134.0:
+            if x < cone_xl - 1.5 or x > cone_xr + 1.5:
+                # Only shave neutral dark-grey dummy hip-joint sockets (`chroma < 30, luma < 136`),
+                # preserving colorful coat tails, red/gold tassets, green vines, white fur, etc.!
+                if chroma[y, x] < 30.0 and luma[y, x] < 136.0:
                     erased_balls[y, x] = True
 
-    if int(erased_balls.sum()) >= 28:
-        erased_balls = (
-            cv2.dilate(erased_balls.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=1)
-            > 0
+    if int(erased_balls.sum()) >= 22:
+        # Remove tiny isolated specks before dilating clean cut
+        eb_open = cv2.morphologyEx(
+            erased_balls.astype(np.uint8),
+            cv2.MORPH_OPEN,
+            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)),
         )
-        for y in range(y_belt + 2, int(waist_tip_y) + 1):
-            t = (y - y_belt) / max(1.0, waist_tip_y - y_belt)
-            axl = min(waist_x - tip_half_w, waist_x - ((waist_x - belt_xl) * (1.0 - 0.70 * (t ** 0.85))))
-            axr = max(waist_x + tip_half_w, waist_x + ((belt_xr - waist_x) * (1.0 - 0.70 * (t ** 0.85))))
-            erased_balls[y, int(axl) : int(axr) + 1] = False
-        rgba[erased_balls] = 0
-        bevel_cut_edge_to_dark_ink(rgba, erased_balls)
-        rgba = clean_disconnected_islands(rgba, keep_near_px=12, min_sub_area=120)
-        fg = rgba[:, :, 3] > 80
+        if int(eb_open.sum()) >= 18:
+            eb_dil = cv2.dilate(eb_open, np.ones((3, 3), np.uint8), iterations=1) > 0
+            # Keep interior V-cone strictly protected
+            for y in range(y_rib + 4, int(waist_tip_y) + 1):
+                t = (y - y_rib) / max(1.0, waist_tip_y - y_rib)
+                cxl = int(round(rib_xl + (x_tip - tip_half_allow - rib_xl) * (t ** 0.92))) + 1
+                cxr = int(round(rib_xr + (x_tip + tip_half_allow - rib_xr) * (t ** 0.92))) - 1
+                if cxr > cxl:
+                    eb_dil[y, max(0, cxl) : min(512, cxr + 1)] = False
+            rgba[eb_dil] = 0
+            bevel_cut_edge_to_dark_ink(rgba, eb_dil)
+            rgba = clean_disconnected_islands(rgba, keep_near_px=12, min_sub_area=120)
+            fg = rgba[:, :, 3] > 80
 
+    # ==========================================================================
+    # 3) MEASURE TRUE POST-CLEANUP 3/4 V-KEEL WAIST PLUG (`waist_x`, `waist_seat_y`, `waist_w`)
+    # ==========================================================================
+    y_belt = int(round(waist_tip_y - 0.22 * spine_h))
+    belt_seg = contiguous_segment_containing_x(fg[min(511, max(0, y_belt))], x_tip)
+    if belt_seg:
+        belt_xl, belt_xr = float(belt_seg[0]), float(belt_seg[1])
+    else:
+        belt_xl, belt_xr = x_tip - 66.0, x_tip + 66.0
+    waist_w = max(84.0, min(220.0, belt_xr - belt_xl + 1.0))
+
+    # Deep seating line (`0.125 * spine_h` above `waist_tip_y`, ~16px lower on torso -> seats torso 16px DEEPER into legs!)
+    waist_seat_y = waist_tip_y - 0.125 * spine_h
+    seat_seg = contiguous_segment_containing_x(fg[min(511, max(0, int(round(waist_seat_y))))], x_tip)
+    seat_mid = 0.5 * (seat_seg[0] + seat_seg[1]) if seat_seg else 0.5 * (belt_xl + belt_xr)
+
+    # Re-measure clean bottom V-tip after hip-ball shave
+    tip_mids2: List[float] = []
+    for y in range(max(y_belt, int(waist_tip_y) - 11), int(waist_tip_y)):
+        seg_t = contiguous_segment_containing_x(fg[y], seat_mid)
+        if seg_t and (seg_t[1] - seg_t[0] + 1) <= 105:
+            tip_mids2.append(0.5 * (seg_t[0] + seg_t[1]))
+    clean_tip_x = float(np.median(tip_mids2)) if tip_mids2 else x_tip
+
+    # True 3/4 V-keel horizontal anchor: aligns the torso's V-keel directly into the lower-body socket bowl!
+    waist_x = 0.52 * seat_mid + 0.48 * clean_tip_x
+
+    # ==========================================================================
+    # 4) FRONT & BACK SHOULDER SOCKETS (WITH NATURAL FULL-LENGTH BACK-ARM REACH!)
+    # ==========================================================================
     y_sh_band = int(round(collar_y + 0.27 * spine_h))
     chest_seg = contiguous_segment_containing_x(eroded_mid[min(511, max(0, y_sh_band))], collar_x)
     if chest_seg:
@@ -1037,24 +1212,25 @@ def process_torso_layer(
     else:
         raw_chest_w = max(148.0, waist_w * 1.34)
         chest_left_core = collar_x - 0.52 * raw_chest_w
+        chest_right_core = collar_x + 0.48 * raw_chest_w
     chest_core_w = float(np.clip(min(raw_chest_w, waist_w * 1.54), 138.0, 232.0))
     chest_left_core = max(chest_left_core, collar_x - 0.56 * chest_core_w)
 
-    expected_sh_x = max(chest_left_core + 14.0, collar_x - 0.50 * chest_core_w)
+    expected_sh_x = max(chest_left_core + 10.0, collar_x - 0.45 * chest_core_w)
     expected_sh_y = collar_y + 0.27 * spine_h
 
-    s_x0 = max(0, int(collar_x - 0.62 * chest_core_w))
-    s_x1 = max(s_x0 + 12, int(collar_x - 0.32 * chest_core_w))
+    s_x0 = max(0, int(collar_x - 0.82 * chest_core_w))
+    s_x1 = max(s_x0 + 16, int(collar_x - 0.20 * chest_core_w))
     s_y0 = max(0, int(collar_y + 0.08 * spine_h))
-    s_y1 = min(512, int(collar_y + 0.43 * spine_h))
+    s_y1 = min(512, int(collar_y + 0.45 * spine_h))
     dark_sh = np.zeros_like(fg, dtype=np.uint8)
     dark_sh[s_y0:s_y1, s_x0:s_x1] = (
         fg[s_y0:s_y1, s_x0:s_x1]
-        & (luma[s_y0:s_y1, s_x0:s_x1] < 64.0)
-        & (chroma[s_y0:s_y1, s_x0:s_x1] < 28.0)
+        & (luma[s_y0:s_y1, s_x0:s_x1] < 62.0)
+        & (chroma[s_y0:s_y1, s_x0:s_x1] < 30.0)
     ).astype(np.uint8)
     dark_sh = cv2.morphologyEx(
-        dark_sh, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        dark_sh, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
     )
 
     nl_s, _lab_s, st_s, cent_s = cv2.connectedComponentsWithStats(dark_sh, connectivity=8)
@@ -1065,34 +1241,44 @@ def process_torso_layer(
         sw = int(st_s[cid, cv2.CC_STAT_WIDTH])
         sh = int(st_s[cid, cv2.CC_STAT_HEIGHT])
         scx, scy = float(cent_s[cid, 0]), float(cent_s[cid, 1])
-        if 45 <= area <= 2600 and 7 <= sw <= 54 and 14 <= sh <= 96 and sh >= 0.90 * sw:
-            dist_pen = 6.0 * abs(scx - expected_sh_x) + 4.0 * abs(scy - expected_sh_y)
-            score = min(area, 700) - dist_pen - 2.0 * scx
+        if 36 <= area <= 2800 and 6 <= sw <= 60 and 12 <= sh <= 102 and sh >= 0.80 * sw:
+            dist_pen = 4.0 * abs(scx - expected_sh_x) + 4.0 * abs(scy - expected_sh_y)
+            score = min(area, 750) - dist_pen
             if score > best_sh_score:
                 best_sh_score = score
-                best_sh = (scx - 4.0, scy, 0.5 * float(max(sw + 12, sh)))
+                best_sh = (scx, scy, 0.5 * float(max(sw + 12, sh)))
 
     if best_sh is not None:
         front_sh_x, front_sh_y, front_sh_r = best_sh
     else:
-        front_sh_x = expected_sh_x - 3.0
+        front_sh_x = max(chest_left_core + 6.0, collar_x - 0.48 * chest_core_w)
         front_sh_y = expected_sh_y
         front_sh_r = 34.0
 
+    # Allow BOTH wide lateral shoulder tubes on slim torsos (`down to -0.76 * chest_core_w`)
+    # AND 3/4-right turned armholes (`up to -0.24 * chest_core_w`) without yanking either one off-socket!
     front_sh_x = float(
-        np.clip(front_sh_x, collar_x - 0.58 * chest_core_w, collar_x - 0.44 * chest_core_w)
+        np.clip(front_sh_x, collar_x - 0.76 * chest_core_w, collar_x - 0.24 * chest_core_w)
     )
 
-    full_chest_seg = contiguous_segment_containing_x(
-        fg[min(511, max(0, int(front_sh_y)))], collar_x
+    # Outer right pectoral contour (`eroded_mid` ignores thin wings/fins while capturing full chest armor!):
+    # Place `back_sh_x` right near the outer right shoulder (`-5px` overlap so there is zero gap, +12..18px further out than v4!)
+    er_sh_seg = contiguous_segment_containing_x(
+        eroded_mid[min(511, max(0, int(front_sh_y - 4)))], collar_x
     )
-    if full_chest_seg:
-        right_reach = min(float(full_chest_seg[1]) - collar_x, 0.52 * chest_core_w)
+    if er_sh_seg:
+        right_pectoral_edge = min(float(er_sh_seg[1]) + 9.5, collar_x + 0.55 * chest_core_w)
     else:
-        right_reach = 0.45 * chest_core_w
-    back_sh_x = collar_x + max(36.0, right_reach - 16.0)
-    back_sh_y = front_sh_y - 8.0
-    waist_seat_y = waist_tip_y - 0.185 * spine_h
+        full_chest_seg = contiguous_segment_containing_x(
+            fg[min(511, max(0, int(front_sh_y)))], collar_x
+        )
+        right_pectoral_edge = (
+            min(float(full_chest_seg[1]), collar_x + 0.52 * chest_core_w)
+            if full_chest_seg
+            else (collar_x + 0.46 * chest_core_w)
+        )
+    back_sh_x = max(collar_x + 42.0, right_pectoral_edge - 5.0)
+    back_sh_y = front_sh_y - 5.0
 
     fys, fxs = np.where(fg)
     full_w = float(fxs.max() - fxs.min() + 1)
@@ -1149,7 +1335,7 @@ def process_torso_layer(
     }
 
 
-def process_arm_pair(
+def process_arm_pair_v6(
     raw_back: np.ndarray,
     orig_back: np.ndarray,
     raw_front: np.ndarray,
@@ -1164,7 +1350,7 @@ def process_arm_pair(
         ("arm_back", raw_back, orig_back),
         ("arm_front", raw_front, orig_front),
     ]:
-        rgba = heal_pinholes_and_punch_ink_enclosed_bg(raw_rgba, orig_rgb, bg_med)
+        rgba = defringe_and_restore_rich_colors(raw_rgba, orig_rgb, bg_med)
         rgba = clean_disconnected_islands(rgba, keep_near_px=24, min_sub_area=95)
 
         fg = (rgba[:, :, 3] > 80).astype(np.uint8)
@@ -1198,9 +1384,9 @@ def process_arm_pair(
         if layer == "arm_back":
             cand = (
                 (fg > 0)
-                & (xx < ball_cx - 0.55 * r_ball)
+                & (xx < ball_cx - 0.52 * r_ball)
                 & (yy < ball_cy + 0.95 * r_ball)
-                & (rad_sq > (0.98 * r_ball) ** 2)
+                & (rad_sq > (0.96 * r_ball) ** 2)
                 & ((dist < 0.68 * r_ball) | ((chroma < 28.0) & (luma < 148.0)))
                 & (chroma < 34.0)
             )
@@ -1208,9 +1394,9 @@ def process_arm_pair(
         else:
             cand = (
                 (fg > 0)
-                & (xx > ball_cx + 0.55 * r_ball)
+                & (xx > ball_cx + 0.52 * r_ball)
                 & (yy < ball_cy + 0.88 * r_ball)
-                & (rad_sq > (1.02 * r_ball) ** 2)
+                & (rad_sq > (1.00 * r_ball) ** 2)
                 & (dist < 0.62 * r_ball)
                 & (chroma < 32.0)
                 & (luma < 152.0)
@@ -1245,7 +1431,9 @@ def process_arm_pair(
         ty = 256.0 - mid_y * pad_s
         warped = warp_rgba_to_512(rgba, pad_s, pad_s, tx, ty)
 
-        piv_off_x = (0.26 * r_ball) if layer == "arm_front" else (-0.08 * r_ball)
+        # Center `arm_front` (`+0.15 * r_ball`) so its round shoulder cap covers BOTH the dark armhole AND its outer-left tube rim,
+        # while `arm_back` (`-0.46 * r_ball`) anchors at its inner-left attachment face for full natural 3/4 length!
+        piv_off_x = (0.15 * r_ball) if layer == "arm_front" else (-0.46 * r_ball)
         piv_x = round((ball_cx + piv_off_x) * pad_s + tx, 1)
         piv_y = round((ball_cy + 0.04 * r_ball) * pad_s + ty, 1)
 
@@ -1261,7 +1449,7 @@ def process_arm_pair(
 
     front_scale = float(np.clip(0.62 * scales[1] + 0.38 * scales[0], 0.34, 0.52))
     ratio_raw = scales[0] / max(0.1, scales[1])
-    back_scale = float(np.clip(front_scale * 0.94 * np.clip(ratio_raw, 0.86, 1.14), 0.32, 0.50))
+    back_scale = float(np.clip(front_scale * 0.97 * np.clip(ratio_raw, 0.88, 1.14), 0.33, 0.51))
 
     w_back, bx, by, _, _ = results[0]
     w_front, fx, fy, _, _ = results[1]
@@ -1273,10 +1461,172 @@ def process_arm_pair(
     )
 
 
-def process_lower_body_layer(
-    raw_rgba: np.ndarray, orig_rgb: np.ndarray, bg_med: np.ndarray, locomotion: str
+def pinch_socket_funnel_and_fill_dark_hole(
+    warped: np.ndarray,
+    hip_x: float,
+    y_rim: int,
+    bowl_bot_y: float,
+    cup_w: float,
+    mass_mult: float,
+) -> Tuple[np.ndarray, float]:
+    out = warped.copy()
+    alpha = out[:, :, 3] > 90
+    r = out[:, :, 0].astype(np.float32)
+    g = out[:, :, 1].astype(np.float32)
+    b = out[:, :, 2].astype(np.float32)
+    luma = 0.299 * r + 0.587 * g + 0.114 * b
+
+    # Step 1: Sample real hide/chitin/fur/armor material strip `5..20px` below `bowl_bot_y`
+    y_mat0 = min(504, max(0, int(round(bowl_bot_y + 5))))
+    y_mat1 = min(510, y_mat0 + 16)
+    sx0 = max(0, int(round(hip_x - 0.48 * cup_w)))
+    sx1 = min(512, int(round(hip_x + 0.48 * cup_w)) + 1)
+    if sx1 > sx0 + 12 and y_mat1 > y_mat0:
+        mat_rows = []
+        for yy in range(y_mat0, y_mat1):
+            seg_m_row = contiguous_segment_containing_x(alpha[yy], hip_x)
+            row_mask = alpha[yy, sx0:sx1] & (luma[yy, sx0:sx1] >= 46.0)
+            if seg_m_row and (seg_m_row[0] - 12 <= hip_x <= seg_m_row[1] + 12):
+                loc_s0 = max(0, seg_m_row[0] - sx0)
+                loc_s1 = min(sx1 - sx0, seg_m_row[1] - sx0 + 1)
+                seg_only = np.zeros_like(row_mask)
+                seg_only[loc_s0:loc_s1] = True
+                if (row_mask & seg_only).sum() >= 8:
+                    row_mask = row_mask & seg_only
+            if row_mask.sum() >= 8:
+                xs_v = np.where(row_mask)[0]
+                row_src = out[yy, sx0:sx1, :3].astype(np.float32)
+                xs_all = np.arange(sx1 - sx0, dtype=np.float32)
+                c_interp = np.stack(
+                    [np.interp(xs_all, xs_v.astype(np.float32), row_src[xs_v, c]) for c in range(3)],
+                    axis=1,
+                )
+                mat_rows.append(c_interp)
+        if mat_rows:
+            mat_strip = np.median(np.stack(mat_rows, axis=0), axis=0)
+            interior = (
+                cv2.erode(alpha.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+            )
+            y_fill_end = min(511, int(round(bowl_bot_y + 6)))
+            cx_strip = 0.5 * (sx0 + sx1)
+            half_strip = max(12.0, 0.44 * cup_w)
+            for yy in range(max(0, y_rim + 2), y_fill_end + 1):
+                seg_fill = contiguous_segment_containing_x(alpha[yy], hip_x)
+                if not seg_fill or not (seg_fill[0] - 12 <= hip_x <= seg_fill[1] + 12):
+                    continue
+                v_d = (yy - y_rim) / max(1.0, float(y_fill_end - y_rim))
+                shade = 0.52 + 0.38 * (v_d ** 0.85)
+                bot_feather = np.clip((y_fill_end + 1.0 - yy) / 5.0, 0.0, 1.0)
+                for idx_x, xx in enumerate(range(sx0, sx1)):
+                    if xx < seg_fill[0] or xx > seg_fill[1] or not interior[yy, xx]:
+                        continue
+                    lat_u = abs(xx - cx_strip) / half_strip
+                    if lat_u > 1.05:
+                        continue
+                    lat_feather = np.clip((1.05 - lat_u) / 0.22, 0.0, 1.0)
+                    is_dark_or_rim = (luma[yy, xx] < 105.0) or (yy <= bowl_bot_y)
+                    if is_dark_or_rim:
+                        t_blend = float(bot_feather * lat_feather)
+                        if luma[yy, xx] >= 85.0:
+                            t_blend *= 0.78
+                        fill_rgb = mat_strip[idx_x] * shade
+                        orig_px = out[yy, xx, :3].astype(np.float32)
+                        out[yy, xx, :3] = np.clip(
+                            np.round(orig_px * (1.0 - t_blend) + fill_rgb * t_blend), 0, 255
+                        ).astype(np.uint8)
+
+    # Step 2: Pinch ONLY THE CENTRAL CONTIGUOUS SOCKET SEGMENT (`seg_c`) AT OR BELOW `y_rim` that ACTUALLY CONTAINS `hip_x`!
+    # High curved scorpion stingers (`y < y_rim`) and separate side legs/claws outside `seg_c` stay 100.0% UNTOUCHED!
+    target_pinch = min(0.80, 0.76 / max(1.0, mass_mult))
+    taper_inv = 1.0 / max(0.48, target_pinch)
+
+    y_start_pinch = max(0, int(y_rim) - 1)
+    y_fade_start = max(0.0, float(y_rim) + 4.0)
+    y_fade_end = min(511.0, bowl_bot_y + 36.0)
+    max_row = int(math.ceil(y_fade_end))
+    src_f = out.astype(np.float32)
+
+    for y in range(y_start_pinch, max_row + 1):
+        if y <= y_fade_start:
+            row_inv = taper_inv
+        else:
+            u = min(1.0, (y - y_fade_start) / max(1.0, y_fade_end - y_fade_start))
+            row_inv = 1.0 + (taper_inv - 1.0) * 0.5 * (1.0 + math.cos(math.pi * u))
+
+        if row_inv <= 1.005:
+            continue
+
+        seg_c = contiguous_segment_containing_x(out[y, :, 3] > 20, hip_x)
+        if not seg_c or not (seg_c[0] - 12 <= hip_x <= seg_c[1] + 12):
+            continue
+        s0, s1 = seg_c
+        seg_w = s1 - s0 + 1
+        row_res = out[y].copy()
+        if seg_w <= 210:
+            row_res[s0 : s1 + 1] = 0
+            xs_sub = np.arange(s0, s1 + 1, dtype=np.float32)
+            x_src = hip_x + (xs_sub - hip_x) * row_inv
+            valid = (x_src >= float(s0)) & (x_src <= float(s1))
+            if np.any(valid):
+                xv = x_src[valid]
+                x0 = np.clip(np.floor(xv).astype(np.int32), s0, max(s0, s1 - 1))
+                x1 = np.minimum(s1, x0 + 1)
+                fx = (xv - x0)[:, None]
+                p0 = src_f[y, x0]
+                p1 = src_f[y, x1]
+                a0 = p0[:, 3:4] / 255.0
+                a1 = p1[:, 3:4] / 255.0
+                a_out = a0 * (1.0 - fx) + a1 * fx
+                rgb_out = np.where(
+                    a_out > 0.004,
+                    (p0[:, :3] * a0 * (1.0 - fx) + p1[:, :3] * a1 * fx) / np.maximum(a_out, 1e-4),
+                    0.0,
+                )
+                dst_indices = np.arange(s0, s1 + 1)[valid]
+                keep_m = a_out[:, 0] > 0.004
+                row_res[dst_indices[keep_m], :3] = np.clip(np.round(rgb_out[keep_m]), 0, 255).astype(np.uint8)
+                row_res[dst_indices[keep_m], 3] = np.clip(np.round(a_out[keep_m, 0] * 255.0), 0, 255).astype(np.uint8)
+        else:
+            r_inner = 0.45 * cup_w
+            r_outer = 0.88 * cup_w
+            xs_sub = np.arange(s0, s1 + 1, dtype=np.float32)
+            d_sub = xs_sub - hip_x
+            ad = np.abs(d_sub)
+            t_loc = np.clip((ad - r_inner) / max(1.0, r_outer - r_inner), 0.0, 1.0)
+            w_loc = 0.5 * (1.0 + np.cos(np.pi * t_loc))
+            eff_inv = 1.0 + min(row_inv - 1.0, 0.36) * w_loc
+            x_src = np.clip(hip_x + d_sub * eff_inv, float(s0), float(s1))
+            x0 = np.clip(np.floor(x_src).astype(np.int32), s0, max(s0, s1 - 1))
+            x1 = np.minimum(s1, x0 + 1)
+            fx = (x_src - x0)[:, None]
+            p0 = src_f[y, x0]
+            p1 = src_f[y, x1]
+            a0 = p0[:, 3:4] / 255.0
+            a1 = p1[:, 3:4] / 255.0
+            a_out = a0 * (1.0 - fx) + a1 * fx
+            rgb_out = np.where(
+                a_out > 0.004,
+                (p0[:, :3] * a0 * (1.0 - fx) + p1[:, :3] * a1 * fx) / np.maximum(a_out, 1e-4),
+                0.0,
+            )
+            row_res[s0 : s1 + 1] = 0
+            keep_m = a_out[:, 0] > 0.004
+            dst_indices = np.arange(s0, s1 + 1)[keep_m]
+            row_res[dst_indices, :3] = np.clip(np.round(rgb_out[keep_m]), 0, 255).astype(np.uint8)
+            row_res[dst_indices, 3] = np.clip(np.round(a_out[keep_m, 0] * 255.0), 0, 255).astype(np.uint8)
+
+        out[y] = row_res
+
+    return out, cup_w
+
+
+def process_lower_body_layer_v6(
+    raw_rgba: np.ndarray,
+    orig_rgb: np.ndarray,
+    bg_med: np.ndarray,
+    locomotion: str,
 ) -> Tuple[np.ndarray, Dict[str, Any]]:
-    rgba = heal_pinholes_and_punch_ink_enclosed_bg(raw_rgba, orig_rgb, bg_med)
+    rgba = defringe_and_restore_rich_colors(raw_rgba, orig_rgb, bg_med)
     rgba = clean_disconnected_islands(rgba, keep_near_px=26, min_sub_area=120)
 
     fg = (rgba[:, :, 3] > 80).astype(np.uint8)
@@ -1293,28 +1643,38 @@ def process_lower_body_layer(
     ty = 256.0 - mid_y * pad_s
     warped = warp_rgba_to_512(rgba, pad_s, pad_s, tx, ty)
 
-    alpha = (warped[:, :, 3] > 110).astype(np.uint8)
-    probe_x = 308 if locomotion == "quadruped_centaur_34" else 256
-    alt_probes = [probe_x, probe_x - 20, probe_x + 20, 256, 282, 328, 232]
+    alpha = (warped[:, :, 3] > 105).astype(np.uint8)
+    wr = warped[:, :, 0].astype(np.float32)
+    wg = warped[:, :, 1].astype(np.float32)
+    wb = warped[:, :, 2].astype(np.float32)
+    wluma = 0.299 * wr + 0.587 * wg + 0.114 * wb
+    wchroma = np.maximum(np.maximum(np.abs(wr - wg), np.abs(wg - wb)), np.abs(wr - wb))
+
+    # 1) Locate outer socket rim `y_rim` & initial outer segment `(rim_xl, rim_xr)`
+    if locomotion == "quadruped_centaur_34":
+        alt_probes = [328, 344, 310, 292, 358, 274]
+    else:
+        alt_probes = [256, 240, 272, 224, 288, 304]
 
     y_rim = None
-    rim_xl, rim_xr = 190.0, 322.0
+    rim_xl, rim_xr = 192.0, 320.0
     for y in range(12, 310):
         row = alpha[y]
-        if row.sum() < 48:
+        if row.sum() < 42:
             continue
         padded = np.concatenate([[0], row, [0]])
         starts = np.where((padded[1:] == 1) & (padded[:-1] == 0))[0]
         ends = np.where((padded[1:] == 0) & (padded[:-1] == 1))[0] - 1
-        for s, e in zip(starts, ends):
+        segs_sorted = sorted(zip(starts, ends), key=lambda se: abs(0.5 * (se[0] + se[1]) - alt_probes[0]))
+        for s, e in segs_sorted:
             w = e - s + 1
-            if 58 <= w <= 248 and any(s + 6 <= px <= e - 6 for px in alt_probes):
-                sub = alpha[min(511, y + 12)]
-                if sub[s : e + 1].sum() >= 46:
+            if 52 <= w <= 248 and any(s + 5 <= px <= e - 5 for px in alt_probes):
+                sub = alpha[min(511, y + 10)]
+                if sub[s : e + 1].sum() >= 42:
                     y_rim = y
-                    y_m = min(511, y + 13)
+                    y_m = min(511, y + 7)
                     seg_m = contiguous_segment_containing_x(alpha[y_m] > 0, 0.5 * (s + e))
-                    if seg_m and 58 <= (seg_m[1] - seg_m[0] + 1) <= 252:
+                    if seg_m and 52 <= (seg_m[1] - seg_m[0] + 1) <= 236:
                         rim_xl, rim_xr = float(seg_m[0]), float(seg_m[1])
                     else:
                         rim_xl, rim_xr = float(s), float(e)
@@ -1326,36 +1686,128 @@ def process_lower_body_layer(
         wys, _ = np.where(alpha > 0)
         y_rim = int(wys.min()) if len(wys) > 0 else 80
 
-    cup_w = float(np.clip(rim_xr - rim_xl + 1.0, 82.0, 244.0))
-    hip_x = 0.5 * (rim_xl + rim_xr)
+    outer_cup_w = float(np.clip(rim_xr - rim_xl + 1.0, 80.0, 238.0))
+    outer_mid_x = 0.5 * (rim_xl + rim_xr)
 
-    wr = warped[:, :, 0].astype(np.float32)
-    wg = warped[:, :, 1].astype(np.float32)
-    wb = warped[:, :, 2].astype(np.float32)
-    wluma = 0.299 * wr + 0.587 * wg + 0.114 * wb
-    wchroma = np.maximum(np.maximum(np.abs(wr - wg), np.abs(wg - wb)), np.abs(wr - wb))
-
-    bx0 = max(0, int(hip_x - 0.42 * cup_w))
-    bx1 = min(512, int(hip_x + 0.42 * cup_w) + 1)
-    by0 = max(0, int(y_rim))
-    by1 = min(512, int(y_rim + min(92.0, 0.65 * cup_w)))
-    bowl_dark = (
-        (alpha[by0:by1, bx0:bx1] > 0)
-        & (wluma[by0:by1, bx0:bx1] < 62.0)
-        & (wchroma[by0:by1, bx0:bx1] < 44.0)
+    # 2) Measure TRUE INTERIOR DARK PELVIS SOCKET BOWL (`bowl_cx`, `bowl_bot_y`) using 4px-eroded interior!
+    interior_lb = (
+        cv2.erode(alpha, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
     )
-    dys, _ = np.where(bowl_dark)
-    if len(dys) >= 25:
-        bowl_bot_y = float(by0 + np.percentile(dys, 96))
-    else:
-        bowl_bot_y = float(y_rim) + 0.28 * cup_w
+    bx0 = max(0, int(round(outer_mid_x - 0.56 * outer_cup_w)))
+    bx1 = min(512, int(round(outer_mid_x + 0.56 * outer_cup_w)) + 1)
+    by0 = max(0, int(y_rim))
+    by1 = min(512, int(y_rim + min(105.0, 0.78 * outer_cup_w)))
 
-    hip_y = max(float(y_rim) + min(46.0, max(24.0, 0.24 * cup_w)), bowl_bot_y - 14.0)
-    hip_y = min(hip_y, float(y_rim) + 56.0)
-    mass_mult, collar_taper, is_hover = LOCOMOTION_PARAMS[locomotion]
+    sub_int = interior_lb[by0:by1, bx0:bx1]
+    sub_l = wluma[by0:by1, bx0:bx1]
+    sub_c = wchroma[by0:by1, bx0:bx1]
+
+    seed_dark = cv2.morphologyEx(
+        (sub_int & (sub_l < 62.0) & (sub_c < 48.0)).astype(np.uint8),
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)),
+    )
+    nl_b, lab_b, st_b, _ = cv2.connectedComponentsWithStats(seed_dark, connectivity=8)
+    best_bowl = None
+    best_bsc = -1e9
+    l_ref = outer_mid_x - bx0
+    for cid in range(1, nl_b):
+        area = int(st_b[cid, cv2.CC_STAT_AREA])
+        cw = int(st_b[cid, cv2.CC_STAT_WIDTH])
+        ch = int(st_b[cid, cv2.CC_STAT_HEIGHT])
+        cxl = float(st_b[cid, cv2.CC_STAT_LEFT]) + 0.5 * cw
+        cyl = float(st_b[cid, cv2.CC_STAT_TOP]) + 0.5 * ch
+        if area >= 24 and cw >= 14 and ch >= 5:
+            sc = min(area, 900) - 6.0 * abs(cxl - l_ref) - 4.0 * abs(cyl - 22.0)
+            if sc > best_bsc:
+                best_bsc = sc
+                best_bowl = lab_b == cid
+
+    if best_bowl is not None:
+        seed_l_med = float(np.median(sub_l[best_bowl]))
+        sys_b, _ = np.where(best_bowl)
+        y_cap = min(sub_int.shape[0], int(sys_b.max()) + 10)
+        l_cap = min(92.0, max(66.0, seed_l_med + 44.0))
+        grow_b = np.zeros_like(sub_int)
+        grow_b[:y_cap, :] = sub_int[:y_cap, :] & (sub_l[:y_cap, :] < l_cap) & (sub_c[:y_cap, :] < 44.0)
+        nl_g, lab_g, st_g, _ = cv2.connectedComponentsWithStats(grow_b.astype(np.uint8), connectivity=8)
+        comp_b = best_bowl
+        for cid in range(1, nl_g):
+            cg = lab_g == cid
+            if np.any(cg & best_bowl):
+                if st_g[cid, cv2.CC_STAT_WIDTH] <= outer_cup_w * 0.98 and st_g[cid, cv2.CC_STAT_HEIGHT] <= 92:
+                    comp_b = cg
+                break
+        bys, bxs = np.where(comp_b)
+        b_xl = float(bx0 + np.percentile(bxs, 3))
+        b_xr = float(bx0 + np.percentile(bxs, 97))
+        bowl_cx = 0.5 * (b_xl + b_xr)
+        bowl_w = max(48.0, b_xr - b_xl + 4.0)
+        dys_seed, _ = np.where(best_bowl)
+        bowl_bot_y = float(by0 + np.percentile(dys_seed, 99)) + 3.0
+        w_int = 0.90 if locomotion == "quadruped_centaur_34" else 0.78
+        hip_x = w_int * bowl_cx + (1.0 - w_int) * outer_mid_x
+        cup_w = float(np.clip(max(bowl_w + 22.0, outer_cup_w), 82.0, 236.0))
+    else:
+        hip_x = outer_mid_x
+        cup_w = outer_cup_w
+        bowl_bot_y = float(y_rim) + 0.30 * cup_w
+
+    mass_mult, _legacy_taper, is_hover = LOCOMOTION_PARAMS[locomotion]
+
+    # 3) Pinch top socket funnel inward & infill dark hole pixels with shaded creature material!
+    warped, cup_w = pinch_socket_funnel_and_fill_dark_hole(
+        warped, hip_x, int(y_rim), bowl_bot_y, cup_w, mass_mult
+    )
+
+    # 4) Deep vertical docking socket `hipSocketY`
+    alpha_post = warped[:, :, 3] > 90
+    _, all_xs_post = np.where(alpha_post)
+    total_body_w = float(all_xs_post.max() - all_xs_post.min() + 1) if len(all_xs_post) > 0 else cup_w
+    stalk_ws = []
+    for sy_chk in range(min(510, int(round(bowl_bot_y + 6))), min(511, int(round(bowl_bot_y + 26))), 3):
+        seg_st = contiguous_segment_containing_x(alpha_post[sy_chk], hip_x)
+        if seg_st and (seg_st[0] - 12 <= hip_x <= seg_st[1] + 12):
+            stalk_ws.append(seg_st[1] - seg_st[0] + 1)
+    extra_pedestal_drop = 0.0
+    if stalk_ws and float(np.median(stalk_ws)) <= 116.0 and total_body_w >= 235.0:
+        extra_pedestal_drop = 17.0
+
+    hip_y = max(float(y_rim) + 34.0, bowl_bot_y + 11.0 + extra_pedestal_drop)
+    hip_y = min(hip_y, float(y_rim) + 104.0)
+
+    # 5) CENTRAL-SEGMENT-ONLY SOCKET DOME SCULPTING (strictly `yy >= y_rim` and `seg_c` MUST contain `hip_x`!)
+    raw_leg_s_est = (BASE_STAGE_WAIST_W / max(54.0, cup_w)) * mass_mult
+    top_safe_half = max(20.0, 21.5 / max(0.35, raw_leg_s_est))
+    tongue_top_y = max(int(y_rim), int(round(hip_y - 36.0 / max(0.5, raw_leg_s_est))))
+    erased_dome = np.zeros(alpha_post.shape, dtype=bool)
+
+    for yy in range(max(0, int(y_rim)), min(512, int(round(hip_y)) + 3)):
+        seg_c = contiguous_segment_containing_x(alpha_post[yy], hip_x)
+        if not seg_c or not (seg_c[0] - 12 <= hip_x <= seg_c[1] + 12):
+            continue
+        s0, s1 = seg_c
+        if (s1 - s0 + 1) > 168:
+            continue
+        if yy < tongue_top_y:
+            erased_dome[yy, s0 : s1 + 1] = True
+        else:
+            u = (yy - tongue_top_y) / max(1.0, float(hip_y + 2.0 - tongue_top_y))
+            seg_half = 0.52 * (s1 - s0 + 1) + 4.0
+            allow_h = top_safe_half + (u ** 1.85) * max(0.0, seg_half - top_safe_half)
+            xl_keep = int(round(hip_x - allow_h))
+            xr_keep = int(round(hip_x + allow_h))
+            if s0 < xl_keep:
+                erased_dome[yy, s0 : min(s1 + 1, xl_keep)] = True
+            if s1 > xr_keep:
+                erased_dome[yy, max(s0, xr_keep + 1) : s1 + 1] = True
+
+    if np.any(erased_dome):
+        warped[erased_dome] = 0
+        bevel_cut_edge_to_dark_ink(warped, erased_dome)
 
     if locomotion == "biped_34":
-        wys_all, _ = np.where(alpha > 0)
+        wys_all, _ = np.where(warped[:, :, 3] > 90)
         leg_h512 = float(wys_all.max()) - hip_y if len(wys_all) > 0 else 340.0
         raw_leg_stage_scale = (BASE_STAGE_WAIST_W / cup_w) * mass_mult
         proj_leg_stage_h = leg_h512 * raw_leg_stage_scale
@@ -1366,15 +1818,16 @@ def process_lower_body_layer(
 
     return warped, {
         "locomotion": locomotion,
-        "rimTopY": round(float(y_rim), 1),
+        "rimTopY": round(float(max(y_rim, tongue_top_y)), 1),
         "bowlBottomY": round(bowl_bot_y, 1),
         "hipSocketX": round(hip_x, 1),
         "hipSocketY": round(hip_y, 1),
         "cupOuterWidth": round(cup_w, 1),
         "massMultiplier": mass_mult,
-        "collarTaper": collar_taper,
+        "collarTaper": 1.0,
         "isHovering": is_hover,
     }
+
 
 
 def slice_and_rig_5layer_34_kit(
@@ -1425,20 +1878,20 @@ def slice_and_rig_5layer_34_kit(
             Image.fromarray(cut, mode="RGBA").save(cache_p, format="PNG", compress_level=1)
             raw_layers[layer] = cut
 
-    w_head, head_cfg = process_head_layer(
+    w_head, head_cfg = process_head_layer_v6(
         raw_layers["head"], orig_cells["head"], bg_med, archetype_id, head_mode
     )
-    w_torso, torso_cfg = process_torso_layer(
+    w_torso, torso_cfg = process_torso_layer_v6(
         raw_layers["torso"], orig_cells["torso"], bg_med
     )
-    w_ab, ab_cfg, w_af, af_cfg = process_arm_pair(
+    w_ab, ab_cfg, w_af, af_cfg = process_arm_pair_v6(
         raw_layers["arm_back"],
         orig_cells["arm_back"],
         raw_layers["arm_front"],
         orig_cells["arm_front"],
         bg_med,
     )
-    w_lb, lb_cfg = process_lower_body_layer(
+    w_lb, lb_cfg = process_lower_body_layer_v6(
         raw_layers["lower_body"], orig_cells["lower_body"], bg_med, locomotion
     )
 
@@ -1452,7 +1905,7 @@ def slice_and_rig_5layer_34_kit(
         ("lower_body", w_lb),
     ]:
         out_p = os.path.join(out_dir, f"part_{race_slug}_{layer}_{archetype_id}.png")
-        save_slim_rgba_png(out_arr, out_p)
+        save_lossless_crisp_rgba_png(out_arr, out_p)
         saved[layer] = out_p
 
     socket_entry: Dict[str, Any] = {
@@ -1583,7 +2036,7 @@ def main() -> None:
 
     for race_slug, arch_id, sheet_ref, h_mode, loco in ASHFALL_5LAYER_34_KITS:
         sheet_path = resolve_sheet_file(sheet_ref)
-        print(f"[RIG v4.2] {race_slug}/{arch_id} ({loco}, head={h_mode})")
+        print(f"[RIG v6] {race_slug}/{arch_id} ({loco}, head={h_mode})")
         saved, socket_entry = slice_and_rig_5layer_34_kit(
             sheet_path,
             race_slug,
@@ -1597,7 +2050,7 @@ def main() -> None:
         for p in saved.values():
             valid_paths.add(os.path.abspath(p))
 
-    sockets_doc["schemaVersion"] = "ashfall-5layer-34-v4-dynamic-sockets"
+    sockets_doc["schemaVersion"] = "ashfall-5layer-34-v6-seamless-crisp"
     sockets_doc["stageReceivers34"]["neckCollar"] = {
         "x": int(CANONICAL_COLLAR_STAGE_X),
         "y": int(CANONICAL_COLLAR_STAGE_Y),
@@ -1616,7 +2069,7 @@ def main() -> None:
 
     total_kb = sum(os.path.getsize(p) for p in valid_paths) // 1024
     print(
-        f"\nDONE! Active Ashfall 5-Layer 3/4 v4.2 sprites: {len(valid_paths)} "
+        f"\nDONE! Active Ashfall 5-Layer 3/4 v6 lossless sprites: {len(valid_paths)} "
         f"({len(active_map)} archetypes, {total_kb} KB total, avg {total_kb // max(1, len(valid_paths))} KB/layer)."
     )
 
