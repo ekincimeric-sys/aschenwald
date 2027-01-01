@@ -1,9 +1,9 @@
 {
   "schema": "chimera_spielstand_slim_zip_v1",
-  "exportedAt": "2027-01-01T15:54:00.000Z",
-  "totalCatalogParts": 88,
-  "exportedPartPngCount": 88,
-  "autoCutoutAppliedCount": 88,
+  "exportedAt": "2027-01-01T23:35:00.000Z",
+  "totalCatalogParts": 144,
+  "exportedPartPngCount": 144,
+  "autoCutoutAppliedCount": 144,
   "state": {
     "version": 1,
     "gameSave": {
@@ -662,7 +662,7 @@
     "part_aquatisch_head_tiefseeanglerfisch": {
       "file": "parts/part_aquatisch_head_tiefseeanglerfisch.webp",
       "partName": "Laternen-Korsarenhaupt",
-      "archetypeName": "Käpt'n Barnaby",
+      "archetypeName": "Käpt",
       "race": "Aquatisch",
       "zone": "head",
       "stars": 5,
@@ -671,7 +671,7 @@
     "part_aquatisch_torso_tiefseeanglerfisch": {
       "file": "parts/part_aquatisch_torso_tiefseeanglerfisch.webp",
       "partName": "Korallen-Kapitänsmantel",
-      "archetypeName": "Käpt'n Barnaby",
+      "archetypeName": "Käpt",
       "race": "Aquatisch",
       "zone": "torso",
       "stars": 5,
@@ -680,7 +680,7 @@
     "part_aquatisch_arms_tiefseeanglerfisch": {
       "file": "parts/part_aquatisch_arm_front_tiefseeanglerfisch.webp",
       "partName": "Abgrund-Harpune & Krabbenschere",
-      "archetypeName": "Käpt'n Barnaby",
+      "archetypeName": "Käpt",
       "race": "Aquatisch",
       "zone": "arms",
       "stars": 5,
@@ -689,7 +689,259 @@
     "part_aquatisch_legs_tiefseeanglerfisch": {
       "file": "parts/part_aquatisch_lower_body_tiefseeanglerfisch.webp",
       "partName": "Tiefsee-Haibestien-Unterkörper",
-      "archetypeName": "Käpt'n Barnaby",
+      "archetypeName": "Käpt",
+      "race": "Aquatisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_head_muraene": {
+      "file": "parts/part_aquatisch_head_muraene.webp",
+      "partName": "Seepferdkronen-Kaiserinnenhaupt",
+      "archetypeName": "Kaiserin Nereia",
+      "race": "Aquatisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_torso_muraene": {
+      "file": "parts/part_aquatisch_torso_muraene.webp",
+      "partName": "Perlmutt-Koi-Schuppenkürass",
+      "archetypeName": "Kaiserin Nereia",
+      "race": "Aquatisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_arms_muraene": {
+      "file": "parts/part_aquatisch_arm_front_muraene.webp",
+      "partName": "Jade-Wellenszepter & Lotuslaterne",
+      "archetypeName": "Kaiserin Nereia",
+      "race": "Aquatisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_legs_muraene": {
+      "file": "parts/part_aquatisch_lower_body_muraene.webp",
+      "partName": "Schillernder Koi-Nagaleib",
+      "archetypeName": "Kaiserin Nereia",
+      "race": "Aquatisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_head_qualle": {
+      "file": "parts/part_aquatisch_head_qualle.webp",
+      "partName": "Biolumineszenz-Quallenkrone",
+      "archetypeName": "Orakel Aurelia",
+      "race": "Aquatisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_torso_qualle": {
+      "file": "parts/part_aquatisch_torso_qualle.webp",
+      "partName": "Saphirkorallen-Seherkorsett",
+      "archetypeName": "Orakel Aurelia",
+      "race": "Aquatisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_arms_qualle": {
+      "file": "parts/part_aquatisch_arm_front_qualle.webp",
+      "partName": "Kristall-Dreizack & Perlenpendel",
+      "archetypeName": "Orakel Aurelia",
+      "race": "Aquatisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_legs_qualle": {
+      "file": "parts/part_aquatisch_lower_body_qualle.webp",
+      "partName": "Schwebender Leuchtquallen-Mantel",
+      "archetypeName": "Orakel Aurelia",
+      "race": "Aquatisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_head_axolotl": {
+      "file": "parts/part_aquatisch_head_axolotl.webp",
+      "partName": "Kiemenfeder-Axolotlhaupt",
+      "archetypeName": "Ritter Lotl",
+      "race": "Aquatisch",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_aquatisch_torso_axolotl": {
+      "file": "parts/part_aquatisch_torso_axolotl.webp",
+      "partName": "Seestern-Muschelharnisch",
+      "archetypeName": "Ritter Lotl",
+      "race": "Aquatisch",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_aquatisch_arms_axolotl": {
+      "file": "parts/part_aquatisch_arm_front_axolotl.webp",
+      "partName": "Korallen-Turnierlanze & Kugelfischschild",
+      "archetypeName": "Ritter Lotl",
+      "race": "Aquatisch",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_aquatisch_legs_axolotl": {
+      "file": "parts/part_aquatisch_lower_body_axolotl.webp",
+      "partName": "Gepanzerte Flossenritter-Läufe",
+      "archetypeName": "Ritter Lotl",
+      "race": "Aquatisch",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
+    "part_aquatisch_head_panzerschildkroete": {
+      "file": "parts/part_aquatisch_head_panzerschildkroete.webp",
+      "partName": "Korallenkronen-Schildkrötenhaupt",
+      "archetypeName": "Urahn Morla-Kai",
+      "race": "Aquatisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_torso_panzerschildkroete": {
+      "file": "parts/part_aquatisch_torso_panzerschildkroete.webp",
+      "partName": "Bemooster Gezeitenkompass-Panzer",
+      "archetypeName": "Urahn Morla-Kai",
+      "race": "Aquatisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_arms_panzerschildkroete": {
+      "file": "parts/part_aquatisch_arm_front_panzerschildkroete.webp",
+      "partName": "Schiffsanker-Mönchsstab & Sturmglocke",
+      "archetypeName": "Urahn Morla-Kai",
+      "race": "Aquatisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_legs_panzerschildkroete": {
+      "file": "parts/part_aquatisch_lower_body_panzerschildkroete.webp",
+      "partName": "Säulenhafte Ur-Schildkrötenstampfer",
+      "archetypeName": "Urahn Morla-Kai",
+      "race": "Aquatisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_head_koenigskrabbe": {
+      "file": "parts/part_aquatisch_head_koenigskrabbe.webp",
+      "partName": "Schalenturm-Krabbenhelm",
+      "archetypeName": "Kastellan Krustallos",
+      "race": "Aquatisch",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_aquatisch_torso_koenigskrabbe": {
+      "file": "parts/part_aquatisch_torso_koenigskrabbe.webp",
+      "partName": "Scharlach-Nautilus-Festungskürass",
+      "archetypeName": "Kastellan Krustallos",
+      "race": "Aquatisch",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_aquatisch_arms_koenigskrabbe": {
+      "file": "parts/part_aquatisch_arm_front_koenigskrabbe.webp",
+      "partName": "Korallen-Ankerhammer & Königsschere",
+      "archetypeName": "Kastellan Krustallos",
+      "race": "Aquatisch",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_aquatisch_legs_koenigskrabbe": {
+      "file": "parts/part_aquatisch_lower_body_koenigskrabbe.webp",
+      "partName": "Sechsbeiniger Königskrabben-Läufer",
+      "archetypeName": "Kastellan Krustallos",
+      "race": "Aquatisch",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
+    "part_aquatisch_head_riesenkrake": {
+      "file": "parts/part_aquatisch_head_riesenkrake.webp",
+      "partName": "Tiefseekronen-Krakenhaupt",
+      "archetypeName": "Abgrundlord Charybdor",
+      "race": "Aquatisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_torso_riesenkrake": {
+      "file": "parts/part_aquatisch_torso_riesenkrake.webp",
+      "partName": "Schiffswrack-Abgrundperlenkürass",
+      "archetypeName": "Abgrundlord Charybdor",
+      "race": "Aquatisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_arms_riesenkrake": {
+      "file": "parts/part_aquatisch_arm_front_riesenkrake.webp",
+      "partName": "Mahlstrom-Dreizack & Geisterlaterne",
+      "archetypeName": "Abgrundlord Charybdor",
+      "race": "Aquatisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_legs_riesenkrake": {
+      "file": "parts/part_aquatisch_lower_body_riesenkrake.webp",
+      "partName": "Umschlingender Riesenkraken-Mantel",
+      "archetypeName": "Abgrundlord Charybdor",
+      "race": "Aquatisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_head_weisserhai": {
+      "file": "parts/part_aquatisch_head_weisserhai.webp",
+      "partName": "Zweispitz-Großadmiralshaihaupt",
+      "archetypeName": "Großadmiral Carcharos",
+      "race": "Aquatisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_torso_weisserhai": {
+      "file": "parts/part_aquatisch_torso_weisserhai.webp",
+      "partName": "Kanonengurt-Plankenharnisch",
+      "archetypeName": "Großadmiral Carcharos",
+      "race": "Aquatisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_arms_weisserhai": {
+      "file": "parts/part_aquatisch_arm_front_weisserhai.webp",
+      "partName": "Haizahn-Entermesser & Kettenanker",
+      "archetypeName": "Großadmiral Carcharos",
+      "race": "Aquatisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_aquatisch_legs_weisserhai": {
+      "file": "parts/part_aquatisch_lower_body_weisserhai.webp",
+      "partName": "Gepanzerte Haikorsaren-Pranken",
+      "archetypeName": "Großadmiral Carcharos",
       "race": "Aquatisch",
       "zone": "legs",
       "stars": 5,
@@ -726,6 +978,258 @@
       "file": "parts/part_himmlisch_lower_body_alabastereinhorn.webp",
       "partName": "Astral-Sphinx-Unterkörper",
       "archetypeName": "Astraea",
+      "race": "Himmlisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_head_ophanimseraph": {
+      "file": "parts/part_himmlisch_head_ophanimseraph.webp",
+      "partName": "Rotierende Ophanim-Sternenringe",
+      "archetypeName": "Thronwächter Ophaniel",
+      "race": "Himmlisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_torso_ophanimseraph": {
+      "file": "parts/part_himmlisch_torso_ophanimseraph.webp",
+      "partName": "Seraphflügel-Porzellankürass",
+      "archetypeName": "Thronwächter Ophaniel",
+      "race": "Himmlisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_arms_ophanimseraph": {
+      "file": "parts/part_himmlisch_arm_front_ophanimseraph.webp",
+      "partName": "Astrolabium-Hellebarde & Sphärenrauchfass",
+      "archetypeName": "Thronwächter Ophaniel",
+      "race": "Himmlisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_legs_ophanimseraph": {
+      "file": "parts/part_himmlisch_lower_body_ophanimseraph.webp",
+      "partName": "Schwebender Ophanim-Ringthron",
+      "archetypeName": "Thronwächter Ophaniel",
+      "race": "Himmlisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_head_glockenwaechter": {
+      "file": "parts/part_himmlisch_head_glockenwaechter.webp",
+      "partName": "Romanischer Heiligtums-Glockenhelm",
+      "archetypeName": "Kantor Campaniel",
+      "race": "Himmlisch",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_himmlisch_torso_glockenwaechter": {
+      "file": "parts/part_himmlisch_torso_glockenwaechter.webp",
+      "partName": "Orgelpfeifen-Kathedralenkürass",
+      "archetypeName": "Kantor Campaniel",
+      "race": "Himmlisch",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_himmlisch_arms_glockenwaechter": {
+      "file": "parts/part_himmlisch_arm_front_glockenwaechter.webp",
+      "partName": "Glockenklöppel-Streitkolben & Maßwerkschild",
+      "archetypeName": "Kantor Campaniel",
+      "race": "Himmlisch",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_himmlisch_legs_glockenwaechter": {
+      "file": "parts/part_himmlisch_lower_body_glockenwaechter.webp",
+      "partName": "Gepanzerte Kathedralen-Säulenbeine",
+      "archetypeName": "Kantor Campaniel",
+      "race": "Himmlisch",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
+    "part_himmlisch_head_lichthirsch": {
+      "file": "parts/part_himmlisch_head_lichthirsch.webp",
+      "partName": "Sternengeweih-Alabasterhirschhaupt",
+      "archetypeName": "Sternenhirsch Aurelion",
+      "race": "Himmlisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_torso_lichthirsch": {
+      "file": "parts/part_himmlisch_torso_lichthirsch.webp",
+      "partName": "Saphirgold-Sonnenhirschkürass",
+      "archetypeName": "Sternenhirsch Aurelion",
+      "race": "Himmlisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_arms_lichthirsch": {
+      "file": "parts/part_himmlisch_arm_front_lichthirsch.webp",
+      "partName": "Sternenlicht-Glefe & Himmelsharfe",
+      "archetypeName": "Sternenhirsch Aurelion",
+      "race": "Himmlisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_legs_lichthirsch": {
+      "file": "parts/part_himmlisch_lower_body_lichthirsch.webp",
+      "partName": "Königlicher Weißhirsch-Zentaurenleib",
+      "archetypeName": "Sternenhirsch Aurelion",
+      "race": "Himmlisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_head_porzellaneule": {
+      "file": "parts/part_himmlisch_head_porzellaneule.webp",
+      "partName": "Monokel-Porzellaneulenhaupt",
+      "archetypeName": "Archivarin Noctua",
+      "race": "Himmlisch",
+      "zone": "head",
+      "stars": 4,
+      "level": 0
+    },
+    "part_himmlisch_torso_porzellaneule": {
+      "file": "parts/part_himmlisch_torso_porzellaneule.webp",
+      "partName": "Stundenglas-Sternenseidenmieder",
+      "archetypeName": "Archivarin Noctua",
+      "race": "Himmlisch",
+      "zone": "torso",
+      "stars": 4,
+      "level": 0
+    },
+    "part_himmlisch_arms_porzellaneule": {
+      "file": "parts/part_himmlisch_arm_front_porzellaneule.webp",
+      "partName": "Schreibfeder-Hellebarde & Astrolabiumkodex",
+      "archetypeName": "Archivarin Noctua",
+      "race": "Himmlisch",
+      "zone": "arms",
+      "stars": 4,
+      "level": 0
+    },
+    "part_himmlisch_legs_porzellaneule": {
+      "file": "parts/part_himmlisch_lower_body_porzellaneule.webp",
+      "partName": "Goldgepanzerte Porzellaneulen-Fänge",
+      "archetypeName": "Archivarin Noctua",
+      "race": "Himmlisch",
+      "zone": "legs",
+      "stars": 4,
+      "level": 0
+    },
+    "part_himmlisch_head_marmorkoloss": {
+      "file": "parts/part_himmlisch_head_marmorkoloss.webp",
+      "partName": "Blinde Justitia-Marmormaske",
+      "archetypeName": "Richter Praetor-Lux",
+      "race": "Himmlisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_torso_marmorkoloss": {
+      "file": "parts/part_himmlisch_torso_marmorkoloss.webp",
+      "partName": "Goldgeäderter Carrara-Richterkürass",
+      "archetypeName": "Richter Praetor-Lux",
+      "race": "Himmlisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_arms_marmorkoloss": {
+      "file": "parts/part_himmlisch_arm_front_marmorkoloss.webp",
+      "partName": "Sonnen-Richtschwert & Flammenwaage",
+      "archetypeName": "Richter Praetor-Lux",
+      "race": "Himmlisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_legs_marmorkoloss": {
+      "file": "parts/part_himmlisch_lower_body_marmorkoloss.webp",
+      "partName": "Löwenknie-Marmorkoloss-Beine",
+      "archetypeName": "Richter Praetor-Lux",
+      "race": "Himmlisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_head_sonnenphoenix": {
+      "file": "parts/part_himmlisch_head_sonnenphoenix.webp",
+      "partName": "Rubin-Phönixschwingenhelm",
+      "archetypeName": "Seraph Solaria",
+      "race": "Himmlisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_torso_sonnenphoenix": {
+      "file": "parts/part_himmlisch_torso_sonnenphoenix.webp",
+      "partName": "Flammenfeder-Walkürenkürass",
+      "archetypeName": "Seraph Solaria",
+      "race": "Himmlisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_arms_sonnenphoenix": {
+      "file": "parts/part_himmlisch_arm_front_sonnenphoenix.webp",
+      "partName": "Sonnenfeuer-Phönixglefe & Sonnenschild",
+      "archetypeName": "Seraph Solaria",
+      "race": "Himmlisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_legs_sonnenphoenix": {
+      "file": "parts/part_himmlisch_lower_body_sonnenphoenix.webp",
+      "partName": "Goldgefiederte Phönixklauen-Läufe",
+      "archetypeName": "Seraph Solaria",
+      "race": "Himmlisch",
+      "zone": "legs",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_head_erzengelmonarch": {
+      "file": "parts/part_himmlisch_head_erzengelmonarch.webp",
+      "partName": "Gesichtslose Obsidian-Eklipsenmaske",
+      "archetypeName": "Inquisitor Eklipsion",
+      "race": "Himmlisch",
+      "zone": "head",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_torso_erzengelmonarch": {
+      "file": "parts/part_himmlisch_torso_erzengelmonarch.webp",
+      "partName": "Sonnenfinsternis-Inquisitionskürass",
+      "archetypeName": "Inquisitor Eklipsion",
+      "race": "Himmlisch",
+      "zone": "torso",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_arms_erzengelmonarch": {
+      "file": "parts/part_himmlisch_arm_front_erzengelmonarch.webp",
+      "partName": "Goldene Richtaxt & Dekret-Rauchfass",
+      "archetypeName": "Inquisitor Eklipsion",
+      "race": "Himmlisch",
+      "zone": "arms",
+      "stars": 5,
+      "level": 0
+    },
+    "part_himmlisch_legs_erzengelmonarch": {
+      "file": "parts/part_himmlisch_lower_body_erzengelmonarch.webp",
+      "partName": "Vierbeiniger Porzellan-Thronläufer",
+      "archetypeName": "Inquisitor Eklipsion",
       "race": "Himmlisch",
       "zone": "legs",
       "stars": 5,

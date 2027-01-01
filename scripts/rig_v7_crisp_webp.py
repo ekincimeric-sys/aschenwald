@@ -52,9 +52,30 @@ HEAD_CORE_SCALE_OVERRIDES: Dict[str, Tuple[float, float, float, float]] = {
     "fleischamalgam": (0.266, 0.18, 0.54, 0.66),      # Subjekt 09 Goliath-Naht (bare stitched Frankenstein skull)
     "vielaugenhomunkulus": (0.248, 0.16, 0.52, 0.58), # Okulus-Sieben (spherical 7-eyed brass diving helmet)
     "stimmberserker": (0.292, 0.18, 0.45, 0.48),      # Zerberus-Galle v7.1 (compact muzzled werewolf head)
+    # --- Aquatisch 2..8 ---
+    "muraene": (0.305, 0.19, 0.40, 0.38),             # Kaiserin Nereia (flowing white hair + koi-fin ears + seahorse tiara)
+    "qualle": (0.292, 0.17, 0.44, 0.38),              # Orakel Aurelia (wide bioluminescent jellyfish dome + sapphire visor)
+    "axolotl": (0.286, 0.18, 0.48, 0.40),             # Ritter Lotl (wide feathery red external gills around axolotl face)
+    "panzerschildkroete": (0.278, 0.30, 0.42, 0.56),  # Urahn Morla-Kai (coral crown + braided beard draping below neck ring)
+    "koenigskrabbe": (0.296, 0.18, 0.42, 0.42),       # Kastellan Krustallos (wide spiny crab carapace helm + turret shell)
+    "riesenkrake": (0.298, 0.28, 0.38, 0.46),         # Abgrundlord Charybdor (tall octopus crown + beard tentacles below collar)
+    "weisserhai": (0.288, 0.18, 0.45, 0.46),          # Großadmiral Carcharos (bicorne admiral hat + scarred shark jaws)
+    # --- Himmlisch 2..8 ---
+    "ophanimseraph": (0.284, 0.08, 0.54, 0.48),       # Thronwächter Ophaniel (full intact rings + compact stem)
+    "glockenwaechter": (0.268, 0.18, 0.50, 0.58),     # Kantor Campaniel (engraved Sanctuary cathedral-bell helm)
+    "lichthirsch": (0.352, 0.17, 0.32, 0.34),         # Sternenhirsch Aurelion (wide branching golden antlers over white stag face)
+    "porzellaneule": (0.266, 0.18, 0.52, 0.56),       # Archivarin Noctua (monocle porcelain barn-owl facial disc)
+    "marmorkoloss": (0.262, 0.18, 0.54, 0.64),        # Richter Praetor-Lux (blindfolded Carrara marble statue head)
+    "sonnenphoenix": (0.296, 0.17, 0.38, 0.44),       # Seraph Solaria (winged golden phoenix helm + left plume)
+    "erzengelmonarch": (0.298, 0.17, 0.40, 0.42),     # Inquisitor Eklipsion (wide golden solar-eclipse halo around obsidian mask)
 }
 
-# Active Roster: 8 Biohack + 8 Natürlich + 6 Vanguard Heroes of Remaining Factions = 22 Heroes (88 Pullable Parts)
+# Explicit torso collar Y overrides (512-space) for torsos with tall central back-crests (e.g. Campaniel's cathedral organ pipes)
+TORSO_COLLAR_Y_OVERRIDES: Dict[str, float] = {
+    "glockenwaechter": 124.0,
+}
+
+# Active Roster: 8 Natürlich + 8 Biohack + 8 Aquatisch + 8 Himmlisch + 4 Vanguards = 36 Heroes (144 Pullable Parts)
 HERO_MANIFEST_V7: List[Dict[str, Any]] = [
     # --- FRAKTION 1/10 KOMPLETT: NATÜRLICH (8/8 HERO-FIRST HELDEN) ---
     {
@@ -186,7 +207,7 @@ HERO_MANIFEST_V7: List[Dict[str, Any]] = [
         "massMultiplier": 1.18,
         "sheet": os.path.join(ART_DIR, "hero34_biohack_zerberus_v72_1798817851147.jpg"),
     },
-    # --- VANGUARD HEROES OF REMAINING FACTIONS ---
+    # --- FRAKTION 3/10 KOMPLETT: AQUATISCH (8/8 HERO-FIRST HELDEN) ---
     {
         "heroName": "Käpt'n Barnaby",
         "raceSlug": "aquatisch",
@@ -196,6 +217,63 @@ HERO_MANIFEST_V7: List[Dict[str, Any]] = [
         "sheet": os.path.join(ART_DIR, "hero34_aquatisch_barnaby_v7_1798810923197.jpg"),
     },
     {
+        "heroName": "Kaiserin Nereia",
+        "raceSlug": "aquatisch",
+        "archetypeId": "muraene",
+        "locomotion": "serpentine_naga_34",
+        "massMultiplier": 1.26,
+        "sheet": os.path.join(ART_DIR, "hero34_aquatisch_nereia_1798845876377.jpg"),
+    },
+    {
+        "heroName": "Orakel Aurelia",
+        "raceSlug": "aquatisch",
+        "archetypeId": "qualle",
+        "locomotion": "hover_rings_smoke_34",
+        "massMultiplier": 1.24,
+        "sheet": os.path.join(ART_DIR, "hero34_aquatisch_aurelia_v2_1798845956095.jpg"),
+    },
+    {
+        "heroName": "Ritter Lotl",
+        "raceSlug": "aquatisch",
+        "archetypeId": "axolotl",
+        "locomotion": "biped_34",
+        "massMultiplier": 1.18,
+        "sheet": os.path.join(ART_DIR, "hero34_aquatisch_lotl_1798845885946.jpg"),
+    },
+    {
+        "heroName": "Urahn Morla-Kai",
+        "raceSlug": "aquatisch",
+        "archetypeId": "panzerschildkroete",
+        "locomotion": "biped_34",
+        "massMultiplier": 1.18,
+        "sheet": os.path.join(ART_DIR, "hero34_aquatisch_morlakai_1798845888897.jpg"),
+    },
+    {
+        "heroName": "Kastellan Krustallos",
+        "raceSlug": "aquatisch",
+        "archetypeId": "koenigskrabbe",
+        "locomotion": "arachnid_walker_34",
+        "massMultiplier": 1.34,
+        "sheet": os.path.join(ART_DIR, "hero34_aquatisch_krustallos_v3_1798846048775.jpg"),
+    },
+    {
+        "heroName": "Abgrundlord Charybdor",
+        "raceSlug": "aquatisch",
+        "archetypeId": "riesenkrake",
+        "locomotion": "tentacle_mantle_34",
+        "massMultiplier": 1.34,
+        "sheet": os.path.join(ART_DIR, "hero34_aquatisch_charybdor_v2_1798845968274.jpg"),
+    },
+    {
+        "heroName": "Großadmiral Carcharos",
+        "raceSlug": "aquatisch",
+        "archetypeId": "weisserhai",
+        "locomotion": "biped_34",
+        "massMultiplier": 1.18,
+        "sheet": os.path.join(ART_DIR, "hero34_aquatisch_carcharos_1798845901656.jpg"),
+    },
+    # --- FRAKTION 4/10 KOMPLETT: HIMMLISCH (8/8 HERO-FIRST HELDEN) ---
+    {
         "heroName": "Astraea",
         "raceSlug": "himmlisch",
         "archetypeId": "alabastereinhorn",
@@ -203,6 +281,63 @@ HERO_MANIFEST_V7: List[Dict[str, Any]] = [
         "massMultiplier": 1.38,
         "sheet": os.path.join(ART_DIR, "hero34_himmlisch_astraea_1798796793599.jpg"),
     },
+    {
+        "heroName": "Thronwächter Ophaniel",
+        "raceSlug": "himmlisch",
+        "archetypeId": "ophanimseraph",
+        "locomotion": "hover_rings_smoke_34",
+        "massMultiplier": 1.22,
+        "sheet": os.path.join(ART_DIR, "hero34_himmlisch_ophaniel_1798845973144.jpg"),
+    },
+    {
+        "heroName": "Kantor Campaniel",
+        "raceSlug": "himmlisch",
+        "archetypeId": "glockenwaechter",
+        "locomotion": "biped_34",
+        "massMultiplier": 1.18,
+        "sheet": os.path.join(ART_DIR, "hero34_himmlisch_campaniel_1798845975479.jpg"),
+    },
+    {
+        "heroName": "Sternenhirsch Aurelion",
+        "raceSlug": "himmlisch",
+        "archetypeId": "lichthirsch",
+        "locomotion": "quadruped_centaur_34",
+        "massMultiplier": 1.38,
+        "sheet": os.path.join(ART_DIR, "hero34_himmlisch_aurelion_1798845982966.jpg"),
+    },
+    {
+        "heroName": "Archivarin Noctua",
+        "raceSlug": "himmlisch",
+        "archetypeId": "porzellaneule",
+        "locomotion": "biped_34",
+        "massMultiplier": 1.18,
+        "sheet": os.path.join(ART_DIR, "hero34_himmlisch_noctua_1798845985041.jpg"),
+    },
+    {
+        "heroName": "Richter Praetor-Lux",
+        "raceSlug": "himmlisch",
+        "archetypeId": "marmorkoloss",
+        "locomotion": "biped_34",
+        "massMultiplier": 1.16,
+        "sheet": os.path.join(ART_DIR, "hero34_himmlisch_praetorlux_1798845993355.jpg"),
+    },
+    {
+        "heroName": "Seraph Solaria",
+        "raceSlug": "himmlisch",
+        "archetypeId": "sonnenphoenix",
+        "locomotion": "biped_34",
+        "massMultiplier": 1.20,
+        "sheet": os.path.join(ART_DIR, "hero34_himmlisch_solaria_v2_1798846054223.jpg"),
+    },
+    {
+        "heroName": "Inquisitor Eklipsion",
+        "raceSlug": "himmlisch",
+        "archetypeId": "erzengelmonarch",
+        "locomotion": "arachnid_walker_34",
+        "massMultiplier": 1.34,
+        "sheet": os.path.join(ART_DIR, "hero34_himmlisch_eklipsion_v2_1798846053846.jpg"),
+    },
+    # --- VANGUARD HEROES OF REMAINING FACTIONS ---
     {
         "heroName": "Marquis Malakor",
         "raceSlug": "daemonisch",
@@ -328,8 +463,14 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
     k7 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     k9 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
 
-    # 1. Exterior background flood-fill
-    ext_seed = (diff_bg < 12.2) & (np.abs(warmth) < 9.0) & (grad_rgb < 11.0)
+    # 1. Exterior background flood-fill (guarded by `isnet_a < 0.80 | diff_bg < 6.8` so exterior gray never leaks
+    # across un-inked white fur domes or translucent cosmic veils into high-confidence `isnet_a >= 0.85` body!)
+    ext_seed = (
+        (diff_bg < 12.2)
+        & (np.abs(warmth) < 9.0)
+        & (grad_rgb < 11.0)
+        & ((isnet_a < 0.80) | (diff_bg < 6.8))
+    )
     _, ext_labels = cv2.connectedComponents(ext_seed.astype(np.uint8), connectivity=8)
     b_ids = set(
         np.concatenate([ext_labels[0, :], ext_labels[-1, :], ext_labels[:, 0], ext_labels[:, -1]])
@@ -337,13 +478,13 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
     b_ids.discard(0)
     exterior_bg = np.isin(ext_labels, list(b_ids))
 
-    # 2a. Enclosed flat studio-gray islands
-    cand_flat = (~exterior_bg) & (diff_bg < 15.2) & (np.abs(warmth) < 9.8)
+    # 2a. Enclosed flat studio-gray islands (strictly flat backdrop, NEVER cel-shaded white fur/porcelain/scales!)
+    cand_flat = (~exterior_bg) & (diff_bg < 15.8) & (np.abs(warmth) < 10.5)
     nl_c, lab_c, st_c, _ = cv2.connectedComponentsWithStats(cand_flat.astype(np.uint8), connectivity=8)
 
     enclosed_bg = np.zeros((H, W), dtype=bool)
-    bright_porcelain = (luma > bg_luma + 9.0) & (chroma < 28.0)
-    shaded_porcelain = (luma < bg_luma - 8.0) & (luma > 135.0) & (chroma < 26.0)
+    bright_porcelain = (luma > bg_luma + 3.5) & (chroma < 34.0)
+    shaded_porcelain = (luma < bg_luma - 4.5) & (luma > 135.0) & (chroma < 34.0)
 
     for cid in range(1, nl_c):
         area = int(st_c[cid, cv2.CC_STAT_AREA])
@@ -363,50 +504,54 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
 
         sub_grad = grad_rgb[y0:y1, x0:x1]
         sub_diff = diff_bg[y0:y1, x0:x1]
+        sub_luma = luma[y0:y1, x0:x1]
         sub_bp = bright_porcelain[y0:y1, x0:x1]
         sub_sp = shaded_porcelain[y0:y1, x0:x1]
+        sub_isnet = isnet_a[y0:y1, x0:x1]
 
-        smooth_bright_frac = float(np.count_nonzero(sub_ring & sub_bp)) / ring_cnt
-        smooth_shade_frac = float(np.count_nonzero(sub_ring & sub_sp)) / ring_cnt
         distinct_mat_frac = float(
             np.count_nonzero(
-                sub_ring & ((luma[y0:y1, x0:x1] < bg_luma[y0:y1, x0:x1] - 24.0) | (chroma[y0:y1, x0:x1] >= 20.0))
+                sub_ring & ((sub_luma < bg_luma[y0:y1, x0:x1] - 24.0) | (chroma[y0:y1, x0:x1] >= 20.0))
             )
         ) / ring_cnt
         med_diff = float(np.median(sub_diff[sub_comp]))
+        comp_lumas = sub_luma[sub_comp]
+        comp_luma_span = float(np.percentile(comp_lumas, 92) - np.percentile(comp_lumas, 8)) if len(comp_lumas) >= 8 else 0.0
 
-        is_porcelain_or_silk_gradient = (
-            (smooth_bright_frac > 0.08 and smooth_shade_frac > 0.08)
-            or (smooth_bright_frac > 0.16)
-            or (distinct_mat_frac < 0.52)
-        )
         imm_rim = sub_d3 & (~sub_comp)
-        # Immediate 1px low-gradient touch to bright porcelain (protects Astraea's cheeks/pauldron,
-        # while NEVER getting vetoed by a specular glint across a dark ink outline on glass/brass!)
-        imm_white_smooth = bool(np.any(imm_rim & sub_bp & (sub_grad < 12.5)))
+        imm_smooth_px = int(np.count_nonzero(imm_rim & (sub_bp | sub_sp) & (sub_grad < 12.2)))
+        imm_white_or_shade_smooth = imm_smooth_px >= 3 or (
+            np.any(imm_rim) and (float(imm_smooth_px) / max(1, int(np.count_nonzero(imm_rim))) >= 0.04)
+        )
         rim_sharp_frac = (
             float(np.count_nonzero(imm_rim & (sub_grad >= 12.0))) / max(1, int(np.count_nonzero(imm_rim)))
             if np.any(imm_rim)
             else 0.0
         )
         interior_med_grad = float(np.median(sub_grad[sub_comp]))
-        is_sharp_outlined_flat_hole = (
-            (not imm_white_smooth)
-            and rim_sharp_frac >= 0.55
-            and interior_med_grad < 3.8
-            and distinct_mat_frac >= 0.55
-            and area <= 18000
-        )
-        if (not is_porcelain_or_silk_gradient or is_sharp_outlined_flat_hole) and med_diff < 13.5:
-            enclosed_bg[y0:y1, x0:x1] |= sub_comp | (sub_d3 & (sub_diff < 18.5) & (~sub_bp))
+        med_isnet = float(np.median(sub_isnet[sub_comp]))
 
-    # 2b. Dark-chain / keyring / cord enclosed pockets
+        is_true_flat_enclosed_hole = (
+            (not imm_white_or_shade_smooth)
+            and comp_luma_span < 6.8
+            and interior_med_grad < 4.0
+            and distinct_mat_frac >= 0.60
+            and area <= 22000
+            and (
+                (med_isnet < 0.85 and med_diff < 13.5)
+                or (rim_sharp_frac >= 0.76 and med_diff < 9.5)
+            )
+        )
+        if is_true_flat_enclosed_hole:
+            enclosed_bg[y0:y1, x0:x1] |= sub_comp | (sub_d3 & (sub_diff < 16.0) & (~sub_bp) & (~sub_sp))
+
+    # 2b. Dark-chain / gold-ring / keyring enclosed pockets (strictly flat backdrop, 0 white-shading holes!)
     chain_pocket_cand = (
         (~exterior_bg)
         & (~enclosed_bg)
-        & (luma >= 132.0)
-        & (luma <= bg_luma + 12.0)
-        & (diff_bg < 52.0)
+        & (luma >= bg_luma - 18.0)
+        & (luma <= bg_luma + 8.0)
+        & (diff_bg < 22.0)
         & (rgb_f[:, :, 0] <= rgb_f[:, :, 1] + 5.0)
     )
     nl_ch, lab_ch, st_ch, _ = cv2.connectedComponentsWithStats(chain_pocket_cand.astype(np.uint8), connectivity=8)
@@ -425,16 +570,32 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
         if not np.any(sub_ring):
             sub_ring = sub_d3 & (~sub_comp)
         ring_cnt = max(1, int(np.count_nonzero(sub_ring)))
-        distinct_wall = (luma[y0:y1, x0:x1] < 145.0) | (chroma[y0:y1, x0:x1] >= 20.0)
+        sub_luma_c = luma[y0:y1, x0:x1]
+        sub_grad_c = grad_rgb[y0:y1, x0:x1]
+        distinct_wall = (sub_luma_c < 150.0) | (chroma[y0:y1, x0:x1] >= 20.0)
         wall_frac = float(np.count_nonzero(sub_ring & distinct_wall)) / ring_cnt
         imm_rim_ch = sub_d3 & (~sub_comp)
-        imm_white_ch = bool(
-            np.any(imm_rim_ch & bright_porcelain[y0:y1, x0:x1] & (grad_rgb[y0:y1, x0:x1] < 12.5))
+        imm_smooth_ch = int(
+            np.count_nonzero(
+                imm_rim_ch
+                & (bright_porcelain[y0:y1, x0:x1] | shaded_porcelain[y0:y1, x0:x1])
+                & (sub_grad_c < 11.2)
+            )
         )
-        if wall_frac >= 0.58 and (not imm_white_ch):
+        rim_sharp_ch = (
+            float(np.count_nonzero(imm_rim_ch & (sub_grad_c >= 11.5))) / max(1, int(np.count_nonzero(imm_rim_ch)))
+            if np.any(imm_rim_ch)
+            else 0.0
+        )
+        c_lumas = sub_luma_c[sub_comp]
+        c_span = float(np.percentile(c_lumas, 92) - np.percentile(c_lumas, 8)) if len(c_lumas) >= 8 else 0.0
+        c_isnet = float(np.median(isnet_a[y0:y1, x0:x1][sub_comp]))
+        if wall_frac >= 0.68 and imm_smooth_ch <= 2 and c_span < 6.8 and rim_sharp_ch >= 0.72 and (
+            c_isnet < 0.84 or float(np.median(diff_bg[y0:y1, x0:x1][sub_comp])) < 9.5
+        ):
             sub_ch = chroma[y0:y1, x0:x1][sub_comp]
             sub_df = diff_bg[y0:y1, x0:x1][sub_comp]
-            if float(np.median(sub_ch)) < 16.5 and float(np.median(sub_df)) < 28.0:
+            if float(np.median(sub_ch)) < 16.5 and float(np.median(sub_df)) < 15.0:
                 enclosed_bg[y0:y1, x0:x1] |= sub_comp
             else:
                 enclosed_chain_unmix[y0:y1, x0:x1] |= sub_comp
@@ -456,9 +617,9 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
     soft_fx_exp = (cv2.dilate(soft_fx_zone.astype(np.uint8), k3, iterations=1) > 0) & (~all_bg) & (luma >= 122.0)
     solid_porcelain_or_ivory_guard = (
         (isnet_a >= 0.84)
-        & (luma > bg_luma + 6.0)
-        & (rgb_f[:, :, 1] <= rgb_f[:, :, 0] + 5.0)
-        & (rgb_f[:, :, 0] >= rgb_f[:, :, 2] - 10.0)
+        & (luma > bg_luma + 3.5)
+        & (rgb_f[:, :, 1] <= rgb_f[:, :, 0] + 6.0)
+        & (rgb_f[:, :, 0] >= rgb_f[:, :, 2] - 12.0)
     )
     soft_fx_zone = (soft_fx_zone | soft_fx_exp) & (~solid_porcelain_or_ivory_guard)
 
@@ -489,8 +650,6 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
         alpha_f[soft_fx_zone] = perceptual_fx_a[soft_fx_zone]
 
     # 4. RIG-V7 SHARP EDGE DE-FRINGING (0 WHITE 1PX RIM ON BOTH BLACK & COLORED OUTLINES, ZERO BLUR!):
-    # Sample darkest interior outline RGB & luma within 3.5px inward (`k7`), covering BOTH pitch-black ink
-    # (`min_luma7 < 95`) AND warm dark-brown/gold outlines (`min_luma7 < 168`, e.g. Vespira's pink petals & wings!)
     dist_from_bg = cv2.distanceTransform((~all_bg).astype(np.uint8), cv2.DIST_L2, 3)
     luma_solid = np.where(fg_eroded, luma, 255.0).astype(np.float32)
     min_luma7 = cv2.erode(luma_solid, k7)
@@ -510,12 +669,8 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
     if np.any(edge_defringe):
         denom = np.maximum(22.0, bg_luma[edge_defringe] - min_luma7[edge_defringe])
         raw_edge_a = (bg_luma[edge_defringe] - luma[edge_defringe]) / denom
-        # Crisp threshold curve: kills faint outer 1px `#CFD7DF` halo (`raw_edge_a < 0.22 -> 0`) while keeping
-        # the inner outline pixel crisp at full opacity!
         crisp_edge_a = np.clip((raw_edge_a - 0.20) / 0.72, 0.0, 1.0)
         alpha_f[edge_defringe] = np.minimum(alpha_f[edge_defringe], crisp_edge_a)
-        # Pull contaminated outer edge RGB strictly back to the true dark/warm interior outline color
-        # even where `alpha` remains `0.7..1.0`, eliminating 100% of white/gray rim bleed on `#07080b`!
         a_pull = np.clip(crisp_edge_a, 0.22, 1.0)[:, None]
         unmixed_edge = (rgb_f[edge_defringe] - (1.0 - a_pull) * bg_map[edge_defringe]) / a_pull
         rgb_out[edge_defringe] = np.clip(
@@ -524,7 +679,6 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
             255.0,
         )
 
-    # Smooth feather on un-inked bright cosmic/veil edges (`min_luma7 >= 168`)
     pastel_rim = (
         fg_eroded
         & (~edge_defringe)
@@ -537,7 +691,6 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
         target_pa = perceptual_fx_a[pastel_rim] * (1.0 - 0.65 * t_dist) + 0.85 * t_dist
         alpha_f[pastel_rim] = np.minimum(alpha_f[pastel_rim], np.clip(target_pa, 0.0, 1.0))
 
-    # Full Color-Decontamination for semi-transparent pixels (`0 < alpha < 0.995` not already defringed)
     decontam = (alpha_f > 0.01) & (alpha_f < 0.995) & (~edge_defringe)
     if np.any(decontam):
         a_u = np.maximum(alpha_f[decontam], 0.18)[:, None]
@@ -561,9 +714,9 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
 
 def purge_enclosed_gray_ring_holes_hidpi(arr: np.ndarray) -> np.ndarray:
     """
-    Post-pass on framed 1024x1024 HiDPI cutout to guarantee 0 enclosed studio-gray islands
+    Post-pass on framed 1024x1024 HiDPI cutout to guarantee 0 enclosed flat studio-gray islands
     inside rings, chains, scissor finger-loops, carry-handles, trigger guards, goggle bridges,
-    and narrow tentacle clefts, while protecting silver blades, glass lenses, and porcelain.
+    and narrow tentacle clefts, while 100% protecting cel-shaded white fur, pearl scales, and porcelain!
     """
     out = arr.copy()
     rgb = out[:, :, :3].astype(np.float32)
@@ -580,12 +733,13 @@ def purge_enclosed_gray_ring_holes_hidpi(arr: np.ndarray) -> np.ndarray:
     k7 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     k15 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
 
+    # True studio-gray backdrop (including warm gold-ring-reflected gray like [215, 222, 214])
     studio_gray = (
         (alpha > 15)
-        & (luma >= 184.0)
-        & (luma <= 240.0)
-        & (chroma <= 21.0)
-        & (rgb[:, :, 2] >= rgb[:, :, 0] - 1.0)
+        & (luma >= 206.0)
+        & (luma <= 230.0)
+        & (chroma <= 15.5)
+        & (rgb[:, :, 1] >= rgb[:, :, 0] - 2.0)
     )
     nl, lab, st, _ = cv2.connectedComponentsWithStats(studio_gray.astype(np.uint8), connectivity=8)
 
@@ -595,44 +749,41 @@ def purge_enclosed_gray_ring_holes_hidpi(arr: np.ndarray) -> np.ndarray:
         if area < 36 or area > 36000:
             continue
         comp = lab == cid
-        imm_rim = (cv2.dilate(comp.astype(np.uint8), k15) > 0) & (~(cv2.dilate(comp.astype(np.uint8), k7) > 0))
-        if not np.any(imm_rim):
-            imm_rim = (cv2.dilate(comp.astype(np.uint8), k7) > 0) & (~comp)
-        rim_n = max(1, int(np.count_nonzero(imm_rim)))
-        op_ring7 = imm_rim & (alpha > 170)
-        opaque_n = max(1, int(np.count_nonzero(op_ring7)))
-        dark_of_opaque = float(np.count_nonzero(op_ring7 & (luma < 165.0))) / opaque_n
-        smooth_white_frac = float(np.count_nonzero(op_ring7 & (luma > 235.0) & (grad < 12.0))) / rim_n
-        med_int_grad = float(np.median(grad[comp]))
+        comp_lumas = luma[comp]
+        luma_span = float(np.percentile(comp_lumas, 92) - np.percentile(comp_lumas, 8))
+        # Flat unshaded backdrop never has >7.5 luma shading range across the pocket!
+        if luma_span >= 7.5:
+            continue
 
-        # Also check tight k15-k3 outline wall for narrow handle arches / scissor finger-loops / tentacle clefts
-        # where Sobel inside `comp` touches the black ink border (`med_int_grad >= 6.8`), verified by cool studio-gray
-        # tint (`B >= R + 4`) and pitch-dark ink border (`pitch_dark >= 0.68`) with no metallic/porcelain gradient.
-        ring15_3 = (cv2.dilate(comp.astype(np.uint8), k15) > 0) & (~(cv2.dilate(comp.astype(np.uint8), k3) > 0))
-        op_15_3 = ring15_3 & (alpha > 170)
-        op15_n = max(1, int(np.count_nonzero(op_15_3)))
-        pitch_dark = float(np.count_nonzero(op_15_3 & (luma < 115.0))) / op15_n
-        bright_metal = float(np.count_nonzero(op_15_3 & (luma > 232.0))) / op15_n
-        mid_silver = float(np.count_nonzero(op_15_3 & (luma >= 150.0) & (luma <= 193.0) & (chroma <= 22.0))) / op15_n
-        cool_bg_tint = float(np.median(rgb[:, :, 2][comp] - rgb[:, :, 0][comp])) >= 4.0
-
-        is_broad_flat_hole = dark_of_opaque >= 0.55 and smooth_white_frac < 0.05 and med_int_grad < 6.8
-        is_narrow_inked_loop = (
-            area >= 45
-            and area <= 24000
-            and cool_bg_tint
-            and pitch_dark >= 0.68
-            and bright_metal < 0.11
-            and mid_silver < 0.12
+        # Immediate 2px perimeter check: if `comp` smoothly blends (`grad < 11.5`) into brighter white (`luma > 231`)
+        # OR softer cel-shadow (`luma in [142, 203.5]`), it is part of a shaded white body surface — NEVER punch!
+        imm2 = (cv2.dilate(comp.astype(np.uint8), k5) > 0) & (~comp) & (alpha > 170)
+        smooth_white_or_shade = imm2 & (grad < 11.5) & (chroma <= 26.0) & (
+            (luma > 231.0) | ((luma >= 142.0) & (luma < 204.0))
         )
+        if int(np.count_nonzero(smooth_white_or_shade)) >= 5:
+            continue
 
-        if is_broad_flat_hole or is_narrow_inked_loop:
-            clear_mask = comp | ((cv2.dilate(comp.astype(np.uint8), k5) > 0) & (luma >= 162.0) & (chroma <= 24.0))
+        k9 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+        ring9_3 = (cv2.dilate(comp.astype(np.uint8), k9) > 0) & (~(cv2.dilate(comp.astype(np.uint8), k3) > 0))
+        op_9_3 = ring9_3 & (alpha > 170)
+        op9_n = max(1, int(np.count_nonzero(op_9_3)))
+        enclosing_wall_frac = float(
+            np.count_nonzero(op_9_3 & ((luma < 155.0) | (chroma >= 20.0)))
+        ) / op9_n
+        bright_white_neighbor = float(np.count_nonzero(op_9_3 & (luma > 233.0) & (chroma < 20.0))) / op9_n
+
+        if enclosing_wall_frac >= 0.72 and bright_white_neighbor < 0.08:
+            clear_mask = comp | (
+                (cv2.dilate(comp.astype(np.uint8), k3) > 0)
+                & (luma >= 190.0)
+                & (luma <= 231.0)
+                & (chroma <= 19.0)
+            )
             total_cleared |= clear_mask
 
     if np.any(total_cleared):
         out[:, :, 3][total_cleared] = 0
-        # Crisp Color-Decontamination on the 1-2px dark outline rim bordering the newly cleared hole (ZERO blur!)
         inner_rim = (cv2.dilate(total_cleared.astype(np.uint8), k5) > 0) & (~total_cleared) & (out[:, :, 3] > 0)
         solid_keep = (out[:, :, 3] == 255) & (~inner_rim)
         rgb_solid = np.where(solid_keep[:, :, None], rgb, 255.0).astype(np.float32)
@@ -663,7 +814,7 @@ def crisp_interior_sharpen_rgba(arr: np.ndarray) -> np.ndarray:
     return out
 
 
-def segment_5_islands_hidpi_1024(sheet_rgba: np.ndarray) -> Dict[str, np.ndarray]:
+def segment_5_islands_hidpi_1024(sheet_rgba: np.ndarray, archetype_id: str = "") -> Dict[str, np.ndarray]:
     """
     Segments the 5 islands at full HiDPI sheet resolution (1872x1248) and frames each part
     uniformly inside a 1024x1024 RGBA array (exact 2.0x of 512 stage units, ZERO downscaling of native art!).
@@ -729,6 +880,14 @@ def segment_5_islands_hidpi_1024(sheet_rgba: np.ndarray) -> Dict[str, np.ndarray
         y0, y1 = int(ys.min()), int(ys.max())
         crop = sheet_rgba[y0 : y1 + 1, x0 : x1 + 1].copy()
         crop[~zm[y0 : y1 + 1, x0 : x1 + 1]] = 0
+
+        # Trim redundant wide lower V-gorget flange off Ophaniel's rings head while keeping 100% of rings intact
+        if archetype_id == "ophanimseraph" and z == "head":
+            trim_h = int(round(0.83 * crop.shape[0]))
+            crop = crop[:trim_h, :]
+            ys_c, xs_c = np.where(crop[:, :, 3] > 14)
+            if len(ys_c) > 0:
+                crop = crop[int(ys_c.min()) : int(ys_c.max()) + 1, int(xs_c.min()) : int(xs_c.max()) + 1]
 
         ch, cw = crop.shape[:2]
         # Scale up/down uniformly to fill `HIDPI_MAX_CONTENT = 952` inside `1024x1024`
@@ -844,7 +1003,9 @@ def compute_hero_sockets_v7(
             col_tops.append(int(ys_col.min()))
     raw_top_at_neck = float(np.median(col_tops)) if col_tops else float(core_y0)
 
-    collar_y = max(raw_top_at_neck + 24.0, bulk_cy - 0.84 * r_chest)
+    collar_y = TORSO_COLLAR_Y_OVERRIDES.get(
+        archetype_id, max(raw_top_at_neck + 24.0, bulk_cy - 0.84 * r_chest)
+    )
     y_nb = min(511, max(0, int(round(collar_y))))
     n_row = np.where(t_solid[y_nb] > 0)[0]
     n_row = n_row[(n_row >= bulk_cx - 0.70 * r_chest) & (n_row <= bulk_cx + 0.82 * r_chest)]
@@ -1120,24 +1281,47 @@ def compute_hero_sockets_v7(
         if locomotion in ("arachnid_walker_34", "arachnid_insect"):
             x_scan_min = max(0, int(round(lx0 + 0.46 * lw)))
             x_scan_max = min(512, int(round(lx0 + 0.82 * lw)))
-        elif locomotion == "biped_34" and lw >= 360.0:
-            x_scan_min = max(0, int(round(lx0 + 0.46 * lw)))
-            x_scan_max = min(512, int(round(lx0 + 0.94 * lw)))
+            dome_ys, _ = np.where(l_core[:, x_scan_min:x_scan_max] > 0)
+            raw_top_y = int(dome_ys.min()) if len(dome_ys) > 0 else ly0
+            dome_top_y = raw_top_y
+            for probe_y in range(raw_top_y, min(511, raw_top_y + 180)):
+                row_p = l_core[probe_y, x_scan_min:x_scan_max]
+                pad_p = np.concatenate([[0], row_p, [0]])
+                st_p = np.where((pad_p[1:] == 1) & (pad_p[:-1] == 0))[0]
+                en_p = np.where((pad_p[1:] == 0) & (pad_p[:-1] == 1))[0] - 1
+                if len(st_p) > 0 and max(en_p[i] - st_p[i] + 1 for i in range(len(st_p))) >= 40:
+                    dome_top_y = max(raw_top_y, probe_y - 10)
+                    break
+        elif locomotion == "biped_34":
+            # Locate upper pelvis dome apex in [0.30*lw .. 0.92*lw] (ignoring low left tails),
+            # then scan a symmetric ±135px chord window around `dome_apex_x` so wide-stance
+            # symmetric bipeds (Praetor-Lux, Morla-Kai, Campaniel) never clip their left waist dome!
+            x_ap_min = max(0, int(round(lx0 + 0.30 * lw)))
+            x_ap_max = min(512, int(round(lx0 + 0.92 * lw)))
+            dome_ys, dome_xs = np.where(l_core[:, x_ap_min:x_ap_max] > 0)
+            if len(dome_ys) > 0:
+                dome_top_y = int(dome_ys.min())
+                top_band_xs = dome_xs[dome_ys <= dome_top_y + 14] + x_ap_min
+                dome_apex_x = int(round(float(np.median(top_band_xs))))
+            else:
+                dome_top_y = ly0
+                dome_apex_x = int(round(lx0 + 0.56 * lw))
+            x_scan_min = max(0, dome_apex_x - 135)
+            x_scan_max = min(512, dome_apex_x + 135)
         else:
             x_scan_min = max(0, int(round(lx0 + 0.24 * lw)))
             x_scan_max = min(512, int(round(lx0 + 0.88 * lw)))
-
-        dome_ys, _ = np.where(l_core[:, x_scan_min:x_scan_max] > 0)
-        raw_top_y = int(dome_ys.min()) if len(dome_ys) > 0 else ly0
-        dome_top_y = raw_top_y
-        for probe_y in range(raw_top_y, min(511, raw_top_y + 180)):
-            row_p = l_core[probe_y, x_scan_min:x_scan_max]
-            pad_p = np.concatenate([[0], row_p, [0]])
-            st_p = np.where((pad_p[1:] == 1) & (pad_p[:-1] == 0))[0]
-            en_p = np.where((pad_p[1:] == 0) & (pad_p[:-1] == 1))[0] - 1
-            if len(st_p) > 0 and max(en_p[i] - st_p[i] + 1 for i in range(len(st_p))) >= 40:
-                dome_top_y = max(raw_top_y, probe_y - 10)
-                break
+            dome_ys, _ = np.where(l_core[:, x_scan_min:x_scan_max] > 0)
+            raw_top_y = int(dome_ys.min()) if len(dome_ys) > 0 else ly0
+            dome_top_y = raw_top_y
+            for probe_y in range(raw_top_y, min(511, raw_top_y + 180)):
+                row_p = l_core[probe_y, x_scan_min:x_scan_max]
+                pad_p = np.concatenate([[0], row_p, [0]])
+                st_p = np.where((pad_p[1:] == 1) & (pad_p[:-1] == 0))[0]
+                en_p = np.where((pad_p[1:] == 0) & (pad_p[:-1] == 1))[0] - 1
+                if len(st_p) > 0 and max(en_p[i] - st_p[i] + 1 for i in range(len(st_p))) >= 40:
+                    dome_top_y = max(raw_top_y, probe_y - 10)
+                    break
 
         mound_mids = []
         mound_ws = []
@@ -1159,9 +1343,9 @@ def compute_hero_sockets_v7(
         if locomotion in ("arachnid_walker_34", "arachnid_insect"):
             cup_w = float(np.clip(np.median(mound_ws) if mound_ws else 112.0, 92.0, 205.0))
             hip_depth = 40.0
-        elif locomotion == "biped_34" and len(mound_ws) >= 3 and (max(mound_ws) - mound_ws[0] >= 20.0):
-            cup_w = float(np.clip(np.percentile(mound_ws, 85), 114.0, 178.0))
-            hip_depth = float(np.clip(0.46 * cup_w, 46.0, 84.0))
+        elif locomotion == "biped_34" and len(mound_ws) >= 3 and (max(mound_ws) - mound_ws[0] >= 16.0):
+            cup_w = float(np.clip(np.percentile(mound_ws, 88), 118.0, 184.0))
+            hip_depth = float(np.clip(0.47 * cup_w, 48.0, 86.0))
         else:
             cup_w = float(np.clip(np.median(mound_ws[:4]) if mound_ws else 132.0, 96.0, 205.0))
             hip_depth = 30.0
@@ -1465,7 +1649,7 @@ def process_hero_entry_v7(
         if sheet_im.size != (1872, 1248):
             sheet_im = sheet_im.resize((1872, 1248), Image.LANCZOS)
         sheet_rgba = extract_full_sheet_clean_rgba_v7(np.array(sheet_im), session)
-        sprites_1024 = segment_5_islands_hidpi_1024(sheet_rgba)
+        sprites_1024 = segment_5_islands_hidpi_1024(sheet_rgba, aid)
 
         for layer, arr_1024 in sprites_1024.items():
             webp_path = os.path.join(parts_dir, f"part_{rslug}_{layer}_{aid}.webp")
@@ -1504,73 +1688,72 @@ def main(reslice_ids: Optional[set] = None) -> None:
         json.dump(sockets_doc, f, indent=2, ensure_ascii=False)
     print(f"Updated {SOCKETS_PATH} with {len(active_map)} Rig-v7.1 HiDPI WebP heroes!")
 
-    # 1. MANDATORY 200%-ZOOM HOTFIX PRÜFTAFEL (All user-requested problem mixes + rebuilt Kibo & Zerberus-Galle!)
-    hotfix_audit_panels = [
-        ("1. Moros-Kopf (eng!) + König Kavir Rumpf/Arme/Beine", "seuchentanktraeger", "loewe", "loewe", "loewe"),
-        ("2. Moros-Kopf + Kavir-Rumpf + Barnaby-Arme + Kavir-Beine", "seuchentanktraeger", "loewe", "tiefseeanglerfisch", "loewe"),
-        ("3. Vivisectra-Kopf + Vespira-Rumpf + Seraphina-Arme + Kavir-Beine", "knochenklingensubjekt", "gottesanbeterin", "saeurebluthybride", "loewe"),
-        ("4. Goliath-Kopf + Okulus-Rumpf + Zerberus-Arme + Okulus-Tentakel", "fleischamalgam", "vielaugenhomunkulus", "stimmberserker", "vielaugenhomunkulus"),
-        ("5. NEU: Himmelswächterin Kibo (Aufrechte 4-Slot-Stammeswächterin)", "giraffe", "giraffe", "giraffe", "giraffe"),
-        ("6. NEU: Zerberus-Galle (Aufrechter 4-Slot-Biohack-Lykantroph)", "stimmberserker", "stimmberserker", "stimmberserker", "stimmberserker"),
-        ("7. Okulus-Kopf + Seraphina-Rumpf + Moros-Arme + Vivisectra-Spinne", "vielaugenhomunkulus", "saeurebluthybride", "seuchentanktraeger", "knochenklingensubjekt"),
-        ("8. Kibo-Giraffe + Malakor-Rumpf + Akiko-Arme + Naja-Kali-Kobra", "giraffe", "scharlachmarquis", "fuchs", "schlange"),
-    ]
+    # 1. FRAKTION 3/10 KOMPLETT · AQUATISCH (8 Reine Helden + 4 Extreme Quer-Mixe)
     render_lossless_png_board(
         active_map,
-        "RIG-V7.1 HOTFIX-PRÜFTAFEL (1:7,8 HEROISCHE KOPFGRÖSSE · HÜFT-KOPPLUNG 0.88-1.15x · MOROS ENG · KIBO & ZERBERUS NEU)",
-        hotfix_audit_panels,
-        os.path.join(ART_DIR, "rig_v71_hotfix_proportions_200zoom_audit.png"),
+        "FRAKTION 3/10 KOMPLETT · AQUATISCH (RIG-V7.1 · 8 HERO-FIRST HELDEN + 4 EXTREME QUER-MIXE)",
+        [
+            ("1. KÄPT'N BARNABY (Tiefsee-Anglerfisch-Korsar)", "tiefseeanglerfisch", "tiefseeanglerfisch", "tiefseeanglerfisch", "tiefseeanglerfisch"),
+            ("2. KAISERIN NEREIA (Perlmutt-Koi-Meereskaiserin)", "muraene", "muraene", "muraene", "muraene"),
+            ("3. ORAKEL AURELIA (Biolumineszenz-Quallen-Seherin)", "qualle", "qualle", "qualle", "qualle"),
+            ("4. RITTER LOTL (Axolotl- & Kugelfisch-Knappe)", "axolotl", "axolotl", "axolotl", "axolotl"),
+            ("5. URAHN MORLA-KAI (Ur-Meeresschildkröten-Mönch)", "panzerschildkroete", "panzerschildkroete", "panzerschildkroete", "panzerschildkroete"),
+            ("6. KASTELLAN KRUSTALLOS (Königskrabben-Festung)", "koenigskrabbe", "koenigskrabbe", "koenigskrabbe", "koenigskrabbe"),
+            ("7. ABGRUNDLORD CHARYBDOR (Kraken-Hohepriester)", "riesenkrake", "riesenkrake", "riesenkrake", "riesenkrake"),
+            ("8. GROSSADMIRAL CARCHAROS (Weißer-Hai-Henker)", "weisserhai", "weisserhai", "weisserhai", "weisserhai"),
+            ("MIX I: Lotl-Axolotl + Aurelia-Korsett + Nereia-Szepter + Königskrabbe", "axolotl", "qualle", "muraene", "koenigskrabbe"),
+            ("MIX II: Charybdor-Krake + Barnaby-Mantel + Carcharos-Säbel + Kavir-Löwe", "riesenkrake", "tiefseeanglerfisch", "weisserhai", "loewe"),
+            ("MIX III: Morla-Kai-Kopf + Krustallos-Panzer + Morla-Anker + Kraken-Tentakel", "panzerschildkroete", "koenigskrabbe", "panzerschildkroete", "riesenkrake"),
+            ("MIX IV: Aurelia-Qualle + Vespira-Korsett + Barnaby-Harpune + Koi-Naga", "qualle", "gottesanbeterin", "tiefseeanglerfisch", "muraene"),
+        ],
+        os.path.join(ART_DIR, "rig_v71_aquatisch_8heroes_and_4mixes_showcase.png"),
+        cols=4,
+        cell=620,
+        with_spotlight=True,
+    )
+
+    # 2. FRAKTION 4/10 KOMPLETT · HIMMLISCH (8 Reine Helden + 4 Extreme Quer-Mixe)
+    render_lossless_png_board(
+        active_map,
+        "FRAKTION 4/10 KOMPLETT · HIMMLISCH (RIG-V7.1 · 8 HERO-FIRST HELDEN + 4 EXTREME QUER-MIXE)",
+        [
+            ("1. ASTRAEA (Astral-Porzellan-Sphinx)", "alabastereinhorn", "alabastereinhorn", "alabastereinhorn", "alabastereinhorn"),
+            ("2. THRONWÄCHTER OPHANIEL (Ophanim-Ringwächter)", "ophanimseraph", "ophanimseraph", "ophanimseraph", "ophanimseraph"),
+            ("3. KANTOR CAMPANIEL (Heiligtums-Glockenwächter)", "glockenwaechter", "glockenwaechter", "glockenwaechter", "glockenwaechter"),
+            ("4. STERNENHIRSCH AURELION (Weißer Astral-Zentaur)", "lichthirsch", "lichthirsch", "lichthirsch", "lichthirsch"),
+            ("5. ARCHIVARIN NOCTUA (Porzellan-Schleiereule)", "porzellaneule", "porzellaneule", "porzellaneule", "porzellaneule"),
+            ("6. RICHTER PRAETOR-LUX (Carrara-Marmor-Koloss)", "marmorkoloss", "marmorkoloss", "marmorkoloss", "marmorkoloss"),
+            ("7. SERAPH SOLARIA (Sonnenphönix-Walküre)", "sonnenphoenix", "sonnenphoenix", "sonnenphoenix", "sonnenphoenix"),
+            ("8. INQUISITOR EKLIPSION (Eklipsen-Thronläufer)", "erzengelmonarch", "erzengelmonarch", "erzengelmonarch", "erzengelmonarch"),
+            ("MIX I: Aurelion-Hirsch + Aurelia-Korsett + Solaria-Glefe + Weißer Hirsch", "lichthirsch", "qualle", "sonnenphoenix", "lichthirsch"),
+            ("MIX II: Ophaniel-Ringe + Campaniel-Orgel + Praetor-Waage + Eklipsen-Spinne", "ophanimseraph", "glockenwaechter", "marmorkoloss", "erzengelmonarch"),
+            ("MIX III: Noctua-Eule + Solaria-Phönix + Aurelion-Harfe + Quallen-Schweber", "porzellaneule", "sonnenphoenix", "lichthirsch", "qualle"),
+            ("MIX IV: Praetor-Marmor + Eklipsion-Rumpf + Campaniel-Kolben + Ganeshvara-Elefant", "marmorkoloss", "erzengelmonarch", "glockenwaechter", "elefant"),
+        ],
+        os.path.join(ART_DIR, "rig_v71_himmlisch_8heroes_and_4mixes_showcase.png"),
+        cols=4,
+        cell=620,
+        with_spotlight=True,
+    )
+
+    # 3. PURE-BLACK (#07080B, NO SPOTLIGHT) CUTOUT & RING-ISLAND SELF-AUDIT BOARD
+    render_lossless_png_board(
+        active_map,
+        "PURE-BLACK 200%-ZOOM FREISTELLUNGS- & RING-INSEL-AUDIT (AQUATISCH & HIMMLISCH)",
+        [
+            ("Ophaniel (Ringe & Rauchfass-Ketten)", "ophanimseraph", "ophanimseraph", "ophanimseraph", "ophanimseraph"),
+            ("Campaniel (Orgelpfeifen & Maßwerk-Schild)", "glockenwaechter", "glockenwaechter", "glockenwaechter", "glockenwaechter"),
+            ("Aurelion (Geweih-Sterne & Harfen-Saiten)", "lichthirsch", "lichthirsch", "lichthirsch", "lichthirsch"),
+            ("Eklipsion (Eklipsen-Krone & Buch-Ketten)", "erzengelmonarch", "erzengelmonarch", "erzengelmonarch", "erzengelmonarch"),
+            ("Praetor-Lux (Urteilswaagen-Ketten)", "marmorkoloss", "marmorkoloss", "marmorkoloss", "marmorkoloss"),
+            ("Nereia (Perlenkrone & Laternen-Ketten)", "muraene", "muraene", "muraene", "muraene"),
+            ("Charybdor (Laternenring & Tentakel-Lücken)", "riesenkrake", "riesenkrake", "riesenkrake", "riesenkrake"),
+            ("Carcharos (Ankerkette & Säbelkorb)", "weisserhai", "weisserhai", "weisserhai", "weisserhai"),
+        ],
+        os.path.join(ART_DIR, "rig_v71_aquatisch_himmlisch_pureblack_audit.png"),
         cols=4,
         cell=640,
-        with_spotlight=True,
-    )
-
-    # 2. Refresh Fraktion BIOHACK Komplett (8 Reine Helden + 4 Extreme Quer-Mixe)
-    render_lossless_png_board(
-        active_map,
-        "FRAKTION 1/10 KOMPLETT · BIOHACK (RIG-V7.1 · 1:7,8 PROPORTIONEN & ZERBERUS-LYKANTROPH NEU)",
-        [
-            ("1. DR. MOROS (Enger Halskragen · Dorsal-Hand)", "seuchentanktraeger", "seuchentanktraeger", "seuchentanktraeger", "seuchentanktraeger"),
-            ("2. BUFONIDAS (Brodelkessel-Krötenfürst)", "aetzgiftmutant", "aetzgiftmutant", "aetzgiftmutant", "aetzgiftmutant"),
-            ("3. MADAME VIVISECTRA (Seidennaht-Witwe)", "knochenklingensubjekt", "knochenklingensubjekt", "knochenklingensubjekt", "knochenklingensubjekt"),
-            ("4. PROFESSOR CORTEX (Ätherkuppel-Homunkulus)", "elektrohirnexperiment", "elektrohirnexperiment", "elektrohirnexperiment", "elektrohirnexperiment"),
-            ("5. SCHWESTER SERAPHINA (Bluttransfusion-Büßerin)", "saeurebluthybride", "saeurebluthybride", "saeurebluthybride", "saeurebluthybride"),
-            ("6. SUBJEKT 09 GOLIATH-NAHT (Herzschlag-Koloss)", "fleischamalgam", "fleischamalgam", "fleischamalgam", "fleischamalgam"),
-            ("7. OKULUS-SIEBEN (Vielaugen-Präparat)", "vielaugenhomunkulus", "vielaugenhomunkulus", "vielaugenhomunkulus", "vielaugenhomunkulus"),
-            ("8. ZERBERUS-GALLE (Biohack-Lykantroph · 4-Slot Neu)", "stimmberserker", "stimmberserker", "stimmberserker", "stimmberserker"),
-            ("MIX I: Cortex-Kuppel + Goliath-Herz + Vivisectra-Schere + Bufonidas-Kröte", "elektrohirnexperiment", "fleischamalgam", "knochenklingensubjekt", "aetzgiftmutant"),
-            ("MIX II: Okulus-Sieben + Seraphina-Herz + Moros-Arme + Vivisectra-Spinne", "vielaugenhomunkulus", "saeurebluthybride", "seuchentanktraeger", "knochenklingensubjekt"),
-            ("MIX III: Goliath-Kopf + Okulus-Kurator + Zerberus-Glefe + Okulus-Tentakel", "fleischamalgam", "vielaugenhomunkulus", "stimmberserker", "vielaugenhomunkulus"),
-            ("MIX IV: Vivisectra-Kopf + Vespira-Rumpf + Seraphina-Arme + Kavir-Löwe", "knochenklingensubjekt", "gottesanbeterin", "saeurebluthybride", "loewe"),
-        ],
-        os.path.join(ART_DIR, "rig_v7_biohack_8heroes_crisp_showcase.png"),
-        cols=4,
-        cell=600,
-        with_spotlight=True,
-    )
-
-    # 3. Refresh Fraktion NATÜRLICH Komplett (8 Reine Helden + 4 Extreme Quer-Mixe)
-    render_lossless_png_board(
-        active_map,
-        "FRAKTION 2/10 KOMPLETT · NATÜRLICH (RIG-V7.1 · 1:7,8 PROPORTIONEN & KIBO STAMMESWÄCHTERIN NEU)",
-        [
-            ("1. KÖNIG KAVIR (Wüstenlöwen-Monarch)", "loewe", "loewe", "loewe", "loewe"),
-            ("2. MAHARADSCHA GANESHVARA (Elfenbein-Orakelwächter)", "elefant", "elefant", "elefant", "elefant"),
-            ("3. KRIEGSHÄUPTLING ROKHAR (Donnerhorn-Brecher)", "nashorn", "nashorn", "nashorn", "nashorn"),
-            ("4. MEISTERIN AKIKO (Neunschwanz-Schreinwandlerin)", "fuchs", "fuchs", "fuchs", "fuchs"),
-            ("5. SCHAMANIN NAJA-KALI (Smaragdkobra-Seherin)", "schlange", "schlange", "schlange", "schlange"),
-            ("6. SILBERRÜCKEN KORGATH (Entfesselter Totembrecher)", "gorilla", "gorilla", "gorilla", "gorilla"),
-            ("7. STERNENLÄUFERIN ZAFIRA (Savannen-Sturmlanze)", "zebra", "zebra", "zebra", "zebra"),
-            ("8. HIMMELSWÄCHTERIN KIBO (Stammeswächterin · 4-Slot Neu)", "giraffe", "giraffe", "giraffe", "giraffe"),
-            ("MIX I: Kavir-Kopf + Akiko-Haori + Ganeshvara-Speer + Kibo-Läufe", "loewe", "fuchs", "elefant", "giraffe"),
-            ("MIX II: Ganeshvara-Kopf + Vespira-Korsett + Zafira-Lanze + Elefant", "elefant", "gottesanbeterin", "zebra", "elefant"),
-            ("MIX III: Kibo-Giraffe + Rokhar-Panzer + Korgath-Säule + Kobra-Naga", "giraffe", "nashorn", "gorilla", "schlange"),
-            ("MIX IV: Naja-Kali-Kobra + Malakor-Samt + Akiko-Laterne + Zebra-Zentaur", "schlange", "scharlachmarquis", "fuchs", "zebra"),
-        ],
-        os.path.join(ART_DIR, "rig_v7_natuerlich_8heroes_and_4mixes_showcase.png"),
-        cols=4,
-        cell=600,
-        with_spotlight=True,
+        with_spotlight=False,
     )
 
 

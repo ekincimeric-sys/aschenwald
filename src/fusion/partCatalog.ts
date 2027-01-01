@@ -99,9 +99,9 @@ export interface OwnedPartEntry {
 export type OwnedPartsMap = Record<string, OwnedPartEntry>;
 
 // ============================================================================
-// HERO-FIRST LIVE CATALOG (NANO BANANA -> RIG-V7 -> 1024x1024 HIDPI WEBP)
-// Exclusively verified Hero-First Gacha Heroes (22 Heroes = 88 pullable parts:
-// Complete Natürlich 8/8, Complete Biohack 8/8, plus 6 Faction Vanguards).
+// HERO-FIRST LIVE CATALOG (NANO BANANA -> RIG-V7.1 -> 1024x1024 HIDPI WEBP)
+// Exclusively verified Hero-First Gacha Heroes (36 Heroes = 144 pullable parts:
+// Complete Natürlich 8/8, Biohack 8/8, Aquatisch 8/8, Himmlisch 8/8 + 4 Vanguards).
 // ============================================================================
 
 export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
@@ -837,6 +837,10 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
   // VORHUT-HELDEN DER WEITEREN FRAKTIONEN (RIG-V7 HIDPI WEBP UPGRADED)
   // ==========================================================================
 
+  // ==========================================================================
+  // FRAKTION 3/10 KOMPLETT: AQUATISCH (8/8 HERO-FIRST HELDEN)
+  // ==========================================================================
+
   // 17. Käpt'n Barnaby (Aquatisch #1)
   {
     archetypeId: 'tiefseeanglerfisch',
@@ -882,7 +886,326 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     },
   },
 
-  // 18. Astraea (Himmlisch #1)
+  // 18. Kaiserin Nereia (Aquatisch #2)
+  {
+    archetypeId: 'muraene',
+    raceSlug: 'aquatisch',
+    archetypeName: 'Kaiserin Nereia',
+    namePrefix: 'Perlmutt',
+    nameNoun: 'Nereia',
+    race: RaceId.Aquatisch,
+    baseStars: 5,
+    stats: {
+      hp: 446,
+      atk: 71,
+      def: 43,
+      spd: 37,
+      critRate: 21,
+      headPower: 46,
+      armsPower: 53,
+    },
+    partNames: {
+      head: 'Seepferdkronen-Kaiserinnenhaupt',
+      torso: 'Perlmutt-Koi-Schuppenkürass',
+      arms: 'Jade-Wellenszepter & Lotuslaterne',
+      legs: 'Schillernder Koi-Nagaleib',
+    },
+    skillHead: 'Gezeitenlied der Perlenkrone',
+    headSummary: 'Heilende Meeresströmung stärkt Initiative und regeneriert Leben',
+    headExtra: { selfHeal: 28, speedBoostTurns: 2 },
+    passiveTorso: 'Schimmernde Perlmutt-Ägis',
+    passiveSummary: 'Hüllt den Träger in einen schützenden Gezeitenschleier',
+    passiveType: 'radiant_ward',
+    passiveValue: 55,
+    skillArms: 'Drachenwellen-Flutstoß',
+    armsSummary: 'Entfesselt eine brechende Jadewoge über alle Feinde',
+    armsExtra: { aoe: true, selfShield: 30 },
+    traitLegs: 'Anmutige Strömungswindung',
+    materialIdentity:
+      'majestic iridescent koi and mother-of-pearl sea empress with golden seahorse tiara, koi-scale royal cuirass, jade wave-dragon scepter, lotus shell lantern, and coiled koi naga lower body',
+    visuals: {
+      head: 'Hero-First 3/4-right Empress Nereia seahorse-tiara sea empress head',
+      torso: 'Hero-First 3/4-right Empress Nereia mother-of-pearl and koi-scale cuirass',
+      arms: 'Hero-First 3/4-right Empress Nereia jade wave-dragon scepter and lotus lantern arms',
+      legs: 'Hero-First 3/4-right Empress Nereia iridescent koi serpent naga lower body',
+    },
+  },
+
+  // 19. Orakel Aurelia (Aquatisch #3)
+  {
+    archetypeId: 'qualle',
+    raceSlug: 'aquatisch',
+    archetypeName: 'Orakel Aurelia',
+    namePrefix: 'Tiefseeglimmen',
+    nameNoun: 'Aurelia',
+    race: RaceId.Aquatisch,
+    baseStars: 5,
+    stats: {
+      hp: 432,
+      atk: 72,
+      def: 41,
+      spd: 38,
+      critRate: 22,
+      headPower: 47,
+      armsPower: 53,
+    },
+    partNames: {
+      head: 'Biolumineszenz-Quallenkrone',
+      torso: 'Saphirkorallen-Seherkorsett',
+      arms: 'Kristall-Dreizack & Perlenpendel',
+      legs: 'Schwebender Leuchtquallen-Mantel',
+    },
+    skillHead: 'Stille Vision der Tiefsee',
+    headSummary: 'Biolumineszenter Impuls lähmt Rüstung und weckt Vorahnung',
+    headExtra: { defBreakTurns: 2, speedBoostTurns: 1 },
+    passiveTorso: 'Nesselnder Sternenschleier',
+    passiveSummary: 'Vergilt Angriffe mit lähmendem Tiefsee-Nesselgift',
+    passiveType: 'thorn_venom',
+    passiveValue: 26,
+    skillArms: 'Saphirstrom-Dreizackwelle',
+    armsSummary: 'Leuchtende Kristallstöße durchfluten die gesamte Gegnerlinie',
+    armsExtra: { aoe: true, dotDamage: 20, dotTurns: 2 },
+    traitLegs: 'Schwerelose Tiefendrift',
+    materialIdentity:
+      'ethereal faceless bioluminescent jellyfish seeress with glowing cyan-sapphire bell crown, golden coral filigree corset, crystal-pronged trident, pearl lantern, and hovering jellyfish mantle',
+    visuals: {
+      head: 'Hero-First 3/4-right Oracle Aurelia faceless bioluminescent jellyfish crown head',
+      torso: 'Hero-First 3/4-right Oracle Aurelia sapphire-and-gold coral filigree corset',
+      arms: 'Hero-First 3/4-right Oracle Aurelia cyan crystal trident and glowing shell lantern arms',
+      legs: 'Hero-First 3/4-right Oracle Aurelia hovering bioluminescent jellyfish skirt lower body',
+    },
+  },
+
+  // 20. Ritter Lotl (Aquatisch #4)
+  {
+    archetypeId: 'axolotl',
+    raceSlug: 'aquatisch',
+    archetypeName: 'Ritter Lotl',
+    namePrefix: 'Korallenknappe',
+    nameNoun: 'Lotl',
+    race: RaceId.Aquatisch,
+    baseStars: 4,
+    stats: {
+      hp: 444,
+      atk: 68,
+      def: 44,
+      spd: 36,
+      critRate: 20,
+      headPower: 43,
+      armsPower: 51,
+    },
+    partNames: {
+      head: 'Kiemenfeder-Axolotlhaupt',
+      torso: 'Seestern-Muschelharnisch',
+      arms: 'Korallen-Turnierlanze & Kugelfischschild',
+      legs: 'Gepanzerte Flossenritter-Läufe',
+    },
+    skillHead: 'Tapferes Knappenlächeln',
+    headSummary: 'Wundersame Axolotl-Regeneration heilt Wunden mitten im Gefecht',
+    headExtra: { selfHeal: 34, speedBoostTurns: 1 },
+    passiveTorso: 'Schneckenhaus-Brustwehr',
+    passiveSummary: '+25 % flinke Parade- und Gegenangriffs-Initiative',
+    passiveType: 'counter_haste',
+    passiveValue: 25,
+    skillArms: 'Spiralhorn-Lanzensturm',
+    armsSummary: 'Mutiger Turnierstoß mit stacheliger Kugelfisch-Schilddeckung',
+    armsExtra: { defBreakTurns: 1, selfShield: 36 },
+    traitLegs: 'Flinker Schwimmschweif-Satz',
+    materialIdentity:
+      'cute courageous pink axolotl squire knight with feathery red gills, brass seashell circlet, teal conch-shell cuirass, spiral red-coral jousting lance, spiked pufferfish buckler, and armored amphibian legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Sir Lotl cute smiling axolotl knight head',
+      torso: 'Hero-First 3/4-right Sir Lotl teal conch-shell and brass starfish breastplate',
+      arms: 'Hero-First 3/4-right Sir Lotl red-coral jousting lance and pufferfish shield arms',
+      legs: 'Hero-First 3/4-right Sir Lotl brass-armored amphibian knight legs with finned tail',
+    },
+  },
+
+  // 21. Urahn Morla-Kai (Aquatisch #5)
+  {
+    archetypeId: 'panzerschildkroete',
+    raceSlug: 'aquatisch',
+    archetypeName: 'Urahn Morla-Kai',
+    namePrefix: 'Gezeitenmönch',
+    nameNoun: 'Morla-Kai',
+    race: RaceId.Aquatisch,
+    baseStars: 5,
+    stats: {
+      hp: 492,
+      atk: 64,
+      def: 54,
+      spd: 24,
+      critRate: 15,
+      headPower: 43,
+      armsPower: 51,
+    },
+    partNames: {
+      head: 'Korallenkronen-Schildkrötenhaupt',
+      torso: 'Bemooster Gezeitenkompass-Panzer',
+      arms: 'Schiffsanker-Mönchsstab & Sturmglocke',
+      legs: 'Säulenhafte Ur-Schildkrötenstampfer',
+    },
+    skillHead: 'Geduld der Jahrtausende',
+    headSummary: 'Stärkt die eigene Verteidigung mit uralter Gezeitenruhe',
+    headExtra: { selfShield: 46, selfHeal: 22 },
+    passiveTorso: 'Unzerbrechliches Ur-Schildpatt',
+    passiveSummary: 'Massiver Moospanzer fängt schwere Treffer gelassen ab',
+    passiveType: 'steam_shield',
+    passiveValue: 62,
+    skillArms: 'Sturmglocken-Ankerschlag',
+    armsSummary: 'Erschütternder Ankerhieb samt dröhnender Bronzeglocken-Woge',
+    armsExtra: { aoe: true, defBreakTurns: 1 },
+    traitLegs: 'Unverrückbarer Riffstand',
+    materialIdentity:
+      'ancient stoic moss-and-coral sea-turtle tide-monk with braided sea-foam beard, mossy tortoise carapace cuirass, tide-compass chest, barnacle ship-anchor staff, bronze storm-bell, and pillar turtle legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Elder Morla-Kai mossy coral-crowned sea-turtle monk head',
+      torso: 'Hero-First 3/4-right Elder Morla-Kai mossy tortoise carapace and tide-compass cuirass',
+      arms: 'Hero-First 3/4-right Elder Morla-Kai barnacle anchor-staff and bronze storm-bell arms',
+      legs: 'Hero-First 3/4-right Elder Morla-Kai bronze-greaved pillar sea-turtle legs',
+    },
+  },
+
+  // 22. Kastellan Krustallos (Aquatisch #6)
+  {
+    archetypeId: 'koenigskrabbe',
+    raceSlug: 'aquatisch',
+    archetypeName: 'Kastellan Krustallos',
+    namePrefix: 'Riffkastellan',
+    nameNoun: 'Krustallos',
+    race: RaceId.Aquatisch,
+    baseStars: 4,
+    stats: {
+      hp: 478,
+      atk: 69,
+      def: 51,
+      spd: 26,
+      critRate: 17,
+      headPower: 44,
+      armsPower: 53,
+    },
+    partNames: {
+      head: 'Schalenturm-Krabbenhelm',
+      torso: 'Scharlach-Nautilus-Festungskürass',
+      arms: 'Korallen-Ankerhammer & Königsschere',
+      legs: 'Sechsbeiniger Königskrabben-Läufer',
+    },
+    skillHead: 'Blick aus der Schalenbastion',
+    headSummary: 'Stielaugen-Visier fixiert Schwachstellen und härtet den Panzer',
+    headExtra: { defBreakTurns: 2, selfShield: 28 },
+    passiveTorso: 'Dorniger Karapax-Wall',
+    passiveSummary: 'Reflektiert Nahkampftreffer an scharfkantigem Krabbenchitin',
+    passiveType: 'thorn_venom',
+    passiveValue: 25,
+    skillArms: 'Riffbrecher-Hammerschlag',
+    armsSummary: 'Zermalmt Rüstungen zwischen Goldhammer und Brecherschere',
+    armsExtra: { aoe: true, selfShield: 32 },
+    traitLegs: 'Sechsbeiniger Brandungsgang',
+    materialIdentity:
+      'stoic scarlet-and-gold king-crab and hermit-crab fortress castellan with spiral turret-shell helm, nautilus-backed chitin breastplate, gilded coral-anchor warhammer, giant crab pincer, and 6-legged crab walker body',
+    visuals: {
+      head: 'Hero-First 3/4-right Castellan Krustallos turret-shell crab carapace helm head',
+      torso: 'Hero-First 3/4-right Castellan Krustallos scarlet chitin and nautilus fortress cuirass',
+      arms: 'Hero-First 3/4-right Castellan Krustallos gilded coral warhammer and king-crab claw arms',
+      legs: 'Hero-First 3/4-right Castellan Krustallos 6-legged scarlet king-crab walker lower body',
+    },
+  },
+
+  // 23. Abgrundlord Charybdor (Aquatisch #7)
+  {
+    archetypeId: 'riesenkrake',
+    raceSlug: 'aquatisch',
+    archetypeName: 'Abgrundlord Charybdor',
+    namePrefix: 'Mahlstrom',
+    nameNoun: 'Charybdor',
+    race: RaceId.Aquatisch,
+    baseStars: 5,
+    stats: {
+      hp: 468,
+      atk: 74,
+      def: 44,
+      spd: 31,
+      critRate: 21,
+      headPower: 47,
+      armsPower: 55,
+    },
+    partNames: {
+      head: 'Tiefseekronen-Krakenhaupt',
+      torso: 'Schiffswrack-Abgrundperlenkürass',
+      arms: 'Mahlstrom-Dreizack & Geisterlaterne',
+      legs: 'Umschlingender Riesenkraken-Mantel',
+    },
+    skillHead: 'Flüstern des Tiefseegrabens',
+    headSummary: 'Smaragdgrüner Abgrundblick entzieht Lebenskraft und bricht Willen',
+    headExtra: { selfHeal: 26, defBreakTurns: 2 },
+    passiveTorso: 'Sog der Versunkenen Flotte',
+    passiveSummary: 'Entzieht Angreifern Essenz über die leuchtende Abgrundperle',
+    passiveType: 'soul_leech',
+    passiveValue: 27,
+    skillArms: 'Gezeitengrab-Dreizacksturm',
+    armsSummary: 'Reißt alle Gegner mit Dreizack und Geisterfeuer in den Strudel',
+    armsExtra: { aoe: true, dotDamage: 22, dotTurns: 2 },
+    traitLegs: 'Achtarmiger Tiefseegriff',
+    materialIdentity:
+      'dread deep-sea kraken high priest with sunken gold crown, facial tentacles, shipwreck-bronze cuirass with emerald abyssal pearl, jagged bronze trident, green cage-lantern, and giant kraken tentacle lower body',
+    visuals: {
+      head: 'Hero-First 3/4-right Abyss-Lord Charybdor crowned octopus-kraken warlock head',
+      torso: 'Hero-First 3/4-right Abyss-Lord Charybdor shipwreck-bronze and emerald-pearl cuirass',
+      arms: 'Hero-First 3/4-right Abyss-Lord Charybdor abyssal bronze trident and green cage-lantern arms',
+      legs: 'Hero-First 3/4-right Abyss-Lord Charybdor spreading giant kraken tentacles lower body',
+    },
+  },
+
+  // 24. Großadmiral Carcharos (Aquatisch #8)
+  {
+    archetypeId: 'weisserhai',
+    raceSlug: 'aquatisch',
+    archetypeName: 'Großadmiral Carcharos',
+    namePrefix: 'Blutflosse',
+    nameNoun: 'Carcharos',
+    race: RaceId.Aquatisch,
+    baseStars: 5,
+    stats: {
+      hp: 458,
+      atk: 76,
+      def: 43,
+      spd: 35,
+      critRate: 24,
+      headPower: 47,
+      armsPower: 56,
+    },
+    partNames: {
+      head: 'Zweispitz-Großadmiralshaihaupt',
+      torso: 'Kanonengurt-Plankenharnisch',
+      arms: 'Haizahn-Entermesser & Kettenanker',
+      legs: 'Gepanzerte Haikorsaren-Pranken',
+    },
+    skillHead: 'Blutrausch der Schwarzen Flotte',
+    headSummary: 'Wittert verwundete Beute und entfesselt erbarmungslosen Jagdtrieb',
+    headExtra: { defBreakTurns: 2, speedBoostTurns: 1 },
+    passiveTorso: 'Geentert & Versenkt',
+    passiveSummary: '+30 % vernichtender Exekutions-Schaden gegen angeschlagene Ziele',
+    passiveType: 'ember_exec',
+    passiveValue: 30,
+    skillArms: 'Kielholen-Breitseite',
+    armsSummary: 'Brutaler Doppelhieb aus gezacktem Entermesser und Schiffsanker',
+    armsExtra: { aoe: true, dotDamage: 21, dotTurns: 2 },
+    traitLegs: 'Raubhai-Sturmschritt',
+    materialIdentity:
+      'ferocious scarred great-white shark fleet admiral with bicorne hat, golden eyepatch, shipwreck oak cuirass with brass cannon-shell bandolier, serrated naval cutlass, chained iron ship-anchor, and shark corsair legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Grand Admiral Carcharos scarred great-white shark bicorne head',
+      torso: 'Hero-First 3/4-right Grand Admiral Carcharos shipwreck-plank and cannon-shell bandolier cuirass',
+      arms: 'Hero-First 3/4-right Grand Admiral Carcharos serrated naval cutlass and chained ship-anchor arms',
+      legs: 'Hero-First 3/4-right Grand Admiral Carcharos armored great-white shark corsair legs',
+    },
+  },
+
+  // ==========================================================================
+  // FRAKTION 4/10 KOMPLETT: HIMMLISCH (8/8 HERO-FIRST HELDEN)
+  // ==========================================================================
+
+  // 25. Astraea (Himmlisch #1)
   {
     archetypeId: 'alabastereinhorn',
     raceSlug: 'himmlisch',
@@ -926,6 +1249,325 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
       legs: 'Hero-First 3/4-right Astraea porcelain-armored astral sphinx quadruped lower body',
     },
   },
+
+  // 26. Thronwächter Ophaniel (Himmlisch #2)
+  {
+    archetypeId: 'ophanimseraph',
+    raceSlug: 'himmlisch',
+    archetypeName: 'Thronwächter Ophaniel',
+    namePrefix: 'Ophanim',
+    nameNoun: 'Ophaniel',
+    race: RaceId.Himmlisch,
+    baseStars: 5,
+    stats: {
+      hp: 454,
+      atk: 72,
+      def: 46,
+      spd: 37,
+      critRate: 21,
+      headPower: 47,
+      armsPower: 54,
+    },
+    partNames: {
+      head: 'Rotierende Ophanim-Sternenringe',
+      torso: 'Seraphflügel-Porzellankürass',
+      arms: 'Astrolabium-Hellebarde & Sphärenrauchfass',
+      legs: 'Schwebender Ophanim-Ringthron',
+    },
+    skillHead: 'Allsehende Sphärenharmonie',
+    headSummary: 'Saphiraugen der Goldringe durchdringen jede Deckung und beschleunigen',
+    headExtra: { defBreakTurns: 2, speedBoostTurns: 1 },
+    passiveTorso: 'Heiliges Astrolabium-Schildfeld',
+    passiveSummary: 'Konzentrische Lichtringe dämpfen eingehenden Schaden zuverlässig ab',
+    passiveType: 'radiant_ward',
+    passiveValue: 58,
+    skillArms: 'Zenitlanzen-Lichtspruch',
+    armsSummary: 'Strahlender Hellebardenstreich mit läuterndem Sternenrauch',
+    armsExtra: { aoe: true, selfHeal: 22 },
+    traitLegs: 'Schwerelose Sphärenrotation',
+    materialIdentity:
+      'faceless sacred-geometry Ophanim throne guardian with interlocking sapphire-eyed golden astrolabe rings, winged white-porcelain breastplate, golden solar halberd, armillary censer, and hovering Ophanim ring vestments',
+    visuals: {
+      head: 'Hero-First 3/4-right Throne-Warden Ophaniel faceless interlocking golden Ophanim rings head',
+      torso: 'Hero-First 3/4-right Throne-Warden Ophaniel winged white porcelain and gold filigree cuirass',
+      arms: 'Hero-First 3/4-right Throne-Warden Ophaniel golden astrolabe halberd and armillary censer arms',
+      legs: 'Hero-First 3/4-right Throne-Warden Ophaniel hovering concentric Ophanim rings and vestments lower body',
+    },
+  },
+
+  // 27. Kantor Campaniel (Himmlisch #3)
+  {
+    archetypeId: 'glockenwaechter',
+    raceSlug: 'himmlisch',
+    archetypeName: 'Kantor Campaniel',
+    namePrefix: 'Domglocken',
+    nameNoun: 'Campaniel',
+    race: RaceId.Himmlisch,
+    baseStars: 4,
+    stats: {
+      hp: 484,
+      atk: 66,
+      def: 53,
+      spd: 26,
+      critRate: 16,
+      headPower: 44,
+      armsPower: 52,
+    },
+    partNames: {
+      head: 'Romanischer Heiligtums-Glockenhelm',
+      torso: 'Orgelpfeifen-Kathedralenkürass',
+      arms: 'Glockenklöppel-Streitkolben & Maßwerkschild',
+      legs: 'Gepanzerte Kathedralen-Säulenbeine',
+    },
+    skillHead: 'Hallendes Sanktus-Geläut',
+    headSummary: 'Goldene Klangwellen erschüttern Gegner und stärken den eigenen Schild',
+    headExtra: { defBreakTurns: 1, selfShield: 42 },
+    passiveTorso: 'Choral der Domorgel',
+    passiveSummary: 'Schwere Marmor- und Bronzeplatten bilden ein Bollwerk des Glaubens',
+    passiveType: 'radiant_ward',
+    passiveValue: 57,
+    skillArms: 'Zwölfuhr-Klöppelschlag',
+    armsSummary: 'Dröhnender Glockenstreitkolben-Einschlag über die gesamte Front',
+    armsExtra: { aoe: true, selfShield: 32 },
+    traitLegs: 'Unerschütterlicher Pfeilerschritt',
+    materialIdentity:
+      'stoic faceless Sanctuary Cathedral-Bell guardian with glowing engraved bronze bell helm, organ-pipe ivory-marble cuirass, giant bell-clapper war-mace, gothic tracery shield, and armored cathedral pillar legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Cantor Campaniel faceless engraved golden sanctuary bell helm head',
+      torso: 'Hero-First 3/4-right Cantor Campaniel organ-pipe marble and gold cathedral cuirass',
+      arms: 'Hero-First 3/4-right Cantor Campaniel bell-clapper war-mace and gothic tracery shield arms',
+      legs: 'Hero-First 3/4-right Cantor Campaniel marble-and-gold cathedral pillar greave legs',
+    },
+  },
+
+  // 28. Sternenhirsch Aurelion (Himmlisch #4)
+  {
+    archetypeId: 'lichthirsch',
+    raceSlug: 'himmlisch',
+    archetypeName: 'Sternenhirsch Aurelion',
+    namePrefix: 'Sternenhirsch',
+    nameNoun: 'Aurelion',
+    race: RaceId.Himmlisch,
+    baseStars: 5,
+    stats: {
+      hp: 460,
+      atk: 69,
+      def: 46,
+      spd: 39,
+      critRate: 20,
+      headPower: 45,
+      armsPower: 52,
+    },
+    partNames: {
+      head: 'Sternengeweih-Alabasterhirschhaupt',
+      torso: 'Saphirgold-Sonnenhirschkürass',
+      arms: 'Sternenlicht-Glefe & Himmelsharfe',
+      legs: 'Königlicher Weißhirsch-Zentaurenleib',
+    },
+    skillHead: 'Segen der Goldenen Krone',
+    headSummary: 'Sternenklare Geweih-Aura heilt Wunden und verleiht Eile',
+    headExtra: { selfHeal: 32, speedBoostTurns: 2 },
+    passiveTorso: 'Hüter des Lichthains',
+    passiveSummary: 'Umhüllt den Träger mit einer reinen Alabaster-Schutzbarriere',
+    passiveType: 'radiant_ward',
+    passiveValue: 56,
+    skillArms: 'Lichtlanzen-Harfenklang',
+    armsSummary: 'Anmutiger Lanzenstoß begleitet von läuternden Harfenfunken',
+    armsExtra: { aoe: true, selfHeal: 24 },
+    traitLegs: 'Erhabener Lichtsprung',
+    materialIdentity:
+      'majestic pure-white celestial stag-centaur sovereign with star-charmed golden antlers, white-and-sapphire gold breastplate, golden starlight lance, glowing lyre-lantern, and caparisoned white stag centaur body',
+    visuals: {
+      head: 'Hero-First 3/4-right Aurelion pure-white stag head with starlight golden antlers',
+      torso: 'Hero-First 3/4-right Aurelion alabaster, sapphire, and gold sun-stag cuirass',
+      arms: 'Hero-First 3/4-right Aurelion golden starlight lance and celestial lyre-lantern arms',
+      legs: 'Hero-First 3/4-right Aurelion sapphire-caparisoned white stag centaur lower body',
+    },
+  },
+
+  // 29. Archivarin Noctua (Himmlisch #5)
+  {
+    archetypeId: 'porzellaneule',
+    raceSlug: 'himmlisch',
+    archetypeName: 'Archivarin Noctua',
+    namePrefix: 'Sternenarchiv',
+    nameNoun: 'Noctua',
+    race: RaceId.Himmlisch,
+    baseStars: 4,
+    stats: {
+      hp: 436,
+      atk: 70,
+      def: 43,
+      spd: 38,
+      critRate: 23,
+      headPower: 46,
+      armsPower: 52,
+    },
+    partNames: {
+      head: 'Monokel-Porzellaneulenhaupt',
+      torso: 'Stundenglas-Sternenseidenmieder',
+      arms: 'Schreibfeder-Hellebarde & Astrolabiumkodex',
+      legs: 'Goldgepanzerte Porzellaneulen-Fänge',
+    },
+    skillHead: 'Blick durch das Chronisten-Okular',
+    headSummary: 'Liest das Schicksal des Gegners und deckt jede Schwachstelle auf',
+    headExtra: { defBreakTurns: 2, speedBoostTurns: 1 },
+    passiveTorso: 'Sanduhr der Ewigen Wacht',
+    passiveSummary: '+27 % präzise Konter-Initiative durch vorausberechnete Zeitlinien',
+    passiveType: 'counter_haste',
+    passiveValue: 27,
+    skillArms: 'Urteilsfeder-Sternenschnitt',
+    armsSummary: 'Scharfer Hellebardenstreich samt blendendem Kodex-Sternenlicht',
+    armsExtra: { aoe: true, selfShield: 28 },
+    traitLegs: 'Lautloser Schwingenschritt',
+    materialIdentity:
+      'wise endearing white-porcelain barn-owl star-chronicler with brass monocle, cobalt star-chart cuirass with golden hourglass chest, golden quill-halberd, astrolabe book with star lantern, and armored owl talon legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Archivist Noctua monocle porcelain barn-owl head',
+      torso: 'Hero-First 3/4-right Archivist Noctua cobalt star-silk and golden hourglass cuirass',
+      arms: 'Hero-First 3/4-right Archivist Noctua golden quill-halberd and astrolabe-codex lantern arms',
+      legs: 'Hero-First 3/4-right Archivist Noctua feathered porcelain-and-gold owl talon legs',
+    },
+  },
+
+  // 30. Richter Praetor-Lux (Himmlisch #6)
+  {
+    archetypeId: 'marmorkoloss',
+    raceSlug: 'himmlisch',
+    archetypeName: 'Richter Praetor-Lux',
+    namePrefix: 'Marmorrichter',
+    nameNoun: 'Praetor-Lux',
+    race: RaceId.Himmlisch,
+    baseStars: 5,
+    stats: {
+      hp: 482,
+      atk: 73,
+      def: 50,
+      spd: 28,
+      critRate: 19,
+      headPower: 46,
+      armsPower: 55,
+    },
+    partNames: {
+      head: 'Blinde Justitia-Marmormaske',
+      torso: 'Goldgeäderter Carrara-Richterkürass',
+      arms: 'Sonnen-Richtschwert & Flammenwaage',
+      legs: 'Löwenknie-Marmorkoloss-Beine',
+    },
+    skillHead: 'Unbestechliches Urteil',
+    headSummary: 'Blinder Richterspruch bricht feindliche Rüstung ohne Ansehen',
+    headExtra: { defBreakTurns: 2, selfShield: 34 },
+    passiveTorso: 'Kintsugi-Marmorstandbild',
+    passiveSummary: 'Heiliger Carrara-Marmor gewährt massiven Lichtschild zu Kampfbeginn',
+    passiveType: 'radiant_ward',
+    passiveValue: 60,
+    skillArms: 'Schwert & Waage der Läuterung',
+    armsSummary: 'Wuchtiger Richtschwert-Streich mit brennendem Waagschalen-Urteil',
+    armsExtra: { aoe: true },
+    traitLegs: 'Monumentaler Statuenschritt',
+    materialIdentity:
+      'monumental white Carrara marble and kintsugi-gold high judge colossus with golden blindfold and laurel wreath, sculpted marble cuirass, broad golden greatsword, burning Scales of Judgment, and lion-knee marble legs',
+    visuals: {
+      head: 'Hero-First 3/4-right Arbiter Praetor-Lux blindfolded white marble and gold laurel head',
+      torso: 'Hero-First 3/4-right Arbiter Praetor-Lux kintsugi-veined white marble muscle cuirass',
+      arms: 'Hero-First 3/4-right Arbiter Praetor-Lux golden sun-greatsword and burning scales arms',
+      legs: 'Hero-First 3/4-right Arbiter Praetor-Lux lion-relief white marble colossus legs',
+    },
+  },
+
+  // 31. Seraph Solaria (Himmlisch #7)
+  {
+    archetypeId: 'sonnenphoenix',
+    raceSlug: 'himmlisch',
+    archetypeName: 'Seraph Solaria',
+    namePrefix: 'Sonnenphönix',
+    nameNoun: 'Solaria',
+    race: RaceId.Himmlisch,
+    baseStars: 5,
+    stats: {
+      hp: 446,
+      atk: 75,
+      def: 43,
+      spd: 39,
+      critRate: 24,
+      headPower: 47,
+      armsPower: 55,
+    },
+    partNames: {
+      head: 'Rubin-Phönixschwingenhelm',
+      torso: 'Flammenfeder-Walkürenkürass',
+      arms: 'Sonnenfeuer-Phönixglefe & Sonnenschild',
+      legs: 'Goldgefiederte Phönixklauen-Läufe',
+    },
+    skillHead: 'Ruf der Wiedergeburt',
+    headSummary: 'Läuternde Sonnenflamme heilt Wunden und entfacht Angriffstempo',
+    headExtra: { selfHeal: 28, speedBoostTurns: 2 },
+    passiveTorso: 'Unsterbliches Phönixherz',
+    passiveSummary: '+29 % lodernde Exekutions-Kraft gegen geschwächte Gegner',
+    passiveType: 'ember_exec',
+    passiveValue: 29,
+    skillArms: 'Solarflammen-Schwingensturm',
+    armsSummary: 'Brennender Phönixglefen-Schwung setzt die gesamte Front in Brand',
+    armsExtra: { aoe: true, dotDamage: 23, dotTurns: 2 },
+    traitLegs: 'Lodernder Greifensprung',
+    materialIdentity:
+      'regal golden-and-crimson Solar-Phoenix Valkyrie with winged phoenix helm, flame-feather winged cuirass, blazing phoenix halberd-glaive, sun-blazoned heater shield, and golden-feathered raptor legs with tail plumes',
+    visuals: {
+      head: 'Hero-First 3/4-right Seraph Solaria winged gold-and-ruby phoenix valkyrie helm head',
+      torso: 'Hero-First 3/4-right Seraph Solaria golden flame-wing and ruby phoenix breastplate',
+      arms: 'Hero-First 3/4-right Seraph Solaria solar-phoenix halberd-glaive and sun heater-shield arms',
+      legs: 'Hero-First 3/4-right Seraph Solaria golden-feathered phoenix raptor legs and tail plumes',
+    },
+  },
+
+  // 32. Inquisitor Eklipsion (Himmlisch #8)
+  {
+    archetypeId: 'erzengelmonarch',
+    raceSlug: 'himmlisch',
+    archetypeName: 'Inquisitor Eklipsion',
+    namePrefix: 'Eklipsen',
+    nameNoun: 'Eklipsion',
+    race: RaceId.Himmlisch,
+    baseStars: 5,
+    stats: {
+      hp: 464,
+      atk: 74,
+      def: 47,
+      spd: 34,
+      critRate: 22,
+      headPower: 47,
+      armsPower: 55,
+    },
+    partNames: {
+      head: 'Gesichtslose Obsidian-Eklipsenmaske',
+      torso: 'Sonnenfinsternis-Inquisitionskürass',
+      arms: 'Goldene Richtaxt & Dekret-Rauchfass',
+      legs: 'Vierbeiniger Porzellan-Thronläufer',
+    },
+    skillHead: 'Blendung der Schwarzen Sonne',
+    headSummary: 'Goldener Lichtschlitz der Eklipsenmaske zerbricht feindliche Abwehr',
+    headExtra: { defBreakTurns: 2, dotDamage: 20, dotTurns: 2 },
+    passiveTorso: 'Gesetz der Sonnenfinsternis',
+    passiveSummary: 'Verbindet heilige Lichtbarriere mit unerbittlicher Vergeltung',
+    passiveType: 'radiant_ward',
+    passiveValue: 58,
+    skillArms: 'Dekret der Goldenen Richtaxt',
+    armsSummary: 'Weitreichender Stangenaxt-Hieb unter heiligem Weihrauch-Siegel',
+    armsExtra: { aoe: true, selfShield: 30 },
+    traitLegs: 'Vierbeiniger Sanktuariumsmarsch',
+    materialIdentity:
+      'awe-inspiring faceless Eclipse-Mask celestial inquisitor with obsidian-and-porcelain starlight-slit mask, golden solar-eclipse halo, black-and-white gold cuirass, golden judgment poleaxe, chained decree codex censer, and 4-legged porcelain throne-walker lower body',
+    visuals: {
+      head: 'Hero-First 3/4-right Inquisitor Eklipsion faceless obsidian-porcelain eclipse mask head',
+      torso: 'Hero-First 3/4-right Inquisitor Eklipsion white-porcelain, obsidian, and gold eclipse cuirass',
+      arms: 'Hero-First 3/4-right Inquisitor Eklipsion golden poleaxe and chained codex-censer arms',
+      legs: 'Hero-First 3/4-right Inquisitor Eklipsion 4-legged white-porcelain and gold throne-walker lower body',
+    },
+  },
+
+  // ==========================================================================
+  // VERBLEIBENDE FRAKTIONS-VORHUTEN (JE 1 AKTIVER HERO-FIRST HELD)
+  // ==========================================================================
 
   // 19. Marquis Malakor (Dämonisch #1)
   {
@@ -1109,7 +1751,7 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
 ];
 
 // ============================================================================
-// DERIVED HERO-FIRST CATALOG (22 HEROES = 88 PULLABLE PARTS) & FAST LOOKUP MAPS
+// DERIVED HERO-FIRST CATALOG (36 HEROES = 144 PULLABLE PARTS) & FAST LOOKUP MAPS
 // ============================================================================
 
 export const UR_CHARACTERS_BY_ID: ReadonlyMap<string, UrCharacterBlueprint> =
