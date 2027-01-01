@@ -446,7 +446,7 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
       head: 'Astrolabium-Chronistenhaupt',
       torso: 'Burgundersamt-Sternenkompassrobe',
       arms: 'Armillarsphären-Stab & Sternenlaterne',
-      legs: 'Wolkenkronen-Giraffenzentaurenleib',
+      legs: 'Sternenwächter-Giraffenläufe',
     },
     skillHead: 'Weitblick über den Wolken',
     headSummary: 'Liest die Sternenbahnen für Heilung und taktische Initiative',
@@ -460,12 +460,12 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     armsExtra: { aoe: true, selfHeal: 20 },
     traitLegs: 'Anmutiger Hochsteppenschritt',
     materialIdentity:
-      'wise reticulated giraffe sky-astronomer with spectacles, golden astrolabe crown, burgundy-and-brass scholar cuirass, armillary-sphere staff, star-globe lantern, and giraffe centaur body',
+      'wise upright bipedal giraffe sky-chronicler guardian with spectacles, golden astrolabe crown, burgundy-and-brass scholar cuirass, armillary-sphere staff, star-globe lantern, and armored digitigrade giraffe guardian legs',
     visuals: {
       head: 'Hero-First 3/4-right Sky-Chronicler Kibo spectacled astrolabe giraffe head',
       torso: 'Hero-First 3/4-right Sky-Chronicler Kibo burgundy-and-brass compass cuirass',
       arms: 'Hero-First 3/4-right Sky-Chronicler Kibo armillary staff and star-lantern arms',
-      legs: 'Hero-First 3/4-right Sky-Chronicler Kibo scroll-saddled giraffe centaur lower body',
+      legs: 'Hero-First 3/4-right Sky-Chronicler Kibo upright bipedal armored giraffe guardian legs',
     },
   },
 
@@ -810,7 +810,7 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
       head: 'Maulkorb-Serumwolfshaupt',
       torso: 'Rote-Phiolen-Zwangsbandagen',
       arms: 'Chirurgen-Schlachterglefe & Schlosskette',
-      legs: 'Vernähter Reißwolf-Zentaurenleib',
+      legs: 'Vernähte Lykantrophen-Pranken',
     },
     skillHead: 'Überdosierter Blutrauschbiss',
     headSummary: 'Rotes Kampfserum sprengt jede Zurückhaltung und zerreißt Deckung',
@@ -822,14 +822,14 @@ export const UR_CHARACTER_CATALOG: readonly UrCharacterBlueprint[] = [
     skillArms: 'Knochenglefen-Amputation',
     armsSummary: 'Weit ausgreifender Hieb der gezackten Chirurgen-Schlachterglefe',
     armsExtra: { aoe: true, dotDamage: 20, dotTurns: 2 },
-    traitLegs: 'Skalpellschweif-Hetzen',
+    traitLegs: 'Serumschweif-Hetzen',
     materialIdentity:
-      'unchained biopunk werewolf-centaur experiment with iron muzzle, red serum tubes, bandaged torso with three crimson dorsal vials, long jagged surgical butcher-glaive, padlock chain, and 4-legged stitched wolf body',
+      'unchained upright bipedal biopunk Frankenstein-lycanthrope with iron muzzle, red serum tubes, sleeveless strapped torso with crimson dorsal vials, surgical butcher-glaive, padlock chain, and armored digitigrade werewolf legs',
     visuals: {
       head: 'Hero-First 3/4-right Zerberus-Galle muzzled red-serum werewolf head',
       torso: 'Hero-First 3/4-right Zerberus-Galle sleeveless bandaged torso with crimson vials',
       arms: 'Hero-First 3/4-right Zerberus-Galle surgical butcher-glaive and padlock-chain arms',
-      legs: 'Hero-First 3/4-right Zerberus-Galle 4-legged stitched wolf centaur lower body',
+      legs: 'Hero-First 3/4-right Zerberus-Galle upright bipedal digitigrade werewolf legs',
     },
   },
 

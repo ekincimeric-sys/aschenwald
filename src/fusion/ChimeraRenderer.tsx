@@ -49,17 +49,25 @@ const LAYER_GPU_DEPTH_FILTERS: Record<Pure1to1DomLayer['id'], string> = {
 const LAYER_IDLE_CLASS: Record<Pure1to1DomLayer['id'], string> = {
   arm_back: 'ashfall-idle-arm-back',
   lower_body: '',
-  torso: 'ashfall-idle-torso',
-  head: 'ashfall-idle-head',
+  torso: '',
+  head: '',
   arm_front: 'ashfall-idle-arm-front',
 };
 
+const UPPER_LAYER_Z_INDEX: Record<Pure1to1DomLayer['id'], number> = {
+  lower_body: 1,
+  arm_back: 1,
+  torso: 3,
+  head: 4,
+  arm_front: 5,
+};
+
 /**
- * Pure HiDPI WebP Ashfall Hero Renderer (`ChimeraRenderer` Rig-v7):
- * - Stacks the 5 transparent 1024x1024 HiDPI WebP cutouts (`1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front`)
- *   directly as unadulterated `<img>` layers — ZERO Canvas-2D drawing!
- * - Subtle dark radial spotlight (`#1e232d` -> `#07080b`), CSS ground shadow oval, GPU `drop-shadow` + `brightness(0.88)`
- *   depth separation on `arm_back`, and calm socket-anchored CSS/GPU idle breathing (`3.8s` cycle).
+ * Pure HiDPI WebP Ashfall Hero Renderer (`ChimeraRenderer` Rig-v7.1):
+ * - Parent-child DOM hierarchy (`lower_body` stationary at 0px movement + unified `upperBodyGroup`
+ *   containing `arm_back -> torso -> head -> arm_front` pivoting at `waistSocket`, with 0px head
+ *   translation and +-0.75deg rotation-only shoulder swing — ZERO seam separation during breathing!).
+ * - Subtle dark radial spotlight (`#1e232d` -> `#07080b`), CSS ground shadow oval, and GPU depth filters.
  */
 export function ChimeraRenderer({
   partIds,
@@ -124,7 +132,12 @@ export function ChimeraRenderer({
       : null,
   };
 
-  const { layers: domLayers, groundShadow } = computePure1to1StagePresentation(sprites);
+  const {
+    lowerBodyLayer,
+    upperBodyLayers,
+    upperBodyOrigin,
+    groundShadow,
+  } = computePure1to1StagePresentation(sprites);
 
   const handleClick = useCallback(
     (e: MouseEvent<HTMLDivElement>) => {
@@ -174,7 +187,7 @@ export function ChimeraRenderer({
           : undefined
       }
     >
-      {/* Pure 1:1 HiDPI WebP Layer Stack + Ground Shadow (`1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front`) */}
+      {/* Rig-v7.1 Parent-Child Hierarchy: Stationary `lower_body` + unified `upperBodyGroup` */}
       <div
         className="pointer-events-none absolute inset-0"
         style={facing === 'left' ? { transform: 'scaleX(-1)' } : undefined}
@@ -194,31 +207,68 @@ export function ChimeraRenderer({
           />
         )}
 
-        {domLayers.map((layer, idx) => {
-          const idleCls = animated ? LAYER_IDLE_CLASS[layer.id] : '';
-          return (
-            <img
-              key={`${layer.id}-${layer.src}`}
-              src={layer.src}
-              alt=""
-              draggable={false}
-              decoding="async"
-              data-layer={layer.id}
-              className={idleCls || undefined}
-              style={{
-                position: 'absolute',
-                left: `${layer.leftPct.toFixed(3)}%`,
-                top: `${layer.topPct.toFixed(3)}%`,
-                width: `${layer.sizePct.toFixed(3)}%`,
-                height: `${layer.sizePct.toFixed(3)}%`,
-                maxWidth: 'none',
-                zIndex: idx + 1,
-                filter: LAYER_GPU_DEPTH_FILTERS[layer.id],
-                transformOrigin: `${layer.originXPct.toFixed(2)}% ${layer.originYPct.toFixed(2)}%`,
-              }}
-            />
-          );
-        })}
+        {/* (a) Stationary Lower Body (`legs`: 0px animation drift, firmly anchored on ground) */}
+        {lowerBodyLayer && (
+          <img
+            key={`${lowerBodyLayer.id}-${lowerBodyLayer.src}`}
+            src={lowerBodyLayer.src}
+            alt=""
+            draggable={false}
+            decoding="async"
+            data-layer="lower_body"
+            style={{
+              position: 'absolute',
+              left: `${lowerBodyLayer.leftPct.toFixed(3)}%`,
+              top: `${lowerBodyLayer.topPct.toFixed(3)}%`,
+              width: `${lowerBodyLayer.sizePct.toFixed(3)}%`,
+              height: `${lowerBodyLayer.sizePct.toFixed(3)}%`,
+              maxWidth: 'none',
+              zIndex: 1,
+              filter: LAYER_GPU_DEPTH_FILTERS.lower_body,
+              transformOrigin: `${lowerBodyLayer.originXPct.toFixed(2)}% ${lowerBodyLayer.originYPct.toFixed(2)}%`,
+            }}
+          />
+        )}
+
+        {/* (b) Unified `upperBodyGroup` (`arm_back`, `torso`, `head`, `arm_front`) pivoting at `waistSocket` */}
+        {upperBodyLayers.length > 0 && (
+          <div
+            data-testid="upper-body-group"
+            className={animated ? 'ashfall-idle-upper-body' : undefined}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 2,
+              transformOrigin: `${upperBodyOrigin.xPct.toFixed(2)}% ${upperBodyOrigin.yPct.toFixed(2)}%`,
+            }}
+          >
+            {upperBodyLayers.map((layer) => {
+              const idleCls = animated ? LAYER_IDLE_CLASS[layer.id] : '';
+              return (
+                <img
+                  key={`${layer.id}-${layer.src}`}
+                  src={layer.src}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  data-layer={layer.id}
+                  className={idleCls || undefined}
+                  style={{
+                    position: 'absolute',
+                    left: `${layer.leftPct.toFixed(3)}%`,
+                    top: `${layer.topPct.toFixed(3)}%`,
+                    width: `${layer.sizePct.toFixed(3)}%`,
+                    height: `${layer.sizePct.toFixed(3)}%`,
+                    maxWidth: 'none',
+                    zIndex: UPPER_LAYER_Z_INDEX[layer.id],
+                    filter: LAYER_GPU_DEPTH_FILTERS[layer.id],
+                    transformOrigin: `${layer.originXPct.toFixed(2)}% ${layer.originYPct.toFixed(2)}%`,
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Empty-slot text placeholders only when a slot is unequipped */}

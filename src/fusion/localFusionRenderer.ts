@@ -56,6 +56,7 @@ export interface LegRigConfig {
   hipSocketX: number;
   hipSocketY: number;
   cupOuterWidth: number;
+  naturalHipStageWidth?: number;
   legHeightBelowHip?: number;
   massMultiplier: number;
   stageScale: number;
@@ -75,6 +76,8 @@ export interface TorsoHeadMountSocket34 {
 export interface TorsoSocketConfig34 {
   stageScale: number;
   stageBox?: StageBoxRect;
+  anatomicalSpineH512?: number;
+  coreShoulderWidth512?: number;
   neckCollarSocket: { x: number; y: number; width?: number };
   headMountSocket?: TorsoHeadMountSocket34;
   frontShoulderSocket: { x: number; y: number; radius?: number };
@@ -86,6 +89,8 @@ export interface HeadSocketConfig34 {
   neckPlugX: number;
   neckPlugY: number;
   neckBaseWidth?: number;
+  skullCoreH512?: number;
+  skullCoreW512?: number;
   stageScale?: number;
   stageBox?: StageBoxRect;
   isFloating?: boolean;
@@ -137,6 +142,7 @@ interface ArchetypeSocketEntry34 {
     hipSocketX: number;
     hipSocketY: number;
     cupOuterWidth: number;
+    naturalHipStageWidth?: number;
     legHeightBelowHip?: number;
     massMultiplier: number;
     collarTaper?: number;
@@ -187,6 +193,7 @@ export function getMasterRigLegConfig(partId: string): LegRigConfig | undefined 
       hipSocketX: lb.hipSocketX,
       hipSocketY: lb.hipSocketY,
       cupOuterWidth: lb.cupOuterWidth,
+      naturalHipStageWidth: lb.naturalHipStageWidth,
       legHeightBelowHip: lb.legHeightBelowHip,
       massMultiplier: lb.massMultiplier,
       stageScale: computeCollarNormalizedLegScale(lb.cupOuterWidth, lb.massMultiplier),
@@ -201,6 +208,7 @@ export function getMasterRigLegConfig(partId: string): LegRigConfig | undefined 
     hipSocketX: 254,
     hipSocketY: 116,
     cupOuterWidth: 188,
+    naturalHipStageWidth: BASE_PELVIS_COLLAR_STAGE_WIDTH,
     massMultiplier: 1.0,
     stageScale: fallbackScale,
   };
@@ -249,7 +257,8 @@ export function computeLegRigPlacement(
 export function computeArmSocketPlacement34(
   partId: string,
   layer: 'arm_back' | 'arm_front',
-  shoulderReceiverOverride?: { x: number; y: number }
+  shoulderReceiverOverride?: { x: number; y: number },
+  upperBodyScale = 1.0
 ): StageBoxRect {
   const entry = getArchetypeSocketEntry34(partId);
   const armCfg = entry?.[layer];
@@ -260,10 +269,11 @@ export function computeArmSocketPlacement34(
       : rigSockets34Config.stageReceivers34.frontShoulder);
 
   if (armCfg) {
-    const dw = Math.round(FUSION_CANVAS_SIZE * armCfg.stageScale);
+    const s = armCfg.stageScale * upperBodyScale;
+    const dw = Math.round(FUSION_CANVAS_SIZE * s);
     const dh = dw;
-    const dx = Math.round(receiver.x - armCfg.shoulderSocketX * armCfg.stageScale);
-    const dy = Math.round(receiver.y - armCfg.shoulderSocketY * armCfg.stageScale);
+    const dx = Math.round(receiver.x - armCfg.shoulderSocketX * s);
+    const dy = Math.round(receiver.y - armCfg.shoulderSocketY * s);
     return { dx, dy, dw, dh };
   }
 
@@ -415,6 +425,8 @@ export async function preloadPartSprite(
         ? {
             stageScale: rawTorso.stageScale,
             stageBox: rawTorso.stageBox,
+            anatomicalSpineH512: rawTorso.anatomicalSpineH512,
+            coreShoulderWidth512: rawTorso.coreShoulderWidth512,
             neckCollarSocket: rawTorso.neckCollarSocket,
             headMountSocket: (
               rawTorso as { headMountSocket?: TorsoHeadMountSocket34 }
@@ -561,6 +573,14 @@ export interface Pure1to1GroundShadow {
   opacity: number;
 }
 
+export interface Pure1to1StagePresentation {
+  layers: Pure1to1DomLayer[];
+  lowerBodyLayer: Pure1to1DomLayer | null;
+  upperBodyLayers: Pure1to1DomLayer[];
+  upperBodyOrigin: { xPct: number; yPct: number };
+  groundShadow: Pure1to1GroundShadow | null;
+}
+
 interface ResolvedPureLayerPlacement {
   id: Pure1to1DomLayer['id'];
   src: string;
@@ -577,20 +597,63 @@ interface ResolvedPureStageAssembly {
   layers: ResolvedPureLayerPlacement[];
   autoFit: AutoFitTransform;
   isHovering: boolean;
+  waistWorld: { x: number; seatY: number; width: number };
+}
+
+/**
+ * Rig-v7.1 Hard 1:7.8 Head-to-Torso Proportion Clamp:
+ * Guarantees the anatomical skull/face core sits strictly within 38%..44.5% of pure torso spine height
+ * and <= 61% of pure torso shoulder width (excluding armor wings/smoke), eliminating all Bobbleheads!
+ */
+function computeClampedHeadScaleV71(
+  hCfg: HeadSocketConfig34,
+  tCfg?: TorsoSocketConfig34
+): number {
+  const rawScale = hCfg.stageScale ?? 0.285;
+  if (!tCfg) return rawScale;
+
+  const baseTs = tCfg.stageScale;
+  const spineH512 =
+    tCfg.anatomicalSpineH512 ??
+    Math.max(120, tCfg.waistPlug.seatY - tCfg.neckCollarSocket.y);
+  const coreShW512 = tCfg.coreShoulderWidth512 ?? 240;
+
+  const baseSpineH = Math.max(88, spineH512 * baseTs);
+  const baseCoreShW = Math.max(84, coreShW512 * baseTs);
+  const skullH = Math.max(85, hCfg.skullCoreH512 ?? 160);
+  const skullW = Math.max(80, hCfg.skullCoreW512 ?? 150);
+
+  const minHs = (0.38 * baseSpineH) / skullH;
+  const maxHsH = (0.445 * baseSpineH) / skullH;
+  const maxHsW = (0.61 * baseCoreShW) / skullW;
+  const maxHs = Math.max(minHs, Math.min(maxHsH, maxHsW));
+  return Math.max(minHs, Math.min(rawScale, maxHs));
+}
+
+/**
+ * Rig-v7.1 Harmonious Hip-Coupled upperBodyGroup Scale (`0.88x .. 1.15x`):
+ * Uniformly scales `torso + head + arm_front + arm_back` to match the equipped lower body's natural hip width!
+ */
+function computeHipCoupledUpperScaleV71(
+  tCfg?: TorsoSocketConfig34,
+  lCfg?: LegRigConfig
+): number {
+  if (!tCfg || !lCfg) return 1.0;
+  const baseTorsoWaistW = Math.max(52, tCfg.waistPlug.width * tCfg.stageScale);
+  const legNatHipW = lCfg.naturalHipStageWidth ?? BASE_PELVIS_COLLAR_STAGE_WIDTH;
+  const coupled = Math.pow(legNatHipW / baseTorsoWaistW, 0.65);
+  return Math.max(0.88, Math.min(1.15, coupled));
 }
 
 function resolvePure1to1StageAssembly(
   sprites: Record<BodyZoneId, LoadedPartSprite | null>
 ): ResolvedPureStageAssembly {
   const equippedTorsoCfg = sprites.torso?.torsoSocketConfig;
-  const legLocomotion = sprites.legs?.legRigConfig?.locomotion;
-  const isQuadOrWideLegs =
-    legLocomotion === 'quadruped_centaur_34' ||
-    legLocomotion === 'quadruped_centaur' ||
-    legLocomotion === 'arachnid_walker_34' ||
-    legLocomotion === 'arachnid_insect' ||
-    legLocomotion === 'tracked_crawler_34' ||
-    legLocomotion === 'tracked_mech';
+  const equippedLegCfg = sprites.legs?.legRigConfig;
+  const upperBodyScale = computeHipCoupledUpperScaleV71(
+    equippedTorsoCfg,
+    equippedLegCfg
+  );
 
   let torsoWorldBox: StageBoxRect | undefined;
   let headMountWorld = {
@@ -614,7 +677,7 @@ function resolvePure1to1StageAssembly(
   };
 
   if (equippedTorsoCfg) {
-    const ts = equippedTorsoCfg.stageScale;
+    const ts = equippedTorsoCfg.stageScale * upperBodyScale;
     const tDw = Math.round(FUSION_CANVAS_SIZE * ts);
     const tDx = Math.round(
       CANONICAL_COLLAR_STAGE_X - equippedTorsoCfg.neckCollarSocket.x * ts
@@ -679,11 +742,8 @@ function resolvePure1to1StageAssembly(
       typeof sprite.headSocketConfig.stageScale === 'number'
     ) {
       const hCfg = sprite.headSocketConfig;
-      // Core-skull scale: NEVER downscale on slender collars, and apply subtle heroic guard on wide quadrupeds!
-      let hs = hCfg.stageScale!;
-      if (isQuadOrWideLegs && equippedTorsoCfg && equippedTorsoCfg.stageScale < 0.45) {
-        hs *= 1.06;
-      }
+      const baseHs = computeClampedHeadScaleV71(hCfg, equippedTorsoCfg);
+      const hs = baseHs * upperBodyScale;
       const hDw = Math.round(FUSION_CANVAS_SIZE * hs);
       const targetNeckWy = sprite.isHeroFirstPure1to1
         ? headMountWorld.y
@@ -709,7 +769,8 @@ function resolvePure1to1StageAssembly(
       box = computeArmSocketPlacement34(
         sprite.partId,
         'arm_front',
-        equippedTorsoCfg ? frontShoulderWorld : undefined
+        equippedTorsoCfg ? frontShoulderWorld : undefined,
+        upperBodyScale
       );
       if (sprite.armFrontSocketConfig) {
         originXPct =
@@ -753,7 +814,8 @@ function resolvePure1to1StageAssembly(
       const bBox = computeArmSocketPlacement34(
         sprite.partId,
         'arm_back',
-        equippedTorsoCfg ? backShoulderWorld : undefined
+        equippedTorsoCfg ? backShoulderWorld : undefined,
+        upperBodyScale
       );
       const bOriginX = sprite.armBackSocketConfig
         ? (sprite.armBackSocketConfig.shoulderSocketX / FUSION_CANVAS_SIZE) * 100
@@ -775,17 +837,17 @@ function resolvePure1to1StageAssembly(
     }
   }
 
-  // Deterministic 5-layer 3/4-right order:
-  // `1_arm_back -> 2_lower_body -> 3_torso -> 4_head -> 5_arm_front`
+  // Deterministic Rig-v7.1 parent-child paint order:
+  // Stationary `lower_body` underneath unified `upperBodyGroup` (`arm_back` -> `torso` -> `head` -> `arm_front`)
   const ordered: ResolvedPureLayerPlacement[] = [];
-  if (backArmLayer) ordered.push(backArmLayer);
   if (byZone.legs) ordered.push(byZone.legs);
+  if (backArmLayer) ordered.push(backArmLayer);
   if (byZone.torso) ordered.push(byZone.torso);
   if (byZone.head) ordered.push(byZone.head);
   if (byZone.arms) ordered.push(byZone.arms);
 
   const isHovering = Boolean(sprites.legs?.legRigConfig?.isHovering);
-  const comboKey = `pure1to1_v7|${sprites.head?.partId ?? '-'}|${sprites.torso?.partId ?? '-'}|${sprites.arms?.partId ?? '-'}|${sprites.legs?.partId ?? '-'}`;
+  const comboKey = `pure1to1_v71|${sprites.head?.partId ?? '-'}|${sprites.torso?.partId ?? '-'}|${sprites.arms?.partId ?? '-'}|${sprites.legs?.partId ?? '-'}`;
   let autoFit = autoFitCache.get(comboKey);
   if (!autoFit) {
     if (ordered.length === 0) {
@@ -852,17 +914,19 @@ function resolvePure1to1StageAssembly(
     autoFitCache.set(comboKey, autoFit);
   }
 
-  return { layers: ordered, autoFit, isHovering };
+  return { layers: ordered, autoFit, isHovering, waistWorld };
 }
 
 /**
- * Computes pure 1:1 percentage coordinates, socket transform-origins, and ground-shadow
- * geometry for HiDPI WebP `<img>` DOM layer stacking + pure CSS/GPU depth & idle breathing.
+ * Computes pure 1:1 percentage coordinates, unified `upperBodyGroup` waist pivot,
+ * arm shoulder transform-origins, and ground-shadow geometry for Rig-v7.1 DOM rendering.
  */
 export function computePure1to1StagePresentation(
   sprites: Record<BodyZoneId, LoadedPartSprite | null>
-): { layers: Pure1to1DomLayer[]; groundShadow: Pure1to1GroundShadow | null } {
-  const { layers, autoFit, isHovering } = resolvePure1to1StageAssembly(sprites);
+): Pure1to1StagePresentation {
+  const { layers, autoFit, isHovering, waistWorld } =
+    resolvePure1to1StageAssembly(sprites);
+
   const domLayers = layers.map((p) => {
     const finalDx = p.dx * autoFit.scale + autoFit.offsetX;
     const finalDy = p.dy * autoFit.scale + autoFit.offsetY;
@@ -877,6 +941,17 @@ export function computePure1to1StagePresentation(
       originYPct: p.originYPct,
     };
   });
+
+  const lowerBodyLayer =
+    domLayers.find((l) => l.id === 'lower_body') ?? null;
+  const upperBodyLayers = domLayers.filter((l) => l.id !== 'lower_body');
+
+  const finalWaistX = waistWorld.x * autoFit.scale + autoFit.offsetX;
+  const finalWaistY = waistWorld.seatY * autoFit.scale + autoFit.offsetY;
+  const upperBodyOrigin = {
+    xPct: (finalWaistX / FUSION_CANVAS_SIZE) * 100,
+    yPct: (finalWaistY / FUSION_CANVAS_SIZE) * 100,
+  };
 
   let groundShadow: Pure1to1GroundShadow | null = null;
   if (
@@ -899,7 +974,13 @@ export function computePure1to1StagePresentation(
     };
   }
 
-  return { layers: domLayers, groundShadow };
+  return {
+    layers: domLayers,
+    lowerBodyLayer,
+    upperBodyLayers,
+    upperBodyOrigin,
+    groundShadow,
+  };
 }
 
 export function computePure1to1DomLayers(

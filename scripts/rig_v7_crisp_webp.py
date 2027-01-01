@@ -25,31 +25,33 @@ HIDPI_SPRITE_SIZE = 1024
 HIDPI_MAX_CONTENT = 952
 THUMB_SPRITE_SIZE = 160
 
-# Explicit anatomical skull-core scale calibration for heads with expansive manes, hats, halos, or mitres
-HEAD_CORE_SCALE_OVERRIDES: Dict[str, Tuple[float, Optional[float]]] = {
-    # (target_stage_scale, optional_neck_py_bottom_fraction_from_hy1)
-    "loewe": (0.458, 0.25),               # König Kavir (+31% over old 0.35; lower mane drapes over narrow collars!)
-    "elefant": (0.456, 0.24),             # Maharadscha Ganeshvara (wide elephant ears + trunk overhang!)
-    "nashorn": (0.434, 0.22),             # Kriegshäuptling Rokhar (long front horn overhang)
-    "fuchs": (0.426, 0.19),               # Meisterin Akiko (tall fox ears + shrine hairpins)
-    "schlange": (0.438, 0.18),            # Schamanin Naja-Kali (wide cobra hood tapering to golden torque)
-    "gorilla": (0.438, 0.23),             # Silberrücken Korgath (tall red feather crest + spiked collar)
-    "zebra": (0.428, 0.21),               # Sternenläuferin Zafira (upright braided mane)
-    "giraffe": (0.434, 0.19),             # Himmelswächterin Kibo (wide ears + astrolabe ossicones)
-    "alabastereinhorn": (0.442, 0.20),    # Astraea (wide golden sunburst halo + veil)
-    "tiefseeanglerfisch": (0.436, 0.20),  # Käpt'n Barnaby (wide tricorn hat + lure)
-    "scharlachmarquis": (0.434, 0.23),    # Marquis Malakor (wide curved horns + Venetian ruff)
-    "phylakteriumlich": (0.428, 0.24),    # Erz-Prälat Vesperon (tall mitre + hanging cross)
-    "wyverndrache": (0.432, 0.21),        # Großfürst Igniszar (tall dragon crown-horns + chin braid)
-    "gottesanbeterin": (0.424, 0.20),     # Kaiserin Vespira (wide antennae + dangling jade pins)
-    "seuchentanktraeger": (0.412, 0.20),  # Dr. Moros
-    "aetzgiftmutant": (0.405, 0.20),      # Bufonidas
-    "knochenklingensubjekt": (0.422, 0.19),  # Madame Vivisectra
-    "elektrohirnexperiment": (0.392, 0.18),  # Professor Cortex (glass diving-bell dome)
-    "saeurebluthybride": (0.412, 0.20),   # Schwester Seraphina (habit hood)
-    "fleischamalgam": (0.415, 0.19),      # Subjekt 09 Goliath-Naht
-    "vielaugenhomunkulus": (0.396, 0.18), # Okulus-Sieben (7-eyed brass astrolabe globe)
-    "stimmberserker": (0.425, 0.21),      # Zerberus-Galle (muzzled werewolf ruff)
+# Rig-v7.1 Heroic 1:7.5-1:8 Head-to-Body Scale Calibration (-27% to -36% vs Rig-v7!):
+# Every humanoid/beast skull/face core sits at ~39-44% of pure torso spine height and <= 58-62% of shoulder width,
+# while manes, crowns, horns, halos, and hats overhang naturally beyond the skull core.
+# Tuple: (base_stage_scale, neck_py_bottom_fraction_from_hy1, skull_core_h_fraction_of_hh, skull_core_w_fraction_of_hw)
+HEAD_CORE_SCALE_OVERRIDES: Dict[str, Tuple[float, float, float, float]] = {
+    "loewe": (0.346, 0.25, 0.40, 0.48),               # König Kavir (thick mane surrounds inner lion face)
+    "elefant": (0.334, 0.24, 0.30, 0.34),             # Maharadscha Ganeshvara (wide fanned ears + trunk + crown)
+    "nashorn": (0.304, 0.22, 0.38, 0.40),             # Kriegshäuptling Rokhar (long front rhino horn overhang)
+    "fuchs": (0.294, 0.19, 0.47, 0.48),               # Meisterin Akiko (tall fox ears + shrine hairpins)
+    "schlange": (0.298, 0.18, 0.34, 0.42),            # Schamanin Naja-Kali (wide cobra hood tapering to neck torque)
+    "gorilla": (0.302, 0.23, 0.36, 0.46),             # Silberrücken Korgath (tall red feather war-bonnet)
+    "zebra": (0.288, 0.21, 0.36, 0.40),               # Sternenläuferin Zafira (tall braided roached mane + muzzle)
+    "giraffe": (0.288, 0.18, 0.39, 0.44),             # Himmelswächterin Kibo v7.1 (wide ears + astrolabe ossicones)
+    "alabastereinhorn": (0.306, 0.20, 0.35, 0.42),    # Astraea (wide golden sunburst halo + veil)
+    "tiefseeanglerfisch": (0.304, 0.20, 0.42, 0.44),  # Käpt'n Barnaby (wide tricorn pirate hat + angler lure)
+    "scharlachmarquis": (0.294, 0.23, 0.42, 0.46),    # Marquis Malakor (wide curved ram horns + Venetian ruff)
+    "phylakteriumlich": (0.316, 0.23, 0.31, 0.64),    # Erz-Prälat Vesperon (tall Gothic mitre + narrow silver face)
+    "wyverndrache": (0.298, 0.21, 0.39, 0.50),        # Großfürst Igniszar (tall dragon crown-horns + chin braid)
+    "gottesanbeterin": (0.302, 0.20, 0.38, 0.45),     # Kaiserin Vespira (wide antennae + dangling jade pins)
+    "seuchentanktraeger": (0.272, 0.16, 0.43, 0.50),  # Dr. Moros v7.1 (tight collar, bald cranium + gas-mask snout)
+    "aetzgiftmutant": (0.284, 0.20, 0.54, 0.46),      # Bufonidas (broad amphibian head + right pipe overhang)
+    "knochenklingensubjekt": (0.262, 0.18, 0.47, 0.56),  # Madame Vivisectra (geisha hair bun + bone pins)
+    "elektrohirnexperiment": (0.256, 0.17, 0.48, 0.62),  # Professor Cortex (tall glass diving-bell dome)
+    "saeurebluthybride": (0.266, 0.19, 0.47, 0.58),   # Schwester Seraphina (nun wimple hood + gold mask)
+    "fleischamalgam": (0.266, 0.18, 0.54, 0.66),      # Subjekt 09 Goliath-Naht (bare stitched Frankenstein skull)
+    "vielaugenhomunkulus": (0.248, 0.16, 0.52, 0.58), # Okulus-Sieben (spherical 7-eyed brass diving helmet)
+    "stimmberserker": (0.292, 0.18, 0.45, 0.48),      # Zerberus-Galle v7.1 (compact muzzled werewolf head)
 }
 
 # Active Roster: 8 Biohack + 8 Natürlich + 6 Vanguard Heroes of Remaining Factions = 22 Heroes (88 Pullable Parts)
@@ -115,9 +117,9 @@ HERO_MANIFEST_V7: List[Dict[str, Any]] = [
         "heroName": "Himmelswächterin Kibo",
         "raceSlug": "natuerlich",
         "archetypeId": "giraffe",
-        "locomotion": "quadruped_centaur_34",
-        "massMultiplier": 1.38,
-        "sheet": os.path.join(ART_DIR, "hero34_natuerlich_giraffe_1798814120497.jpg"),
+        "locomotion": "biped_34",
+        "massMultiplier": 1.18,
+        "sheet": os.path.join(ART_DIR, "hero34_natuerlich_giraffe_v72_1798818459100.jpg"),
     },
     # --- FRAKTION 2/10 KOMPLETT: BIOHACK (8/8 HERO-FIRST HELDEN) ---
     {
@@ -126,7 +128,7 @@ HERO_MANIFEST_V7: List[Dict[str, Any]] = [
         "archetypeId": "seuchentanktraeger",
         "locomotion": "biped_34",
         "massMultiplier": 1.15,
-        "sheet": os.path.join(ART_DIR, "hero34_biohack_moros_v7_1798810920659.jpg"),
+        "sheet": os.path.join(ART_DIR, "hero34_biohack_moros_v71_1798817768632.jpg"),
     },
     {
         "heroName": "Bufonidas",
@@ -180,9 +182,9 @@ HERO_MANIFEST_V7: List[Dict[str, Any]] = [
         "heroName": "Zerberus-Galle",
         "raceSlug": "biohacked",
         "archetypeId": "stimmberserker",
-        "locomotion": "quadruped_centaur_34",
-        "massMultiplier": 1.36,
-        "sheet": os.path.join(ART_DIR, "hero34_biohack_zerberus_1798809054699.jpg"),
+        "locomotion": "biped_34",
+        "massMultiplier": 1.18,
+        "sheet": os.path.join(ART_DIR, "hero34_biohack_zerberus_v72_1798817851147.jpg"),
     },
     # --- VANGUARD HEROES OF REMAINING FACTIONS ---
     {
@@ -863,7 +865,7 @@ def compute_hero_sockets_v7(
         sh_xl = bulk_cx - 1.05 * r_chest
         sh_xr = bulk_cx + 0.95 * r_chest
 
-    front_sh_x = min(bulk_cx - 0.56 * r_chest, sh_xl + 50.0)
+    front_sh_x = min(bulk_cx - 0.50 * r_chest, sh_xl + 54.0)
     sh_col_tops = []
     for xx in range(max(0, int(round(front_sh_x - 16))), min(512, int(round(front_sh_x + 17)))):
         ys_sc = np.where(t_core[:, xx] > 0)[0]
@@ -895,10 +897,13 @@ def compute_hero_sockets_v7(
         waist_x = bulk_cx
         waist_w = 1.45 * r_chest
 
+    pure_spine_h512 = float(max(120.0, waist_seat_y - collar_y))
+    core_sh_w512 = float(np.clip(sh_xr - sh_xl, 1.75 * r_chest, 2.35 * r_chest))
+
     anat_spine_h = max(130.0, (waist_seat_y + 18.0) - collar_y)
     s_h = CANONICAL_TORSO_STAGE_H / anat_spine_h
     s_w = CANONICAL_TORSO_STAGE_W / max(110.0, 2.05 * r_chest)
-    torso_scale = float(np.clip(0.62 * s_h + 0.38 * s_w, 0.38, 0.62))
+    torso_scale = float(np.clip(0.62 * s_h + 0.38 * s_w, 0.38, 0.50))
 
     front_sh_y = min(bulk_cy - 0.22 * r_chest, sh_crest_y + 22.0 / torso_scale)
     back_sh_y = min(bulk_cy - 0.22 * r_chest, back_crest_y + 24.0 / torso_scale)
@@ -906,11 +911,14 @@ def compute_hero_sockets_v7(
     t_dw = round(512.0 * torso_scale)
     t_dx = round(CANONICAL_COLLAR_STAGE_X - collar_x * torso_scale)
     t_dy = round(CANONICAL_COLLAR_STAGE_Y - collar_y * torso_scale)
+    clamped_waist_w512 = float(np.clip(waist_w, 96.0, 230.0))
 
     torso_cfg = {
         "stageScale": round(torso_scale, 4),
         "stageBox": {"dx": t_dx, "dy": t_dy, "dw": t_dw, "dh": t_dw},
         "opaqueBounds512": bounds_512["torso"],
+        "anatomicalSpineH512": round(pure_spine_h512, 1),
+        "coreShoulderWidth512": round(core_sh_w512, 1),
         "neckCollarSocket": {"x": round(collar_x, 1), "y": round(collar_y, 1), "width": round(collar_w, 1)},
         "headMountSocket": {
             "x": round(collar_x, 1),
@@ -926,11 +934,11 @@ def compute_hero_sockets_v7(
             "x": round(waist_x, 1),
             "seatY": round(waist_seat_y, 1),
             "tipY": round(waist_tip_y, 1),
-            "width": round(np.clip(waist_w, 96.0, 230.0), 1),
+            "width": round(clamped_waist_w512, 1),
         },
     }
 
-    # --- 2) HEAD (`4_head`, Core-Skull Scaling `coreHeadScale`) ---
+    # --- 2) HEAD (`4_head`, Rig-v7.1 Heroic 1:7.8 Core-Skull Scaling & Torso Clamp Metrics) ---
     h_fg = (sprites_512["head"][:, :, 3] > 80).astype(np.uint8)
     hys, hxs = np.where(h_fg > 0)
     hy0, hy1 = int(hys.min()), int(hys.max())
@@ -943,30 +951,39 @@ def compute_hero_sockets_v7(
     hy_b, hx_b = np.unravel_index(int(np.argmax(h_dist)), h_dist.shape)
     d_ball = 2.0 * float(h_dist[hy_b, hx_b])
 
-    # Automatic ornament overhang compensation (horns, hats, halos, antennae, mitres, manes):
-    # When expansive ornaments push `max(hw, hh)` much wider/taller than `d_ball`, boost scale so the
-    # inner face/skull core stays heroically sized!
     ornament_ratio = max(hw, hh) / max(110.0, d_ball)
-    ornament_boost = float(np.clip(1.0 + 0.14 * (ornament_ratio - 1.50), 1.0, 1.24))
-    auto_core_scale = float(np.clip((86.0 / max(142.0, d_ball)) * ornament_boost, 0.39, 0.46))
+    ornament_boost = float(np.clip(1.0 + 0.12 * (ornament_ratio - 1.50), 1.0, 1.18))
+    auto_core_scale = float(np.clip((58.0 / max(155.0, d_ball)) * ornament_boost, 0.25, 0.32))
 
     override_entry = HEAD_CORE_SCALE_OVERRIDES.get(archetype_id)
     if override_entry is not None:
-        head_scale = override_entry[0]
-        neck_frac = override_entry[1] if override_entry[1] is not None else 0.20
+        head_scale, neck_frac, skull_h_frac, skull_w_frac = override_entry
     else:
         head_scale = auto_core_scale
-        neck_frac = 0.20
+        neck_frac = 0.19
+        skull_h_frac = float(np.clip((0.82 * d_ball) / hh, 0.33, 0.56))
+        skull_w_frac = float(np.clip((0.80 * d_ball) / hw, 0.36, 0.68))
 
-    y_neck_band = int(round(hy1 - max(0.16, neck_frac - 0.02) * hh))
-    n_xs = np.where(h_solid[min(511, max(0, y_neck_band))] > 0)[0]
-    if len(n_xs) >= 10:
-        raw_npx = 0.5 * float(n_xs.min() + n_xs.max())
-        neck_px = 0.62 * raw_npx + 0.38 * float(hx_b)
-        neck_bw = float(n_xs.max() - n_xs.min() + 1)
+    skull_core_h512 = float(max(95.0, hh * skull_h_frac))
+    skull_core_w512 = float(max(85.0, hw * skull_w_frac))
+
+    # Multi-row neck band scan (`neck_frac - 0.04 .. neck_frac + 0.04`) so lapel/cross clefts never shift `neckPlugX`!
+    band_mids: List[float] = []
+    band_ws: List[float] = []
+    for df in (-0.04, -0.02, 0.0, 0.02, 0.04):
+        yy_nb = min(511, max(0, int(round(hy1 - max(0.09, neck_frac + df) * hh))))
+        n_xs = np.where(h_solid[yy_nb] > 0)[0]
+        if len(n_xs) >= 10:
+            band_mids.append(0.5 * float(n_xs.min() + n_xs.max()))
+            band_ws.append(float(n_xs.max() - n_xs.min() + 1))
+
+    if band_mids:
+        raw_npx = float(np.median(band_mids))
+        neck_px = 0.58 * raw_npx + 0.42 * float(hx_b)
+        neck_bw = float(np.median(band_ws))
     else:
         neck_px = float(hx_b)
-        neck_bw = 115.0
+        neck_bw = 110.0
     neck_py = float(hy1 - neck_frac * hh)
 
     h_dw = round(512.0 * head_scale)
@@ -974,6 +991,8 @@ def compute_hero_sockets_v7(
         "neckPlugX": round(neck_px, 1),
         "neckPlugY": round(neck_py, 1),
         "neckBaseWidth": round(neck_bw, 1),
+        "skullCoreH512": round(skull_core_h512, 1),
+        "skullCoreW512": round(skull_core_w512, 1),
         "coreHeadScale": round(head_scale, 4),
         "stageScale": round(head_scale, 4),
         "opaqueBounds512": bounds_512["head"],
@@ -1003,9 +1022,6 @@ def compute_hero_sockets_v7(
         a_solid = flood_solid_mask_512(a_fg)
         a_dist = cv2.distanceTransform(a_solid, cv2.DIST_L2, 5)
 
-        # On `arm_front`, shoulder cap is in left `50%`; on `arm_back`, allow up to `62%` so arms whose
-        # elbow bends slightly left of the shoulder (`Vespira`, `Vivisectra`) STILL find the top shoulder cap
-        # while excluding far-right tall candles/chalices (`Malakor`, `Seraphina`)!
         x_lim_frac = 0.62 if layer == "arm_back" else 0.50
         left_lim = min(512, ax0 + min(265, max(115, int(round(x_lim_frac * aw)))))
         sh_zone_ys, _ = np.where(a_solid[:, ax0:left_lim] > 0)
@@ -1027,8 +1043,7 @@ def compute_hero_sockets_v7(
         s_arm = float(np.clip(24.5 / min(57.0, r_ball), 0.43, 0.54))
         arm_scales.append(s_arm)
 
-        # Anchor BOTH `arm_front` AND `arm_back` dead-center inside the upper shoulder sphere!
-        piv_x = float(bx) - (0.06 * r_ball if layer == "arm_back" else 0.05 * r_ball)
+        piv_x = float(bx) - (0.06 * r_ball if layer == "arm_back" else 0.04 * r_ball)
         piv_y = min(float(by), cap_top_y + 22.0 / s_arm)
         arm_pivots[layer] = (round(piv_x, 1), round(piv_y, 1))
 
@@ -1061,7 +1076,6 @@ def compute_hero_sockets_v7(
         l_core = l_solid
 
     if locomotion in ("quadruped_centaur_34", "quadruped_centaur"):
-        # Scan front chest/withers dome (`0.71*lw .. 0.96*lw`, cleanly past high saddle pommel arches like Ganeshvara!)
         x_apex_min = max(0, int(round(lx0 + 0.71 * lw)))
         x_apex_max = min(512, int(round(lx0 + 0.96 * lw)))
         dome_ys, dome_xs = np.where(l_core[:, x_apex_min:x_apex_max] > 0)
@@ -1145,16 +1159,19 @@ def compute_hero_sockets_v7(
         if locomotion in ("arachnid_walker_34", "arachnid_insect"):
             cup_w = float(np.clip(np.median(mound_ws) if mound_ws else 112.0, 92.0, 205.0))
             hip_depth = 40.0
-        elif locomotion == "biped_34" and len(mound_ws) >= 3 and (max(mound_ws) - mound_ws[0] >= 44.0):
-            # Tall hemispherical waist dome above the belt (Rokhar Rhino / Korgath Gorilla)
-            cup_w = float(np.clip(np.percentile(mound_ws, 85), 118.0, 178.0))
-            hip_depth = float(np.clip(0.46 * cup_w, 48.0, 84.0))
+        elif locomotion == "biped_34" and len(mound_ws) >= 3 and (max(mound_ws) - mound_ws[0] >= 20.0):
+            cup_w = float(np.clip(np.percentile(mound_ws, 85), 114.0, 178.0))
+            hip_depth = float(np.clip(0.46 * cup_w, 46.0, 84.0))
         else:
             cup_w = float(np.clip(np.median(mound_ws[:4]) if mound_ws else 132.0, 96.0, 205.0))
-            hip_depth = 28.0
+            hip_depth = 30.0
         hip_y = float(dome_top_y) + hip_depth
 
     leg_h_below_hip = float(max(90.0, float(ly1) - hip_y))
+    own_waist_stage_w = clamped_waist_w512 * torso_scale
+    mass_hip_w = BASE_PELVIS_COLLAR_STAGE_W * float(np.clip(mass_mult / 1.20, 0.86, 1.16))
+    natural_hip_stage_w = float(np.clip(0.50 * own_waist_stage_w + 0.50 * mass_hip_w, 66.0, 98.0))
+
     lb_cfg = {
         "locomotion": locomotion,
         "rimTopY": round(float(dome_top_y), 1),
@@ -1162,6 +1179,7 @@ def compute_hero_sockets_v7(
         "hipSocketX": round(hip_x, 1),
         "hipSocketY": round(hip_y, 1),
         "cupOuterWidth": round(cup_w, 1),
+        "naturalHipStageWidth": round(natural_hip_stage_w, 1),
         "legHeightBelowHip": round(leg_h_below_hip, 1),
         "massMultiplier": mass_mult,
         "collarTaper": 1.0,
@@ -1182,6 +1200,34 @@ def compute_hero_sockets_v7(
     }
 
 
+def compute_clamped_head_scale_v71(hc: Dict[str, Any], tc: Dict[str, Any], base_ts: float) -> float:
+    """
+    Rig-v7.1 Hard 1:7.8 Head-to-Torso Proportion Clamp:
+    Ensures the anatomical skull/face core sits strictly within 38%..44.5% of pure torso spine height
+    and <= 61% of pure torso shoulder width (without armor wings/smoke), regardless of mix!
+    """
+    base_spine_h = max(88.0, float(tc.get("anatomicalSpineH512", tc["waistPlug"]["seatY"] - tc["neckCollarSocket"]["y"])) * base_ts)
+    base_core_sh_w = max(84.0, float(tc.get("coreShoulderWidth512", 240.0)) * base_ts)
+    skull_h = max(85.0, float(hc.get("skullCoreH512", 160.0)))
+    skull_w = max(80.0, float(hc.get("skullCoreW512", 150.0)))
+
+    min_hs = (0.38 * base_spine_h) / skull_h
+    max_hs_h = (0.445 * base_spine_h) / skull_h
+    max_hs_w = (0.61 * base_core_sh_w) / skull_w
+    max_hs = max(min_hs, min(max_hs_h, max_hs_w))
+    return float(np.clip(float(hc["stageScale"]), min_hs, max_hs))
+
+
+def compute_hip_coupled_upper_scale_v71(tc: Dict[str, Any], lc: Dict[str, Any], base_ts: float) -> float:
+    """
+    Rig-v7.1 Harmonious Hip-Coupled upperBodyGroup Scale (0.88x .. 1.15x):
+    Scales torso + head + arm_front + arm_back uniformly to match the lower body's natural hip width!
+    """
+    base_torso_waist_w = max(52.0, float(tc["waistPlug"]["width"]) * base_ts)
+    leg_nat_hip_w = float(lc.get("naturalHipStageWidth", BASE_PELVIS_COLLAR_STAGE_W))
+    return float(np.clip((leg_nat_hip_w / base_torso_waist_w) ** 0.65, 0.88, 1.15))
+
+
 def compose_hidpi_1024_stage(
     active_map: Dict[str, Any],
     head_arch: str,
@@ -1192,7 +1238,7 @@ def compose_hidpi_1024_stage(
     with_spotlight: bool = True,
 ) -> Image.Image:
     """
-    Exact 1024x1024 HiDPI mirror of `ChimeraRenderer.tsx` (`2.0x` of the 512-unit stage!)
+    Exact 1024x1024 HiDPI mirror of `ChimeraRenderer.tsx` Rig-v7.1 (`2.0x` of the 512-unit stage!)
     for lossless PNG overview boards & 200%-zoom visual self-inspection!
     """
     STAGE = 1024
@@ -1214,7 +1260,12 @@ def compose_hidpi_1024_stage(
     im_af = load_webp(a_e["raceSlug"], "arm_front", arms_arch)
 
     tc = t_e["torso"]
-    ts = float(tc["stageScale"])
+    lc = l_e["lower_body"]
+    hc = h_e["head"]
+    base_ts = float(tc["stageScale"])
+    upper_scale = compute_hip_coupled_upper_scale_v71(tc, lc, base_ts)
+    ts = base_ts * upper_scale
+
     t_dw = round(512.0 * ts)
     t_dx = round(CANONICAL_COLLAR_STAGE_X - tc["neckCollarSocket"]["x"] * ts)
     t_dy = round(CANONICAL_COLLAR_STAGE_Y - tc["neckCollarSocket"]["y"] * ts)
@@ -1230,7 +1281,6 @@ def compose_hidpi_1024_stage(
     waist_ww = tc["waistPlug"]["width"] * ts
 
     # Leg placement (512 stage units)
-    lc = l_e["lower_body"]
     is_quad = lc["locomotion"] in (
         "quadruped_centaur_34",
         "quadruped_centaur",
@@ -1253,31 +1303,31 @@ def compose_hidpi_1024_stage(
     l_dx = round(waist_wx - lc["hipSocketX"] * l_scale)
     l_dy = round(waist_wy - lc["hipSocketY"] * l_scale)
 
-    # Head placement (Core-Skull Scale + slender-torso/wide-quadruped heroic floor!)
-    hc = h_e["head"]
-    hs = float(hc["stageScale"])
-    if is_quad and ts < 0.45:
-        hs = hs * 1.06
+    # Head placement (Rig-v7.1 1:7.8 Hard Torso Clamp * Hip-Coupled upperBodyScale!)
+    base_hs = compute_clamped_head_scale_v71(hc, tc, base_ts)
+    hs = base_hs * upper_scale
     h_dw = round(512.0 * hs)
     h_dx = round(collar_wx - hc["neckPlugX"] * hs)
     h_dy = round(collar_wy - hc["neckPlugY"] * hs)
 
-    # Arms placement
+    # Arms placement (uniformly coupled with upperBodyScale!)
     afc = a_e["arm_front"]
-    afs = float(afc["stageScale"])
+    afs = float(afc["stageScale"]) * upper_scale
     af_dw = round(512.0 * afs)
     af_dx = round(front_sh_wx - afc["shoulderSocketX"] * afs)
     af_dy = round(front_sh_wy - afc["shoulderSocketY"] * afs)
 
     abc = a_e["arm_back"]
-    abs_s = float(abc["stageScale"])
+    abs_s = float(abc["stageScale"]) * upper_scale
     ab_dw = round(512.0 * abs_s)
     ab_dx = round(back_sh_wx - abc["shoulderSocketX"] * abs_s)
     ab_dy = round(back_sh_wy - abc["shoulderSocketY"] * abs_s)
 
+    # Paint order mirrors `ChimeraRenderer.tsx` DOM hierarchy:
+    # stationary `lower_body` underneath `upperBodyGroup` (`arm_back` -> `torso` -> `head` -> `arm_front`)!
     layers = [
-        ("arm_back", im_ab, ab_dx, ab_dy, ab_dw, abc["opaqueBounds512"]),
         ("lower_body", im_lb, l_dx, l_dy, l_dw, lc["opaqueBounds512"]),
+        ("arm_back", im_ab, ab_dx, ab_dy, ab_dw, abc["opaqueBounds512"]),
         ("torso", im_to, t_dx, t_dy, t_dw, tc["opaqueBounds512"]),
         ("head", im_hd, h_dx, h_dy, h_dw, hc["opaqueBounds512"]),
         ("arm_front", im_af, af_dx, af_dy, af_dw, afc["opaqueBounds512"]),
@@ -1308,7 +1358,6 @@ def compose_hidpi_1024_stage(
     if min_t * fit_s + off_y < safe_t:
         off_y = safe_t - min_t * fit_s
 
-    # Background: subtle dark radial spotlight (`#1e232d` center -> `#07080b` edge) or pure `#07080b`
     if with_spotlight:
         yy, xx = np.mgrid[0:STAGE, 0:STAGE].astype(np.float32)
         rr = np.sqrt(((xx - STAGE * 0.50) / (STAGE * 0.56)) ** 2 + ((yy - STAGE * 0.48) / (STAGE * 0.54)) ** 2)
@@ -1321,7 +1370,6 @@ def compose_hidpi_1024_stage(
     else:
         stage = Image.new("RGBA", (STAGE, STAGE), (7, 8, 11, 255))
 
-    # Ground shadow oval under feet
     foot_cx = int(round((0.5 * (min_l + max_r) * fit_s + off_x) * U))
     foot_cy = int(round((max_b * fit_s + off_y) * U))
     foot_rx = int(round(max(85.0, 0.40 * uw * fit_s) * U))
@@ -1339,13 +1387,11 @@ def compose_hidpi_1024_stage(
         fdw = max(8, int(round(dw * fit_s * U)))
         part_im = im.resize((fdw, fdw), Image.LANCZOS)
 
-        # Subtle depth darkening (`brightness(0.88)`) on `arm_back`
         if lid == "arm_back":
             arr_p = np.array(part_im)
             arr_p[:, :, :3] = np.round(arr_p[:, :, :3].astype(np.float32) * 0.88).astype(np.uint8)
             part_im = Image.fromarray(arr_p, mode="RGBA")
 
-        # Subtle contact drop-shadow matching CSS `drop-shadow(0 4px 6px rgba(0,0,0,0.48))`
         p_alpha = np.array(part_im)[:, :, 3]
         sh_im = Image.fromarray(p_alpha, mode="L").filter(ImageFilter.GaussianBlur(radius=5))
         sh_rgba = np.zeros((fdw, fdw, 4), dtype=np.uint8)
@@ -1414,7 +1460,7 @@ def process_hero_entry_v7(
                 )
             sprites_1024[layer] = arr_clean
     else:
-        print(f"[RIG-V7 CRISP WEBP] Slicing {hero['heroName']} ({aid}) -> 1024x1024 WebP + 160x160 Thumb...")
+        print(f"[RIG-V7.1 CRISP WEBP] Slicing {hero['heroName']} ({aid}) -> 1024x1024 WebP + 160x160 Thumb...")
         sheet_im = Image.open(hero["sheet"]).convert("RGB")
         if sheet_im.size != (1872, 1248):
             sheet_im = sheet_im.resize((1872, 1248), Image.LANCZOS)
@@ -1436,7 +1482,7 @@ def process_hero_entry_v7(
     return cfg
 
 
-def main() -> None:
+def main(reslice_ids: Optional[set] = None) -> None:
     os.makedirs(PARTS_DIR, exist_ok=True)
     for old_png in glob.glob(os.path.join(PARTS_DIR, "*.png")):
         os.remove(old_png)
@@ -1449,48 +1495,49 @@ def main() -> None:
 
     for hero in HERO_MANIFEST_V7:
         aid = hero["archetypeId"]
-        active_map[aid] = process_hero_entry_v7(hero, session, parts_dir=PARTS_DIR, force_reslice=False)
+        must_reslice = bool(reslice_ids and aid in reslice_ids)
+        active_map[aid] = process_hero_entry_v7(hero, session, parts_dir=PARTS_DIR, force_reslice=must_reslice)
 
-    sockets_doc["version"] = "ashfall-34-5layer-v7-crisp-webp"
+    sockets_doc["version"] = "ashfall-34-5layer-v7.1-heroic-proportions"
     sockets_doc["active5LayerArchetypes"] = active_map
     with open(SOCKETS_PATH, "w", encoding="utf-8") as f:
         json.dump(sockets_doc, f, indent=2, ensure_ascii=False)
-    print(f"Updated {SOCKETS_PATH} with {len(active_map)} Rig-v7 HiDPI WebP heroes!")
+    print(f"Updated {SOCKETS_PATH} with {len(active_map)} Rig-v7.1 HiDPI WebP heroes!")
 
-    # 1. Pure-Black Audit Board (User Screenshots 1 & 2 + Edge/Hand/Shoulder Check)
-    audit_panels = [
-        ("FIX 1 (USER-SCREEN 1): Vesperon + Kavir + Barnaby-Arme + Barnaby", "phylakteriumlich", "loewe", "tiefseeanglerfisch", "tiefseeanglerfisch"),
-        ("FIX 2 (USER-SCREEN 2): Kavir-Kopf (+31%) + Vespira + Moros-Hand + Kavir", "loewe", "gottesanbeterin", "seuchentanktraeger", "loewe"),
-        ("FIX 3: Dr. Moros Rein (Rechter Handrücken + Winkel getrennt)", "seuchentanktraeger", "seuchentanktraeger", "seuchentanktraeger", "seuchentanktraeger"),
-        ("FIX 4: Käpt'n Barnaby Rein (Schulteranker + Harpune/Zange frei)", "tiefseeanglerfisch", "tiefseeanglerfisch", "tiefseeanglerfisch", "tiefseeanglerfisch"),
-        ("FIX 5: König Kavir Rein (Heroischer Löwenkopf + Mähne)", "loewe", "loewe", "loewe", "loewe"),
-        ("FIX 6: Kaiserin Vespira auf purem Schwarz (0px weißer Saum!)", "gottesanbeterin", "gottesanbeterin", "gottesanbeterin", "gottesanbeterin"),
-        ("FIX 7: Okulus-Sieben auf purem Schwarz (Schlüsselring & Tentakel)", "vielaugenhomunkulus", "vielaugenhomunkulus", "vielaugenhomunkulus", "vielaugenhomunkulus"),
-        ("FIX 8: Ganeshvara-Kopf auf Vespira-Rumpf + Zafira-Zebra (Schädelkern)", "elefant", "gottesanbeterin", "fuchs", "zebra"),
+    # 1. MANDATORY 200%-ZOOM HOTFIX PRÜFTAFEL (All user-requested problem mixes + rebuilt Kibo & Zerberus-Galle!)
+    hotfix_audit_panels = [
+        ("1. Moros-Kopf (eng!) + König Kavir Rumpf/Arme/Beine", "seuchentanktraeger", "loewe", "loewe", "loewe"),
+        ("2. Moros-Kopf + Kavir-Rumpf + Barnaby-Arme + Kavir-Beine", "seuchentanktraeger", "loewe", "tiefseeanglerfisch", "loewe"),
+        ("3. Vivisectra-Kopf + Vespira-Rumpf + Seraphina-Arme + Kavir-Beine", "knochenklingensubjekt", "gottesanbeterin", "saeurebluthybride", "loewe"),
+        ("4. Goliath-Kopf + Okulus-Rumpf + Zerberus-Arme + Okulus-Tentakel", "fleischamalgam", "vielaugenhomunkulus", "stimmberserker", "vielaugenhomunkulus"),
+        ("5. NEU: Himmelswächterin Kibo (Aufrechte 4-Slot-Stammeswächterin)", "giraffe", "giraffe", "giraffe", "giraffe"),
+        ("6. NEU: Zerberus-Galle (Aufrechter 4-Slot-Biohack-Lykantroph)", "stimmberserker", "stimmberserker", "stimmberserker", "stimmberserker"),
+        ("7. Okulus-Kopf + Seraphina-Rumpf + Moros-Arme + Vivisectra-Spinne", "vielaugenhomunkulus", "saeurebluthybride", "seuchentanktraeger", "knochenklingensubjekt"),
+        ("8. Kibo-Giraffe + Malakor-Rumpf + Akiko-Arme + Naja-Kali-Kobra", "giraffe", "scharlachmarquis", "fuchs", "schlange"),
     ]
     render_lossless_png_board(
         active_map,
-        "RIG-V7 ANATOMIE-, KOPFGRÖSSEN-, HAND- & CRISP-WEBP-AUDIT (AUF REINEM #07080B SCHWARZ OHNE SPOTLIGHT)",
-        audit_panels,
-        os.path.join(ART_DIR, "rig_v7_live_fixes_pureblack_audit.png"),
+        "RIG-V7.1 HOTFIX-PRÜFTAFEL (1:7,8 HEROISCHE KOPFGRÖSSE · HÜFT-KOPPLUNG 0.88-1.15x · MOROS ENG · KIBO & ZERBERUS NEU)",
+        hotfix_audit_panels,
+        os.path.join(ART_DIR, "rig_v71_hotfix_proportions_200zoom_audit.png"),
         cols=4,
-        cell=620,
-        with_spotlight=False,
+        cell=640,
+        with_spotlight=True,
     )
 
-    # 2. Fraktion BIOHACK Komplett (8 Reine Helden + 4 Extreme Quer-Mixe = 12 Panels Lossless PNG)
+    # 2. Refresh Fraktion BIOHACK Komplett (8 Reine Helden + 4 Extreme Quer-Mixe)
     render_lossless_png_board(
         active_map,
-        "FRAKTION 1/10 KOMPLETT · BIOHACK (8 REINE HELDEN + 4 EXTREME QUER-MIXE · 1024x1024 HIDPI WEBP + SPOTLIGHT)",
+        "FRAKTION 1/10 KOMPLETT · BIOHACK (RIG-V7.1 · 1:7,8 PROPORTIONEN & ZERBERUS-LYKANTROPH NEU)",
         [
-            ("1. DR. MOROS (Seuchen-Chirurg · Neue Hand)", "seuchentanktraeger", "seuchentanktraeger", "seuchentanktraeger", "seuchentanktraeger"),
+            ("1. DR. MOROS (Enger Halskragen · Dorsal-Hand)", "seuchentanktraeger", "seuchentanktraeger", "seuchentanktraeger", "seuchentanktraeger"),
             ("2. BUFONIDAS (Brodelkessel-Krötenfürst)", "aetzgiftmutant", "aetzgiftmutant", "aetzgiftmutant", "aetzgiftmutant"),
             ("3. MADAME VIVISECTRA (Seidennaht-Witwe)", "knochenklingensubjekt", "knochenklingensubjekt", "knochenklingensubjekt", "knochenklingensubjekt"),
             ("4. PROFESSOR CORTEX (Ätherkuppel-Homunkulus)", "elektrohirnexperiment", "elektrohirnexperiment", "elektrohirnexperiment", "elektrohirnexperiment"),
             ("5. SCHWESTER SERAPHINA (Bluttransfusion-Büßerin)", "saeurebluthybride", "saeurebluthybride", "saeurebluthybride", "saeurebluthybride"),
             ("6. SUBJEKT 09 GOLIATH-NAHT (Herzschlag-Koloss)", "fleischamalgam", "fleischamalgam", "fleischamalgam", "fleischamalgam"),
             ("7. OKULUS-SIEBEN (Vielaugen-Präparat)", "vielaugenhomunkulus", "vielaugenhomunkulus", "vielaugenhomunkulus", "vielaugenhomunkulus"),
-            ("8. ZERBERUS-GALLE (Reißwolf-Chimäre)", "stimmberserker", "stimmberserker", "stimmberserker", "stimmberserker"),
+            ("8. ZERBERUS-GALLE (Biohack-Lykantroph · 4-Slot Neu)", "stimmberserker", "stimmberserker", "stimmberserker", "stimmberserker"),
             ("MIX I: Cortex-Kuppel + Goliath-Herz + Vivisectra-Schere + Bufonidas-Kröte", "elektrohirnexperiment", "fleischamalgam", "knochenklingensubjekt", "aetzgiftmutant"),
             ("MIX II: Okulus-Sieben + Seraphina-Herz + Moros-Arme + Vivisectra-Spinne", "vielaugenhomunkulus", "saeurebluthybride", "seuchentanktraeger", "knochenklingensubjekt"),
             ("MIX III: Goliath-Kopf + Okulus-Kurator + Zerberus-Glefe + Okulus-Tentakel", "fleischamalgam", "vielaugenhomunkulus", "stimmberserker", "vielaugenhomunkulus"),
@@ -1502,20 +1549,20 @@ def main() -> None:
         with_spotlight=True,
     )
 
-    # 3. Fraktion NATÜRLICH Komplett (8 Reine Helden + 4 Extreme Quer-Mixe = 12 Panels Lossless PNG)
+    # 3. Refresh Fraktion NATÜRLICH Komplett (8 Reine Helden + 4 Extreme Quer-Mixe)
     render_lossless_png_board(
         active_map,
-        "FRAKTION 2/10 KOMPLETT · NATÜRLICH (8 REINE HELDEN + 4 EXTREME QUER-MIXE · 1024x1024 HIDPI WEBP + SPOTLIGHT)",
+        "FRAKTION 2/10 KOMPLETT · NATÜRLICH (RIG-V7.1 · 1:7,8 PROPORTIONEN & KIBO STAMMESWÄCHTERIN NEU)",
         [
-            ("1. KÖNIG KAVIR (Wüstenlöwen-Monarch · +31% Schädelkern)", "loewe", "loewe", "loewe", "loewe"),
+            ("1. KÖNIG KAVIR (Wüstenlöwen-Monarch)", "loewe", "loewe", "loewe", "loewe"),
             ("2. MAHARADSCHA GANESHVARA (Elfenbein-Orakelwächter)", "elefant", "elefant", "elefant", "elefant"),
             ("3. KRIEGSHÄUPTLING ROKHAR (Donnerhorn-Brecher)", "nashorn", "nashorn", "nashorn", "nashorn"),
             ("4. MEISTERIN AKIKO (Neunschwanz-Schreinwandlerin)", "fuchs", "fuchs", "fuchs", "fuchs"),
             ("5. SCHAMANIN NAJA-KALI (Smaragdkobra-Seherin)", "schlange", "schlange", "schlange", "schlange"),
             ("6. SILBERRÜCKEN KORGATH (Entfesselter Totembrecher)", "gorilla", "gorilla", "gorilla", "gorilla"),
             ("7. STERNENLÄUFERIN ZAFIRA (Savannen-Sturmlanze)", "zebra", "zebra", "zebra", "zebra"),
-            ("8. HIMMELSWÄCHTERIN KIBO (Wolkenkronen-Chronistin)", "giraffe", "giraffe", "giraffe", "giraffe"),
-            ("MIX I: Kavir-Kopf + Akiko-Haori + Ganeshvara-Speer + Giraffe-Zentaur", "loewe", "fuchs", "elefant", "giraffe"),
+            ("8. HIMMELSWÄCHTERIN KIBO (Stammeswächterin · 4-Slot Neu)", "giraffe", "giraffe", "giraffe", "giraffe"),
+            ("MIX I: Kavir-Kopf + Akiko-Haori + Ganeshvara-Speer + Kibo-Läufe", "loewe", "fuchs", "elefant", "giraffe"),
             ("MIX II: Ganeshvara-Kopf + Vespira-Korsett + Zafira-Lanze + Elefant", "elefant", "gottesanbeterin", "zebra", "elefant"),
             ("MIX III: Kibo-Giraffe + Rokhar-Panzer + Korgath-Säule + Kobra-Naga", "giraffe", "nashorn", "gorilla", "schlange"),
             ("MIX IV: Naja-Kali-Kobra + Malakor-Samt + Akiko-Laterne + Zebra-Zentaur", "schlange", "scharlachmarquis", "fuchs", "zebra"),
@@ -1528,4 +1575,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    force_set = set(sys.argv[1:]) if len(sys.argv) > 1 else None
+    main(reslice_ids=force_set)

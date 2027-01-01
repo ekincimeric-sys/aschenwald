@@ -1,6 +1,6 @@
 {
   "schema": "chimera_spielstand_slim_zip_v1",
-  "exportedAt": "2027-01-01T15:04:00.000Z",
+  "exportedAt": "2027-01-01T15:54:00.000Z",
   "totalCatalogParts": 88,
   "exportedPartPngCount": 88,
   "autoCutoutAppliedCount": 88,
@@ -364,7 +364,7 @@
     },
     "part_natuerlich_legs_giraffe": {
       "file": "parts/part_natuerlich_lower_body_giraffe.webp",
-      "partName": "Wolkenkronen-Giraffenzentaurenleib",
+      "partName": "Sternenwächter-Giraffenläufe",
       "archetypeName": "Himmelswächterin Kibo",
       "race": "Natürlich",
       "zone": "legs",
@@ -652,7 +652,7 @@
     },
     "part_biohacked_legs_stimmberserker": {
       "file": "parts/part_biohacked_lower_body_stimmberserker.webp",
-      "partName": "Vernähter Reißwolf-Zentaurenleib",
+      "partName": "Vernähte Lykantrophen-Pranken",
       "archetypeName": "Zerberus-Galle",
       "race": "Biohack",
       "zone": "legs",

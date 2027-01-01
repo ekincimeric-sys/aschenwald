@@ -92,8 +92,8 @@ export type RenderLayer5Id =
   | 'head'
   | 'arm_front';
 
-/** Version tag for Ashfall Hero-First Rig-v7 Crisp HiDPI WebP Catalog (1024x1024 WebP + 160x160 Thumbnails, 0 Canvas). */
-export const PART_SPRITE_ASSET_VERSION = 'ashfall-hero-first-rigv7-crisp-webp-22heroes-v2';
+/** Version tag for Ashfall Hero-First Rig-v7.1 Crisp HiDPI WebP Catalog (1:7.8 Heroic Proportions + upperBodyGroup). */
+export const PART_SPRITE_ASSET_VERSION = 'ashfall-hero-first-rigv71-proportions-v1';
 
 export const MASTER_RIG_V2_COMPLETE_ARCHETYPES: ReadonlySet<string> = new Set(
   Object.keys(rigSockets34Config.active5LayerArchetypes)

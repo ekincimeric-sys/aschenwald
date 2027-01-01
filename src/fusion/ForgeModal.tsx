@@ -1447,7 +1447,7 @@ export function KreaturenSchmiedeModal({
           >
             <span className="inline-flex items-center gap-1.5 border border-[#6ee7b7]/75 bg-[#0f261f] px-2.5 py-1 font-mono text-[10px] font-bold tracking-wide text-[#6ee7b7] shadow-sm">
               <Sparkles className="h-3 w-3 shrink-0 text-[#34d399]" />
-              <span>ALTAR · RIG-V7 HIDPI WEBP-EBENEN · 0 API-CALLS</span>
+              <span>ALTAR · RIG-V7.1 HIDPI WEBP-EBENEN · 0 API-CALLS</span>
             </span>
           </div>
 

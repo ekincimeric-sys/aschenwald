@@ -211,49 +211,41 @@
   animation: altarFlashPulse 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes ashfallIdleTorso {
+/* Rig-v7.1 Unified Parent-Child Idle Breathing (ZERO seam separation!):
+ * - `lower_body` stays 100% stationary on the ground (0px movement).
+ * - `upperBodyGroup` (`arm_back`, `torso`, `head`, `arm_front`) breathes as ONE rigid unit
+ *   pivoting at `waistSocket` (`translateY(-1.2px) scaleY(1.011)`), keeping >=18px waist overlap.
+ * - `head` & `torso` have 0px own translation; arms rotate max +-0.75deg around `shoulderSocket` with 0px translation!
+ */
+@keyframes ashfallIdleUpperBody {
   0%, 100% {
-    transform: translate3d(0, 0px, 0);
+    transform: translate3d(0, 0px, 0) scaleY(1);
   }
   50% {
-    transform: translate3d(0, -2.5px, 0);
-  }
-}
-
-@keyframes ashfallIdleHead {
-  0%, 100% {
-    transform: translate3d(0, 0px, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(0, -3px, 0) rotate(-0.65deg);
+    transform: translate3d(0, -1.2px, 0) scaleY(1.011);
   }
 }
 
 @keyframes ashfallIdleArmFront {
   0%, 100% {
-    transform: translate3d(0, 0px, 0) rotate(0deg);
+    transform: rotate(0deg);
   }
   50% {
-    transform: translate3d(0, -2.5px, 0) rotate(1.5deg);
+    transform: rotate(0.75deg);
   }
 }
 
 @keyframes ashfallIdleArmBack {
   0%, 100% {
-    transform: translate3d(0, 0px, 0) rotate(0deg);
+    transform: rotate(0deg);
   }
   50% {
-    transform: translate3d(0, -2.3px, 0) rotate(-1.35deg);
+    transform: rotate(-0.75deg);
   }
 }
 
-.ashfall-idle-torso {
-  animation: ashfallIdleTorso 3.8s ease-in-out infinite;
-  will-change: transform;
-}
-
-.ashfall-idle-head {
-  animation: ashfallIdleHead 3.8s ease-in-out infinite;
+.ashfall-idle-upper-body {
+  animation: ashfallIdleUpperBody 3.8s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -271,8 +263,7 @@
   .animate-rune-spin,
   .animate-rune-spin-reverse,
   .animate-breathe,
-  .ashfall-idle-torso,
-  .ashfall-idle-head,
+  .ashfall-idle-upper-body,
   .ashfall-idle-arm-front,
   .ashfall-idle-arm-back {
     animation: none;
