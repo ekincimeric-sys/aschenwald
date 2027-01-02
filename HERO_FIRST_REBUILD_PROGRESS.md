@@ -39,16 +39,16 @@ Pipeline pro Held:
 
 ---
 
-## Batch 3 — `Natürlich` (`natuerlich`, 8/8 Helden · 5× Finster/Wuchtig + 2× Edel/Anmutig + 1× Charmant · Alle 1:7,8 Zweibeiner/Naga!)
-- [ ] 17. `loewe` — **König Kavir** (Finster/Wuchtig · Stolzer, vernarbter 1:7,8-Wüstenlöwen-Kriegskönig in Sonnengold, Karmesinrot & Knochenplatte)
-- [ ] 18. `elefant` — **Kriegsherr Ganeshvara** (Finster/Wuchtig · Kolossaler zweibeiniger 1:7,8-Elfenbein-Belagerungskriegsherr in Gold, Karmesin & Jade)
-- [ ] 19. `nashorn` — **Sturmbrecher Rokhar** (Finster/Wuchtig · Schwer gepanzerter 1:7,8-Aschesteppen-Sturmbrecher in Eisen, Türkis & Bernstein-Glut)
-- [ ] 20. `gorilla` — **Häuptling Korgath** (Finster/Wuchtig · Aufrechter 1:7,8-Silberrücken-Kriegshäuptling mit Karmesin-Kriegsbemalung & Stahl-Knochen-Brechern)
-- [ ] 22. `giraffe` — **Wächterfürst Kibo** (Finster/Wuchtig · Ernster, hochgewachsener 1:7,8-Ödland-Wächterfürst in schwerer Stammes-Plattenrüstung)
-- [ ] 23. `fuchs` — **Meisterin Akiko** (Edel/Anmutig-Schön · Scharfsinnige, ernste 1:7,8-Fuchs-Schwertmeisterin in Karmesinrot & Gold mit kompaktem Schweif)
-- [ ] 24. `schlange` — **Priesterin Naja-Kali** (Edel/Mystisch-Ernst · Mystisch-ernste 1:7,8-Schlangen-Priesterin in Smaragd & Gold auf mittig gewundenem Naga-Leib)
-- [ ] 21. `zebra` — **Klingenmeister Zafiro** (1× Charmant/Witzig · Verschmitzter, draufgängerischer 1:7,8-Steppen-Klingenmeister mit charismatischem Grinsen & buntem Türkis-Gold-Stammesschmuck)
-- [ ] **Batch 3 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
+## Batch 3 — `Natürlich` (`natuerlich`, 8/8 Helden · Berserker, Steinfaust-Brawler, Shinobi, Naga, Draufgänger & Belagerer · 1:7,8!)
+- [x] 17. `loewe` — **König Kavir** (Finster/Wuchtig · Nacktbrüstiger 1:7,8-Wüstenlöwen-Kriegskönig mit Groß-Krummsäbel & lodernder Sonnenfeuer-Klaue)
+- [x] 18. `elefant` — **Kriegsherr Ganeshvara** (Finster/Wuchtig · Kolossaler zweibeiniger 1:7,8-Elfenbein-Belagerungskriegsherr in Kaiserjade, Gold & Karmesin)
+- [x] 19. `nashorn` — **Sturmbrecher Rokhar** (Finster/Wuchtig · Schwer gepanzerter 1:7,8-Aschesteppen-Sturmbrecher mit Bernsteinglut-Hammer & Türkisschild)
+- [x] 20. `gorilla` — **Totembrecher Korgath** (Finster/Wuchtig · Ungepanzerter blutbemalter 1:7,8-Silberrücken-Brawler mit angeketteten Basaltstein-Brecherfäusten)
+- [x] 22. `giraffe` — **Wächterfürst Kibo** (Ernst/Wuchtig · Aufrechter 1:7,8-Ödland-Wächterfürst in Türkis-Sonnengold-Lamellenpanzer)
+- [x] 23. `fuchs` — **Schattenklinge Akiko** (Düster-Anmutig · Schnelle 1:7,8-Shinobi-Kitsune-Assassinin in Mitternachts-Gi mit Doppel-Blutklingen)
+- [x] 24. `schlange` — **Priesterin Naja-Kali** (Mystisch-Ernst · 1:7,8-Schlangen-Hohepriesterin in Smaragd & Gold auf mittig gewundenem Naga-Leib)
+- [x] 21. `zebra` — **Klingenmeister Zafiro** (Charmant/Draufgängerisch · Verschmitzter 1:7,8-Steppen-Klingenmeister mit Türkisperlen-Irokese & Karmesinschärpe)
+- [x] **Batch 3 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
 
