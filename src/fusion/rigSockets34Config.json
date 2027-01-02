@@ -106,238 +106,238 @@
   "active5LayerArchetypes": {
     "loewe": {
       "raceSlug": "natuerlich",
-      "locomotion": "quadruped_centaur_34",
+      "locomotion": "biped_34",
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 268.4,
-        "neckPlugY": 346.0,
-        "neckBaseWidth": 258.0,
-        "skullCoreH512": 145.6,
-        "skullCoreW512": 149.8,
-        "coreHeadScale": 0.346,
-        "stageScale": 0.346,
+        "neckPlugX": 280.9,
+        "neckPlugY": 329.4,
+        "neckBaseWidth": 101.0,
+        "skullCoreH512": 127.4,
+        "skullCoreW512": 124.3,
+        "coreHeadScale": 0.32,
+        "stageScale": 0.32,
         "opaqueBounds512": {
-          "sx": 97,
-          "sy": 72,
-          "sw": 317,
-          "sh": 367
+          "sx": 146,
+          "sy": 134,
+          "sw": 219,
+          "sh": 243
         },
         "stageBox": {
-          "dx": 163,
-          "dy": 54,
-          "dw": 177,
-          "dh": 177
+          "dx": 166,
+          "dy": 69,
+          "dw": 164,
+          "dh": 164
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4165,
+        "stageScale": 0.4608,
         "stageBox": {
-          "dx": 140,
-          "dy": 151,
-          "dw": 213,
-          "dh": 213
+          "dx": 138,
+          "dy": 146,
+          "dw": 236,
+          "dh": 236
         },
         "opaqueBounds512": {
-          "sx": 79,
-          "sy": 18,
-          "sw": 354,
-          "sh": 476
+          "sx": 134,
+          "sy": 34,
+          "sw": 243,
+          "sh": 444
         },
-        "anatomicalSpineH512": 271.2,
-        "coreShoulderWidth512": 278.4,
+        "anatomicalSpineH512": 255.2,
+        "coreShoulderWidth512": 197.0,
         "neckCollarSocket": {
-          "x": 278.5,
-          "y": 55.5,
+          "x": 256.8,
+          "y": 61.0,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 278.5,
-          "y": 55.5,
-          "backRimY": 49.5,
-          "frontLipY": 63.5,
+          "x": 256.8,
+          "y": 61.0,
+          "backRimY": 55.0,
+          "frontLipY": 69.0,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 152.0,
-          "y": 111.8,
+          "x": 198.1,
+          "y": 96.7,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 396.0,
-          "y": 128.9
+          "x": 333.0,
+          "y": 118.6
         },
         "waistPlug": {
-          "x": 271.0,
-          "seatY": 326.7,
-          "tipY": 485.0,
-          "width": 180.0
+          "x": 251.1,
+          "seatY": 316.2,
+          "tipY": 463.0,
+          "width": 201.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 218.4,
-        "shoulderSocketY": 119.2,
-        "stageScale": 0.4128,
+        "shoulderSocketX": 275.0,
+        "shoulderSocketY": 191.2,
+        "stageScale": 0.4407,
         "opaqueBounds512": {
-          "sx": 147,
-          "sy": 66,
-          "sw": 217,
-          "sh": 379
+          "sx": 154,
+          "sy": 57,
+          "sw": 203,
+          "sh": 398
         }
       },
       "arm_front": {
-        "shoulderSocketX": 157.6,
-        "shoulderSocketY": 110.2,
-        "stageScale": 0.43,
+        "shoulderSocketX": 141.9,
+        "shoulderSocketY": 73.1,
+        "stageScale": 0.4591,
         "opaqueBounds512": {
-          "sx": 27,
-          "sy": 58,
-          "sw": 458,
-          "sh": 396
+          "sx": 20,
+          "sy": 26,
+          "sw": 472,
+          "sh": 460
         }
       },
       "lower_body": {
-        "locomotion": "quadruped_centaur_34",
-        "rimTopY": 144.0,
-        "bowlBottomY": 174.0,
-        "hipSocketX": 408.0,
-        "hipSocketY": 168.0,
-        "cupOuterWidth": 106.0,
-        "naturalHipStageWidth": 91.2,
-        "legHeightBelowHip": 221.0,
-        "massMultiplier": 1.38,
+        "locomotion": "biped_34",
+        "rimTopY": 65.0,
+        "bowlBottomY": 102.0,
+        "waistSocketX": 279.5,
+        "waistSocketY": 96.0,
+        "waistSocketWidth": 158.5,
+        "hipSocketX": 279.5,
+        "hipSocketY": 96.0,
+        "cupOuterWidth": 158.5,
+        "naturalHipStageWidth": 89.7,
+        "legHeightBelowHip": 363.0,
+        "massMultiplier": 1.22,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 143,
-          "sw": 476,
-          "sh": 246
-        },
-        "waistSocketX": 408.0,
-        "waistSocketY": 168.0,
-        "waistSocketWidth": 106.0
+          "sx": 83,
+          "sy": 64,
+          "sw": 346,
+          "sh": 395
+        }
       }
     },
     "elefant": {
       "raceSlug": "natuerlich",
-      "locomotion": "quadruped_centaur_34",
+      "locomotion": "biped_34",
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 291.5,
-        "neckPlugY": 377.7,
-        "neckBaseWidth": 216.0,
-        "skullCoreH512": 141.6,
-        "skullCoreW512": 155.0,
-        "coreHeadScale": 0.334,
-        "stageScale": 0.334,
+        "neckPlugX": 250.4,
+        "neckPlugY": 400.5,
+        "neckBaseWidth": 48.0,
+        "skullCoreH512": 175.6,
+        "skullCoreW512": 171.3,
+        "coreHeadScale": 0.2935,
+        "stageScale": 0.2935,
         "opaqueBounds512": {
-          "sx": 27,
+          "sx": 44,
           "sy": 18,
-          "sw": 458,
+          "sw": 423,
           "sh": 476
         },
         "stageBox": {
-          "dx": 159,
-          "dy": 48,
-          "dw": 171,
-          "dh": 171
+          "dx": 182,
+          "dy": 56,
+          "dw": 150,
+          "dh": 150
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4045,
+        "stageScale": 0.38,
         "stageBox": {
-          "dx": 147,
+          "dx": 156,
           "dy": 150,
-          "dw": 207,
-          "dh": 207
+          "dw": 195,
+          "dh": 195
         },
         "opaqueBounds512": {
-          "sx": 99,
-          "sy": 18,
-          "sw": 314,
-          "sh": 476
+          "sx": 71,
+          "sy": 20,
+          "sw": 370,
+          "sh": 472
         },
-        "anatomicalSpineH512": 269.3,
-        "coreShoulderWidth512": 271.0,
+        "anatomicalSpineH512": 275.0,
+        "coreShoulderWidth512": 320.0,
         "neckCollarSocket": {
-          "x": 269.0,
-          "y": 60.0,
+          "x": 263.1,
+          "y": 62.5,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 269.0,
-          "y": 60.0,
-          "backRimY": 54.0,
-          "frontLipY": 68.0,
+          "x": 263.1,
+          "y": 62.5,
+          "backRimY": 56.5,
+          "frontLipY": 70.5,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 170.0,
-          "y": 110.4,
+          "x": 173.2,
+          "y": 113.9,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 375.0,
-          "y": 132.3
+          "x": 395.0,
+          "y": 154.7
         },
         "waistPlug": {
-          "x": 259.7,
-          "seatY": 329.3,
-          "tipY": 491.0,
+          "x": 257.4,
+          "seatY": 337.5,
+          "tipY": 487.0,
           "width": 230.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 91.6,
-        "shoulderSocketY": 114.2,
-        "stageScale": 0.4658,
+        "shoulderSocketX": 280.9,
+        "shoulderSocketY": 138.2,
+        "stageScale": 0.4128,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 56,
-          "sw": 476,
-          "sh": 399
+          "sx": 121,
+          "sy": 18,
+          "sw": 269,
+          "sh": 476
         }
       },
       "arm_front": {
-        "shoulderSocketX": 134.1,
-        "shoulderSocketY": 157.4,
-        "stageScale": 0.4852,
+        "shoulderSocketX": 91.7,
+        "shoulderSocketY": 141.2,
+        "stageScale": 0.43,
         "opaqueBounds512": {
           "sx": 18,
-          "sy": 112,
+          "sy": 89,
           "sw": 476,
-          "sh": 287
+          "sh": 334
         }
       },
       "lower_body": {
-        "locomotion": "quadruped_centaur_34",
-        "rimTopY": 110.0,
-        "bowlBottomY": 144.0,
-        "hipSocketX": 379.0,
-        "hipSocketY": 138.0,
-        "cupOuterWidth": 112.0,
-        "naturalHipStageWidth": 96.3,
-        "legHeightBelowHip": 314.0,
-        "massMultiplier": 1.38,
+        "locomotion": "biped_34",
+        "rimTopY": 30.0,
+        "bowlBottomY": 67.0,
+        "waistSocketX": 252.0,
+        "waistSocketY": 61.0,
+        "waistSocketWidth": 198.0,
+        "hipSocketX": 252.0,
+        "hipSocketY": 61.0,
+        "cupOuterWidth": 198.0,
+        "naturalHipStageWidth": 88.5,
+        "legHeightBelowHip": 433.0,
+        "massMultiplier": 1.26,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 61,
-          "sw": 476,
-          "sh": 391
-        },
-        "waistSocketX": 379.0,
-        "waistSocketY": 138.0,
-        "waistSocketWidth": 112.0
+          "sx": 69,
+          "sy": 29,
+          "sw": 374,
+          "sh": 465
+        }
       }
     },
     "nashorn": {
@@ -346,116 +346,116 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 232.6,
-        "neckPlugY": 373.0,
-        "neckBaseWidth": 241.0,
-        "skullCoreH512": 158.8,
-        "skullCoreW512": 174.0,
-        "coreHeadScale": 0.304,
-        "stageScale": 0.304,
+        "neckPlugX": 230.4,
+        "neckPlugY": 358.7,
+        "neckBaseWidth": 304.0,
+        "skullCoreH512": 186.5,
+        "skullCoreW512": 203.3,
+        "coreHeadScale": 0.25,
+        "stageScale": 0.25,
         "opaqueBounds512": {
-          "sx": 37,
-          "sy": 44,
-          "sw": 437,
-          "sh": 424
+          "sx": 49,
+          "sy": 87,
+          "sw": 414,
+          "sh": 337
         },
         "stageBox": {
-          "dx": 185,
-          "dy": 61,
-          "dw": 156,
-          "dh": 156
+          "dx": 198,
+          "dy": 84,
+          "dw": 128,
+          "dh": 128
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.3971,
+        "stageScale": 0.38,
         "stageBox": {
-          "dx": 149,
+          "dx": 155,
           "dy": 151,
-          "dw": 203,
-          "dh": 203
+          "dw": 195,
+          "dh": 195
         },
         "opaqueBounds512": {
-          "sx": 100,
-          "sy": 18,
-          "sw": 312,
-          "sh": 476
+          "sx": 52,
+          "sy": 21,
+          "sw": 408,
+          "sh": 470
         },
-        "anatomicalSpineH512": 266.1,
-        "coreShoulderWidth512": 281.0,
+        "anatomicalSpineH512": 280.2,
+        "coreShoulderWidth512": 366.0,
         "neckCollarSocket": {
-          "x": 270.5,
-          "y": 58.5,
+          "x": 265.1,
+          "y": 59.9,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 270.5,
-          "y": 58.5,
-          "backRimY": 52.5,
-          "frontLipY": 66.5,
+          "x": 265.1,
+          "y": 59.9,
+          "backRimY": 53.9,
+          "frontLipY": 67.9,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 167.0,
-          "y": 102.4,
+          "x": 166.7,
+          "y": 109.9,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 382.0,
-          "y": 135.9
+          "x": 424.0,
+          "y": 165.7
         },
         "waistPlug": {
-          "x": 263.2,
-          "seatY": 324.7,
-          "tipY": 484.0,
-          "width": 224.0
+          "x": 249.9,
+          "seatY": 340.1,
+          "tipY": 477.0,
+          "width": 230.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 92.4,
-        "shoulderSocketY": 185.2,
+        "shoulderSocketX": 200.6,
+        "shoulderSocketY": 83.2,
         "stageScale": 0.4128,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 91,
-          "sw": 476,
-          "sh": 330
+          "sx": 99,
+          "sy": 18,
+          "sw": 314,
+          "sh": 476
         }
       },
       "arm_front": {
-        "shoulderSocketX": 144.6,
-        "shoulderSocketY": 145.2,
+        "shoulderSocketX": 251.0,
+        "shoulderSocketY": 71.2,
         "stageScale": 0.43,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 93,
-          "sw": 476,
-          "sh": 326
+          "sx": 89,
+          "sy": 18,
+          "sw": 334,
+          "sh": 476
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
-        "rimTopY": 54.0,
-        "bowlBottomY": 112.0,
-        "hipSocketX": 260.0,
-        "hipSocketY": 106.0,
-        "cupOuterWidth": 182.0,
-        "naturalHipStageWidth": 98.3,
-        "legHeightBelowHip": 388.0,
-        "massMultiplier": 1.18,
+        "rimTopY": 30.0,
+        "bowlBottomY": 67.0,
+        "waistSocketX": 247.5,
+        "waistSocketY": 61.0,
+        "waistSocketWidth": 198.0,
+        "hipSocketX": 247.5,
+        "hipSocketY": 61.0,
+        "cupOuterWidth": 198.0,
+        "naturalHipStageWidth": 88.2,
+        "legHeightBelowHip": 433.0,
+        "massMultiplier": 1.25,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 50,
-          "sw": 476,
-          "sh": 444
-        },
-        "waistSocketX": 260.0,
-        "waistSocketY": 106.0,
-        "waistSocketWidth": 182.0
+          "sx": 38,
+          "sy": 27,
+          "sw": 436,
+          "sh": 467
+        }
       }
     },
     "fuchs": {
@@ -464,116 +464,116 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 274.6,
-        "neckPlugY": 358.7,
-        "neckBaseWidth": 175.0,
-        "skullCoreH512": 156.5,
-        "skullCoreW512": 161.3,
-        "coreHeadScale": 0.294,
-        "stageScale": 0.294,
+        "neckPlugX": 270.7,
+        "neckPlugY": 313.9,
+        "neckBaseWidth": 67.0,
+        "skullCoreH512": 95.0,
+        "skullCoreW512": 91.8,
+        "coreHeadScale": 0.32,
+        "stageScale": 0.32,
         "opaqueBounds512": {
-          "sx": 88,
-          "sy": 89,
-          "sw": 336,
-          "sh": 334
+          "sx": 155,
+          "sy": 159,
+          "sw": 201,
+          "sh": 193
         },
         "stageBox": {
-          "dx": 175,
-          "dy": 69,
-          "dw": 151,
-          "dh": 151
+          "dx": 169,
+          "dy": 74,
+          "dw": 164,
+          "dh": 164
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4481,
+        "stageScale": 0.6264,
         "stageBox": {
-          "dx": 139,
-          "dy": 143,
-          "dw": 229,
-          "dh": 229
+          "dx": 96,
+          "dy": 99,
+          "dw": 321,
+          "dh": 321
         },
         "opaqueBounds512": {
-          "sx": 106,
-          "sy": 34,
-          "sw": 299,
-          "sh": 444
+          "sx": 157,
+          "sy": 91,
+          "sw": 198,
+          "sh": 330
         },
-        "anatomicalSpineH512": 255.0,
-        "coreShoulderWidth512": 237.0,
+        "anatomicalSpineH512": 186.9,
+        "coreShoulderWidth512": 147.0,
         "neckCollarSocket": {
-          "x": 261.8,
-          "y": 69.5,
-          "width": 130.0
+          "x": 255.4,
+          "y": 119.0,
+          "width": 102.0
         },
         "headMountSocket": {
-          "x": 261.8,
-          "y": 69.5,
-          "backRimY": 63.5,
-          "frontLipY": 77.5,
-          "holeWidth": 97.5,
-          "rimWidth": 130.0
+          "x": 255.4,
+          "y": 119.0,
+          "backRimY": 113.0,
+          "frontLipY": 127.0,
+          "holeWidth": 76.5,
+          "rimWidth": 102.0
         },
         "frontShoulderSocket": {
-          "x": 181.0,
-          "y": 121.1,
+          "x": 213.3,
+          "y": 144.1,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 352.0,
-          "y": 136.1
+          "x": 310.0,
+          "y": 162.8
         },
         "waistPlug": {
-          "x": 259.9,
-          "seatY": 324.5,
-          "tipY": 476.0,
-          "width": 189.0
+          "x": 254.8,
+          "seatY": 305.9,
+          "tipY": 418.0,
+          "width": 138.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 69.0,
-        "shoulderSocketY": 203.4,
-        "stageScale": 0.4982,
+        "shoulderSocketX": 278.0,
+        "shoulderSocketY": 225.7,
+        "stageScale": 0.5184,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 73,
-          "sw": 476,
-          "sh": 367
+          "sx": 113,
+          "sy": 138,
+          "sw": 286,
+          "sh": 236
         }
       },
       "arm_front": {
-        "shoulderSocketX": 169.5,
-        "shoulderSocketY": 151.7,
-        "stageScale": 0.5189,
+        "shoulderSocketX": 162.4,
+        "shoulderSocketY": 79.7,
+        "stageScale": 0.54,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 111,
-          "sw": 476,
-          "sh": 290
+          "sx": 44,
+          "sy": 38,
+          "sw": 423,
+          "sh": 436
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
-        "rimTopY": 110.0,
-        "bowlBottomY": 140.0,
-        "hipSocketX": 363.0,
-        "hipSocketY": 134.0,
-        "cupOuterWidth": 112.0,
-        "naturalHipStageWidth": 78.0,
-        "legHeightBelowHip": 310.0,
-        "massMultiplier": 1.24,
+        "rimTopY": 41.0,
+        "bowlBottomY": 78.0,
+        "waistSocketX": 301.0,
+        "waistSocketY": 72.0,
+        "waistSocketWidth": 121.5,
+        "hipSocketX": 301.0,
+        "hipSocketY": 72.0,
+        "cupOuterWidth": 121.5,
+        "naturalHipStageWidth": 82.1,
+        "legHeightBelowHip": 411.0,
+        "massMultiplier": 1.092,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 68,
-          "sw": 476,
-          "sh": 376
-        },
-        "waistSocketX": 363.0,
-        "waistSocketY": 134.0,
-        "waistSocketWidth": 112.0
+          "sx": 89,
+          "sy": 40,
+          "sw": 334,
+          "sh": 443
+        }
       }
     },
     "schlange": {
@@ -582,116 +582,116 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 268.7,
-        "neckPlugY": 401.6,
-        "neckBaseWidth": 153.0,
-        "skullCoreH512": 155.7,
-        "skullCoreW512": 161.7,
-        "coreHeadScale": 0.298,
-        "stageScale": 0.298,
+        "neckPlugX": 270.5,
+        "neckPlugY": 380.2,
+        "neckBaseWidth": 139.0,
+        "skullCoreH512": 198.8,
+        "skullCoreW512": 193.8,
+        "coreHeadScale": 0.25,
+        "stageScale": 0.25,
         "opaqueBounds512": {
-          "sx": 61,
-          "sy": 24,
-          "sw": 390,
-          "sh": 464
+          "sx": 111,
+          "sy": 52,
+          "sw": 290,
+          "sh": 408
         },
         "stageBox": {
-          "dx": 176,
-          "dy": 54,
-          "dw": 153,
-          "dh": 153
+          "dx": 188,
+          "dy": 79,
+          "dw": 128,
+          "dh": 128
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4278,
+        "stageScale": 0.5332,
         "stageBox": {
-          "dx": 131,
-          "dy": 138,
-          "dw": 219,
-          "dh": 219
+          "dx": 118,
+          "dy": 150,
+          "dw": 273,
+          "dh": 273
         },
         "opaqueBounds512": {
-          "sx": 84,
-          "sy": 25,
-          "sw": 344,
-          "sh": 461
+          "sx": 145,
+          "sy": 18,
+          "sw": 222,
+          "sh": 476
         },
-        "anatomicalSpineH512": 240.8,
-        "coreShoulderWidth512": 309.8,
+        "anatomicalSpineH512": 271.7,
+        "coreShoulderWidth512": 146.0,
         "neckCollarSocket": {
-          "x": 291.7,
-          "y": 85.3,
-          "width": 130.0
+          "x": 259.6,
+          "y": 45.0,
+          "width": 104.0
         },
         "headMountSocket": {
-          "x": 291.7,
-          "y": 85.3,
-          "backRimY": 79.3,
-          "frontLipY": 93.3,
-          "holeWidth": 97.5,
-          "rimWidth": 130.0
+          "x": 259.6,
+          "y": 45.0,
+          "backRimY": 39.0,
+          "frontLipY": 53.0,
+          "holeWidth": 78.0,
+          "rimWidth": 104.0
         },
         "frontShoulderSocket": {
-          "x": 153.0,
-          "y": 132.4,
+          "x": 217.5,
+          "y": 74.3,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 400.0,
-          "y": 145.6
+          "x": 311.0,
+          "y": 87.8
         },
         "waistPlug": {
-          "x": 286.4,
-          "seatY": 326.1,
-          "tipY": 482.0,
-          "width": 188.0
+          "x": 253.0,
+          "seatY": 316.7,
+          "tipY": 472.0,
+          "width": 150.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 71.8,
-        "shoulderSocketY": 132.1,
-        "stageScale": 0.4883,
+        "shoulderSocketX": 281.6,
+        "shoulderSocketY": 193.2,
+        "stageScale": 0.4783,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 81,
-          "sw": 476,
-          "sh": 350
+          "sx": 110,
+          "sy": 18,
+          "sw": 292,
+          "sh": 475
         }
       },
       "arm_front": {
-        "shoulderSocketX": 103.5,
-        "shoulderSocketY": 168.7,
-        "stageScale": 0.5086,
+        "shoulderSocketX": 154.4,
+        "shoulderSocketY": 199.7,
+        "stageScale": 0.4982,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 120,
-          "sw": 476,
-          "sh": 272
+          "sx": 100,
+          "sy": 18,
+          "sw": 312,
+          "sh": 476
         }
       },
       "lower_body": {
         "locomotion": "serpentine_naga_34",
-        "rimTopY": 72.0,
-        "bowlBottomY": 104.0,
-        "hipSocketX": 241.0,
-        "hipSocketY": 98.0,
-        "cupOuterWidth": 124.0,
-        "naturalHipStageWidth": 78.0,
-        "legHeightBelowHip": 352.0,
-        "massMultiplier": 1.26,
+        "rimTopY": 76.0,
+        "bowlBottomY": 105.0,
+        "waistSocketX": 270.0,
+        "waistSocketY": 99.0,
+        "waistSocketWidth": 131.5,
+        "hipSocketX": 270.0,
+        "hipSocketY": 99.0,
+        "cupOuterWidth": 131.5,
+        "naturalHipStageWidth": 83.4,
+        "legHeightBelowHip": 348.0,
+        "massMultiplier": 1.22,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
           "sx": 18,
-          "sy": 71,
+          "sy": 75,
           "sw": 476,
-          "sh": 379
-        },
-        "waistSocketX": 241.0,
-        "waistSocketY": 98.0,
-        "waistSocketWidth": 124.0
+          "sh": 372
+        }
       }
     },
     "gorilla": {
@@ -700,140 +700,140 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 283.0,
-        "neckPlugY": 373.8,
-        "neckBaseWidth": 246.0,
-        "skullCoreH512": 158.4,
-        "skullCoreW512": 172.5,
-        "coreHeadScale": 0.302,
-        "stageScale": 0.302,
+        "neckPlugX": 273.4,
+        "neckPlugY": 323.2,
+        "neckBaseWidth": 124.0,
+        "skullCoreH512": 114.4,
+        "skullCoreW512": 111.6,
+        "coreHeadScale": 0.32,
+        "stageScale": 0.32,
         "opaqueBounds512": {
-          "sx": 66,
-          "sy": 33,
-          "sw": 380,
-          "sh": 446
+          "sx": 165,
+          "sy": 145,
+          "sw": 182,
+          "sh": 222
         },
         "stageBox": {
-          "dx": 171,
-          "dy": 61,
-          "dw": 155,
-          "dh": 155
+          "dx": 168,
+          "dy": 71,
+          "dw": 164,
+          "dh": 164
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.3988,
+        "stageScale": 0.501,
         "stageBox": {
-          "dx": 152,
-          "dy": 152,
-          "dw": 204,
-          "dh": 204
+          "dx": 127,
+          "dy": 116,
+          "dw": 256,
+          "dh": 256
         },
         "opaqueBounds512": {
-          "sx": 106,
-          "sy": 18,
-          "sw": 300,
-          "sh": 476
+          "sx": 100,
+          "sy": 85,
+          "sw": 312,
+          "sh": 343
         },
-        "anatomicalSpineH512": 272.0,
-        "coreShoulderWidth512": 265.0,
+        "anatomicalSpineH512": 199.0,
+        "coreShoulderWidth512": 278.3,
         "neckCollarSocket": {
-          "x": 259.8,
-          "y": 55.6,
+          "x": 258.1,
+          "y": 115.5,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 259.8,
-          "y": 55.6,
-          "backRimY": 49.6,
-          "frontLipY": 63.6,
+          "x": 258.1,
+          "y": 115.5,
+          "backRimY": 109.5,
+          "frontLipY": 123.5,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 172.0,
-          "y": 109.2,
+          "x": 180.7,
+          "y": 160.9,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 371.0,
-          "y": 137.1
+          "x": 382.0,
+          "y": 191.3
         },
         "waistPlug": {
-          "x": 256.1,
-          "seatY": 327.6,
-          "tipY": 488.0,
-          "width": 219.0
+          "x": 257.4,
+          "seatY": 314.5,
+          "tipY": 424.0,
+          "width": 194.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 89.6,
-        "shoulderSocketY": 153.2,
-        "stageScale": 0.4128,
+        "shoulderSocketX": 196.5,
+        "shoulderSocketY": 101.2,
+        "stageScale": 0.4521,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 45,
-          "sw": 476,
-          "sh": 422
+          "sx": 140,
+          "sy": 48,
+          "sw": 232,
+          "sh": 416
         }
       },
       "arm_front": {
-        "shoulderSocketX": 140.1,
-        "shoulderSocketY": 97.2,
-        "stageScale": 0.43,
+        "shoulderSocketX": 252.0,
+        "shoulderSocketY": 72.4,
+        "stageScale": 0.4709,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 45,
-          "sw": 476,
-          "sh": 421
+          "sx": 108,
+          "sy": 18,
+          "sw": 296,
+          "sh": 476
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
-        "rimTopY": 82.0,
-        "bowlBottomY": 144.0,
-        "hipSocketX": 255.0,
-        "hipSocketY": 138.0,
-        "cupOuterWidth": 182.0,
-        "naturalHipStageWidth": 98.3,
-        "legHeightBelowHip": 322.0,
-        "massMultiplier": 1.18,
+        "rimTopY": 60.0,
+        "bowlBottomY": 97.0,
+        "waistSocketX": 253.5,
+        "waistSocketY": 91.0,
+        "waistSocketWidth": 186.5,
+        "hipSocketX": 253.5,
+        "hipSocketY": 91.0,
+        "cupOuterWidth": 186.5,
+        "naturalHipStageWidth": 96.5,
+        "legHeightBelowHip": 372.0,
+        "massMultiplier": 1.356,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 67,
-          "sw": 476,
-          "sh": 393
-        },
-        "waistSocketX": 255.0,
-        "waistSocketY": 138.0,
-        "waistSocketWidth": 182.0
+          "sx": 80,
+          "sy": 59,
+          "sw": 351,
+          "sh": 404
+        }
       }
     },
     "zebra": {
       "raceSlug": "natuerlich",
-      "locomotion": "quadruped_centaur_34",
+      "locomotion": "biped_34",
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 270.0,
-        "neckPlugY": 391.1,
-        "neckBaseWidth": 365.0,
-        "skullCoreH512": 167.8,
-        "skullCoreW512": 170.0,
+        "neckPlugX": 256.4,
+        "neckPlugY": 364.7,
+        "neckBaseWidth": 251.0,
+        "skullCoreH512": 169.4,
+        "skullCoreW512": 165.2,
         "coreHeadScale": 0.288,
         "stageScale": 0.288,
         "opaqueBounds512": {
-          "sx": 41,
-          "sy": 21,
-          "sw": 430,
-          "sh": 470
+          "sx": 91,
+          "sy": 77,
+          "sw": 330,
+          "sh": 358
         },
         "stageBox": {
-          "dx": 178,
-          "dy": 61,
+          "dx": 182,
+          "dy": 69,
           "dw": 147,
           "dh": 147
         },
@@ -841,93 +841,93 @@
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4254,
+        "stageScale": 0.3973,
         "stageBox": {
-          "dx": 142,
-          "dy": 148,
-          "dw": 218,
-          "dh": 218
+          "dx": 150,
+          "dy": 155,
+          "dw": 203,
+          "dh": 203
         },
         "opaqueBounds512": {
-          "sx": 110,
+          "sx": 114,
           "sy": 18,
-          "sw": 292,
+          "sw": 284,
           "sh": 476
         },
-        "anatomicalSpineH512": 268.7,
-        "coreShoulderWidth512": 253.0,
+        "anatomicalSpineH512": 280.6,
+        "coreShoulderWidth512": 257.0,
         "neckCollarSocket": {
-          "x": 268.6,
-          "y": 60.2,
+          "x": 267.4,
+          "y": 47.3,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 268.6,
-          "y": 60.2,
-          "backRimY": 54.2,
-          "frontLipY": 68.2,
+          "x": 267.4,
+          "y": 47.3,
+          "backRimY": 41.3,
+          "frontLipY": 55.3,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 177.0,
-          "y": 103.7,
+          "x": 191.9,
+          "y": 94.4,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 364.0,
-          "y": 127.4
+          "x": 369.0,
+          "y": 117.4
         },
         "waistPlug": {
-          "x": 261.8,
-          "seatY": 328.9,
-          "tipY": 491.0,
-          "width": 214.0
+          "x": 261.7,
+          "seatY": 328.0,
+          "tipY": 489.0,
+          "width": 219.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 107.8,
-        "shoulderSocketY": 104.4,
-        "stageScale": 0.4871,
+        "shoulderSocketX": 186.3,
+        "shoulderSocketY": 84.1,
+        "stageScale": 0.4644,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 20,
-          "sw": 476,
-          "sh": 472
+          "sx": 112,
+          "sy": 18,
+          "sw": 288,
+          "sh": 476
         }
       },
       "arm_front": {
-        "shoulderSocketX": 148.3,
-        "shoulderSocketY": 152.7,
-        "stageScale": 0.5074,
+        "shoulderSocketX": 152.8,
+        "shoulderSocketY": 68.7,
+        "stageScale": 0.4838,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 110,
-          "sw": 476,
-          "sh": 292
+          "sx": 24,
+          "sy": 18,
+          "sw": 464,
+          "sh": 476
         }
       },
       "lower_body": {
-        "locomotion": "quadruped_centaur_34",
-        "rimTopY": 96.0,
-        "bowlBottomY": 130.0,
-        "hipSocketX": 398.0,
-        "hipSocketY": 124.0,
-        "cupOuterWidth": 106.0,
-        "naturalHipStageWidth": 91.2,
-        "legHeightBelowHip": 321.0,
-        "massMultiplier": 1.36,
+        "locomotion": "biped_34",
+        "rimTopY": 29.0,
+        "bowlBottomY": 66.0,
+        "waistSocketX": 286.5,
+        "waistSocketY": 60.0,
+        "waistSocketWidth": 152.5,
+        "hipSocketX": 286.5,
+        "hipSocketY": 60.0,
+        "cupOuterWidth": 152.5,
+        "naturalHipStageWidth": 85.2,
+        "legHeightBelowHip": 434.0,
+        "massMultiplier": 1.17,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 67,
-          "sw": 476,
-          "sh": 378
-        },
-        "waistSocketX": 398.0,
-        "waistSocketY": 124.0,
-        "waistSocketWidth": 106.0
+          "sx": 92,
+          "sy": 28,
+          "sw": 328,
+          "sh": 466
+        }
       }
     },
     "giraffe": {
@@ -936,116 +936,116 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 258.5,
-        "neckPlugY": 386.6,
-        "neckBaseWidth": 278.0,
-        "skullCoreH512": 159.1,
-        "skullCoreW512": 151.8,
-        "coreHeadScale": 0.288,
-        "stageScale": 0.288,
+        "neckPlugX": 234.5,
+        "neckPlugY": 364.9,
+        "neckBaseWidth": 165.0,
+        "skullCoreH512": 120.7,
+        "skullCoreW512": 117.7,
+        "coreHeadScale": 0.32,
+        "stageScale": 0.32,
         "opaqueBounds512": {
-          "sx": 83,
-          "sy": 50,
-          "sw": 346,
-          "sh": 412
+          "sx": 109,
+          "sy": 77,
+          "sw": 294,
+          "sh": 358
         },
         "stageBox": {
-          "dx": 182,
-          "dy": 63,
-          "dw": 147,
-          "dh": 147
+          "dx": 181,
+          "dy": 57,
+          "dw": 164,
+          "dh": 164
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4573,
+        "stageScale": 0.3961,
         "stageBox": {
-          "dx": 136,
-          "dy": 144,
-          "dw": 234,
-          "dh": 234
+          "dx": 150,
+          "dy": 149,
+          "dw": 203,
+          "dh": 203
         },
         "opaqueBounds512": {
-          "sx": 114,
-          "sy": 18,
-          "sw": 283,
-          "sh": 476
+          "sx": 103,
+          "sy": 29,
+          "sw": 306,
+          "sh": 454
         },
-        "anatomicalSpineH512": 261.2,
-        "coreShoulderWidth512": 218.0,
+        "anatomicalSpineH512": 260.4,
+        "coreShoulderWidth512": 278.0,
         "neckCollarSocket": {
-          "x": 263.4,
-          "y": 66.1,
-          "width": 129.0
+          "x": 266.5,
+          "y": 64.0,
+          "width": 130.0
         },
         "headMountSocket": {
-          "x": 263.4,
-          "y": 66.1,
-          "backRimY": 60.1,
-          "frontLipY": 74.1,
-          "holeWidth": 96.8,
-          "rimWidth": 129.0
+          "x": 266.5,
+          "y": 64.0,
+          "backRimY": 58.0,
+          "frontLipY": 72.0,
+          "holeWidth": 97.5,
+          "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 193.0,
-          "y": 108.1,
+          "x": 183.4,
+          "y": 109.5,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 345.0,
-          "y": 128.0
+          "x": 382.0,
+          "y": 155.1
         },
         "waistPlug": {
-          "x": 258.0,
-          "seatY": 327.3,
-          "tipY": 489.0,
-          "width": 196.0
+          "x": 263.5,
+          "seatY": 324.4,
+          "tipY": 478.0,
+          "width": 230.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 100.3,
-        "shoulderSocketY": 113.2,
-        "stageScale": 0.4783,
+        "shoulderSocketX": 280.8,
+        "shoulderSocketY": 160.4,
+        "stageScale": 0.4907,
         "opaqueBounds512": {
-          "sx": 39,
-          "sy": 56,
-          "sw": 434,
-          "sh": 400
+          "sx": 133,
+          "sy": 18,
+          "sw": 246,
+          "sh": 476
         }
       },
       "arm_front": {
-        "shoulderSocketX": 157.4,
-        "shoulderSocketY": 128.7,
-        "stageScale": 0.4982,
+        "shoulderSocketX": 159.4,
+        "shoulderSocketY": 96.7,
+        "stageScale": 0.5112,
         "opaqueBounds512": {
           "sx": 18,
-          "sy": 87,
+          "sy": 55,
           "sw": 476,
-          "sh": 337
+          "sh": 402
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
-        "rimTopY": 46.0,
-        "bowlBottomY": 90.0,
-        "hipSocketX": 288.0,
-        "hipSocketY": 84.0,
-        "cupOuterWidth": 138.0,
-        "naturalHipStageWidth": 78.0,
-        "legHeightBelowHip": 410.0,
-        "massMultiplier": 1.18,
+        "rimTopY": 30.0,
+        "bowlBottomY": 67.0,
+        "waistSocketX": 256.5,
+        "waistSocketY": 61.0,
+        "waistSocketWidth": 165.5,
+        "hipSocketX": 256.5,
+        "hipSocketY": 61.0,
+        "cupOuterWidth": 165.5,
+        "naturalHipStageWidth": 88.3,
+        "legHeightBelowHip": 433.0,
+        "massMultiplier": 1.2,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 66,
-          "sy": 45,
-          "sw": 380,
-          "sh": 449
-        },
-        "waistSocketX": 288.0,
-        "waistSocketY": 84.0,
-        "waistSocketWidth": 138.0
+          "sx": 98,
+          "sy": 29,
+          "sw": 316,
+          "sh": 465
+        }
       }
     },
     "seuchentanktraeger": {
@@ -2234,114 +2234,114 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 262.8,
-        "neckPlugY": 369.7,
-        "neckBaseWidth": 424.0,
-        "skullCoreH512": 197.9,
-        "skullCoreW512": 193.0,
-        "coreHeadScale": 0.25,
-        "stageScale": 0.298,
+        "neckPlugX": 215.2,
+        "neckPlugY": 376.8,
+        "neckBaseWidth": 213.0,
+        "skullCoreH512": 194.4,
+        "skullCoreW512": 189.7,
+        "coreHeadScale": 0.2542,
+        "stageScale": 0.295,
         "opaqueBounds512": {
           "sx": 36,
-          "sy": 70,
+          "sy": 56,
           "sw": 439,
-          "sh": 372
+          "sh": 399
         },
         "stageBox": {
-          "dx": 190,
-          "dy": 82,
-          "dw": 128,
-          "dh": 128
+          "dx": 201,
+          "dy": 78,
+          "dw": 130,
+          "dh": 130
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.5321,
+        "stageScale": 0.5122,
         "stageBox": {
-          "dx": 125,
-          "dy": 119,
-          "dw": 272,
-          "dh": 272
+          "dx": 120,
+          "dy": 130,
+          "dw": 262,
+          "dh": 262
         },
         "opaqueBounds512": {
-          "sx": 106,
-          "sy": 58,
-          "sw": 300,
-          "sh": 396
+          "sx": 116,
+          "sy": 22,
+          "sw": 280,
+          "sh": 467
         },
-        "anatomicalSpineH512": 212.2,
-        "coreShoulderWidth512": 190.0,
+        "anatomicalSpineH512": 237.2,
+        "coreShoulderWidth512": 191.0,
         "neckCollarSocket": {
-          "x": 245.8,
-          "y": 104.0,
-          "width": 119.0
+          "x": 265.3,
+          "y": 85.5,
+          "width": 130.0
         },
         "headMountSocket": {
-          "x": 245.8,
-          "y": 104.0,
-          "backRimY": 98.0,
-          "frontLipY": 112.0,
-          "holeWidth": 89.2,
-          "rimWidth": 119.0
+          "x": 265.3,
+          "y": 85.5,
+          "backRimY": 79.5,
+          "frontLipY": 93.5,
+          "holeWidth": 97.5,
+          "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 195.2,
-          "y": 132.3,
+          "x": 207.7,
+          "y": 112.5,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 324.0,
-          "y": 162.7
+          "x": 336.0,
+          "y": 141.5
         },
         "waistPlug": {
-          "x": 249.4,
-          "seatY": 316.2,
-          "tipY": 450.0,
-          "width": 162.0
+          "x": 257.0,
+          "seatY": 322.7,
+          "tipY": 479.0,
+          "width": 180.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 148.0,
-        "shoulderSocketY": 224.0,
+        "shoulderSocketX": 173.5,
+        "shoulderSocketY": 95.7,
         "stageScale": 0.5184,
         "opaqueBounds512": {
-          "sx": 115,
-          "sy": 96,
-          "sw": 282,
-          "sh": 320
+          "sx": 125,
+          "sy": 50,
+          "sw": 262,
+          "sh": 412
         }
       },
       "arm_front": {
-        "shoulderSocketX": 208.0,
-        "shoulderSocketY": 92.0,
+        "shoulderSocketX": 174.9,
+        "shoulderSocketY": 75.7,
         "stageScale": 0.54,
         "opaqueBounds512": {
           "sx": 18,
-          "sy": 29,
+          "sy": 34,
           "sw": 476,
-          "sh": 454
+          "sh": 444
         }
       },
       "lower_body": {
         "locomotion": "hover_rings_smoke_34",
         "rimTopY": 30.0,
         "bowlBottomY": 59.0,
-        "waistSocketX": 305.0,
+        "waistSocketX": 331.0,
         "waistSocketY": 53.0,
-        "waistSocketWidth": 132.0,
-        "hipSocketX": 305.0,
+        "waistSocketWidth": 139.5,
+        "hipSocketX": 331.0,
         "hipSocketY": 53.0,
-        "cupOuterWidth": 132.0,
-        "naturalHipStageWidth": 82.3,
+        "cupOuterWidth": 139.5,
+        "naturalHipStageWidth": 87.7,
         "legHeightBelowHip": 441.0,
-        "massMultiplier": 1.1,
+        "massMultiplier": 1.168,
         "collarTaper": 1.0,
         "isHovering": true,
         "opaqueBounds512": {
-          "sx": 66,
+          "sx": 55,
           "sy": 29,
-          "sw": 380,
+          "sw": 401,
           "sh": 465
         }
       }
@@ -2352,22 +2352,22 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 262.2,
-        "neckPlugY": 342.6,
-        "neckBaseWidth": 173.0,
-        "skullCoreH512": 153.3,
-        "skullCoreW512": 149.6,
+        "neckPlugX": 274.4,
+        "neckPlugY": 347.8,
+        "neckBaseWidth": 127.0,
+        "skullCoreH512": 140.0,
+        "skullCoreW512": 145.4,
         "coreHeadScale": 0.32,
         "stageScale": 0.32,
         "opaqueBounds512": {
-          "sx": 56,
-          "sy": 114,
-          "sw": 399,
-          "sh": 284
+          "sx": 52,
+          "sy": 106,
+          "sw": 408,
+          "sh": 300
         },
         "stageBox": {
-          "dx": 172,
-          "dy": 64,
+          "dx": 168,
+          "dy": 63,
           "dw": 164,
           "dh": 164
         },
@@ -2375,91 +2375,91 @@
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4293,
+        "stageScale": 0.5015,
         "stageBox": {
-          "dx": 142,
-          "dy": 135,
-          "dw": 220,
-          "dh": 220
+          "dx": 122,
+          "dy": 116,
+          "dw": 257,
+          "dh": 257
         },
         "opaqueBounds512": {
-          "sx": 111,
-          "sy": 54,
-          "sw": 290,
-          "sh": 404
+          "sx": 112,
+          "sy": 83,
+          "sw": 288,
+          "sh": 346
         },
-        "anatomicalSpineH512": 233.9,
-        "coreShoulderWidth512": 260.0,
+        "anatomicalSpineH512": 198.7,
+        "coreShoulderWidth512": 265.0,
         "neckCollarSocket": {
-          "x": 265.6,
-          "y": 91.1,
+          "x": 268.0,
+          "y": 116.6,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 265.6,
-          "y": 91.1,
-          "backRimY": 85.1,
-          "frontLipY": 99.1,
+          "x": 268.0,
+          "y": 116.6,
+          "backRimY": 110.6,
+          "frontLipY": 124.6,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 184.4,
-          "y": 129.2,
+          "x": 192.6,
+          "y": 154.9,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 370.0,
-          "y": 171.9
+          "x": 377.0,
+          "y": 188.9
         },
         "waistPlug": {
-          "x": 258.8,
-          "seatY": 324.9,
-          "tipY": 454.0,
-          "width": 230.0
+          "x": 268.1,
+          "seatY": 315.4,
+          "tipY": 424.0,
+          "width": 207.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 192.1,
-        "shoulderSocketY": 83.9,
-        "stageScale": 0.504,
+        "shoulderSocketX": 289.9,
+        "shoulderSocketY": 134.2,
+        "stageScale": 0.4783,
         "opaqueBounds512": {
-          "sx": 126,
-          "sy": 18,
-          "sw": 259,
-          "sh": 476
+          "sx": 88,
+          "sy": 61,
+          "sw": 336,
+          "sh": 390
         }
       },
       "arm_front": {
-        "shoulderSocketX": 368.0,
-        "shoulderSocketY": 122.0,
-        "stageScale": 0.525,
+        "shoulderSocketX": 360.0,
+        "shoulderSocketY": 86.0,
+        "stageScale": 0.4982,
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 30,
-          "sw": 476,
-          "sh": 452
+          "sx": 52,
+          "sy": 18,
+          "sw": 408,
+          "sh": 476
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
         "rimTopY": 30.0,
         "bowlBottomY": 67.0,
-        "waistSocketX": 318.5,
+        "waistSocketX": 317.5,
         "waistSocketY": 61.0,
-        "waistSocketWidth": 156.5,
-        "hipSocketX": 318.5,
+        "waistSocketWidth": 126.5,
+        "hipSocketX": 317.5,
         "hipSocketY": 61.0,
-        "cupOuterWidth": 156.5,
-        "naturalHipStageWidth": 90.7,
+        "cupOuterWidth": 126.5,
+        "naturalHipStageWidth": 90.2,
         "legHeightBelowHip": 433.0,
-        "massMultiplier": 1.16,
+        "massMultiplier": 1.14,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 43,
+          "sx": 67,
           "sy": 29,
-          "sw": 425,
+          "sw": 378,
           "sh": 465
         }
       }
@@ -2942,22 +2942,22 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 247.4,
-        "neckPlugY": 358.4,
-        "neckBaseWidth": 103.0,
-        "skullCoreH512": 142.9,
-        "skullCoreW512": 139.4,
+        "neckPlugX": 256.0,
+        "neckPlugY": 305.0,
+        "neckBaseWidth": 24.0,
+        "skullCoreH512": 146.8,
+        "skullCoreW512": 129.7,
         "coreHeadScale": 0.32,
-        "stageScale": 0.32,
+        "stageScale": 0.315,
         "opaqueBounds512": {
-          "sx": 129,
-          "sy": 87,
-          "sw": 253,
-          "sh": 338
+          "sx": 144,
+          "sy": 32,
+          "sw": 224,
+          "sh": 448
         },
         "stageBox": {
-          "dx": 177,
-          "dy": 59,
+          "dx": 190,
+          "dy": 48,
           "dw": 164,
           "dh": 164
         },
@@ -2965,92 +2965,92 @@
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4822,
+        "stageScale": 0.5229,
         "stageBox": {
-          "dx": 133,
-          "dy": 146,
-          "dw": 247,
-          "dh": 247
+          "dx": 119,
+          "dy": 113,
+          "dw": 268,
+          "dh": 268
         },
         "opaqueBounds512": {
-          "sx": 122,
-          "sy": 19,
-          "sw": 268,
-          "sh": 474
+          "sx": 127,
+          "sy": 63,
+          "sw": 258,
+          "sh": 386
         },
-        "anatomicalSpineH512": 217.2,
-        "coreShoulderWidth512": 218.0,
+        "anatomicalSpineH512": 197.3,
+        "coreShoulderWidth512": 226.0,
         "neckCollarSocket": {
-          "x": 254.2,
-          "y": 57.4,
+          "x": 261.9,
+          "y": 116.6,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 254.2,
-          "y": 57.4,
-          "backRimY": 51.4,
-          "frontLipY": 65.4,
+          "x": 261.9,
+          "y": 116.6,
+          "backRimY": 110.6,
+          "frontLipY": 124.6,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 190.1,
-          "y": 96.6,
+          "x": 195.8,
+          "y": 142.7,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 340.0,
-          "y": 125.3
+          "x": 360.0,
+          "y": 148.9
         },
         "waistPlug": {
-          "x": 255.4,
-          "seatY": 274.5,
-          "tipY": 407.0,
-          "width": 170.0
+          "x": 240.9,
+          "seatY": 313.9,
+          "tipY": 444.0,
+          "width": 167.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 279.4,
-        "shoulderSocketY": 201.2,
-        "stageScale": 0.4783,
+        "shoulderSocketX": 83.0,
+        "shoulderSocketY": 304.0,
+        "stageScale": 0.5184,
         "opaqueBounds512": {
-          "sx": 137,
-          "sy": 18,
-          "sw": 238,
-          "sh": 476
+          "sx": 18,
+          "sy": 164,
+          "sw": 476,
+          "sh": 184
         }
       },
       "arm_front": {
-        "shoulderSocketX": 176.3,
-        "shoulderSocketY": 59.7,
-        "stageScale": 0.4982,
+        "shoulderSocketX": 412.0,
+        "shoulderSocketY": 152.0,
+        "stageScale": 0.54,
         "opaqueBounds512": {
-          "sx": 66,
-          "sy": 18,
-          "sw": 380,
-          "sh": 476
+          "sx": 61,
+          "sy": 83,
+          "sw": 389,
+          "sh": 346
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
-        "rimTopY": 30.0,
-        "bowlBottomY": 67.0,
-        "waistSocketX": 257.5,
-        "waistSocketY": 61.0,
-        "waistSocketWidth": 135.5,
-        "hipSocketX": 257.5,
-        "hipSocketY": 61.0,
-        "cupOuterWidth": 135.5,
-        "naturalHipStageWidth": 81.9,
-        "legHeightBelowHip": 433.0,
-        "massMultiplier": 1.15,
+        "rimTopY": 29.0,
+        "bowlBottomY": 66.0,
+        "waistSocketX": 241.5,
+        "waistSocketY": 60.0,
+        "waistSocketWidth": 110.0,
+        "hipSocketX": 241.5,
+        "hipSocketY": 60.0,
+        "cupOuterWidth": 110.0,
+        "naturalHipStageWidth": 80.6,
+        "legHeightBelowHip": 434.0,
+        "massMultiplier": 1.12,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 117,
-          "sy": 29,
-          "sw": 278,
-          "sh": 465
+          "sx": 35,
+          "sy": 28,
+          "sw": 442,
+          "sh": 466
         }
       }
     },
@@ -3296,22 +3296,22 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 282.0,
-        "neckPlugY": 375.5,
-        "neckBaseWidth": 123.0,
-        "skullCoreH512": 129.4,
-        "skullCoreW512": 135.4,
+        "neckPlugX": 271.1,
+        "neckPlugY": 379.0,
+        "neckBaseWidth": 141.0,
+        "skullCoreH512": 132.0,
+        "skullCoreW512": 121.0,
         "coreHeadScale": 0.32,
         "stageScale": 0.32,
         "opaqueBounds512": {
-          "sx": 65,
-          "sy": 57,
-          "sw": 382,
-          "sh": 398
+          "sx": 85,
+          "sy": 54,
+          "sw": 341,
+          "sh": 404
         },
         "stageBox": {
-          "dx": 166,
-          "dy": 54,
+          "dx": 169,
+          "dy": 53,
           "dw": 164,
           "dh": 164
         },
@@ -3319,92 +3319,92 @@
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4697,
+        "stageScale": 0.482,
         "stageBox": {
-          "dx": 132,
-          "dy": 124,
-          "dw": 241,
-          "dh": 241
+          "dx": 112,
+          "dy": 115,
+          "dw": 247,
+          "dh": 247
         },
         "opaqueBounds512": {
-          "sx": 122,
-          "sy": 72,
-          "sw": 268,
-          "sh": 368
+          "sx": 55,
+          "sy": 25,
+          "sw": 402,
+          "sh": 462
         },
-        "anatomicalSpineH512": 212.9,
-        "coreShoulderWidth512": 238.0,
+        "anatomicalSpineH512": 228.2,
+        "coreShoulderWidth512": 248.8,
         "neckCollarSocket": {
-          "x": 263.7,
-          "y": 106.6,
+          "x": 298.8,
+          "y": 122.0,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 263.7,
-          "y": 106.6,
-          "backRimY": 100.6,
-          "frontLipY": 114.6,
+          "x": 298.8,
+          "y": 122.0,
+          "backRimY": 116.0,
+          "frontLipY": 130.0,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 192.6,
-          "y": 150.8,
+          "x": 211.4,
+          "y": 164.6,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 360.0,
-          "y": 181.6
+          "x": 420.0,
+          "y": 184.8
         },
         "waistPlug": {
-          "x": 260.8,
-          "seatY": 319.4,
-          "tipY": 436.0,
-          "width": 224.0
+          "x": 292.0,
+          "seatY": 350.2,
+          "tipY": 482.0,
+          "width": 216.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 280.2,
-        "shoulderSocketY": 162.0,
-        "stageScale": 0.5125,
+        "shoulderSocketX": 224.0,
+        "shoulderSocketY": 248.0,
+        "stageScale": 0.4783,
         "opaqueBounds512": {
-          "sx": 136,
-          "sy": 18,
-          "sw": 240,
-          "sh": 476
+          "sx": 102,
+          "sy": 93,
+          "sw": 308,
+          "sh": 326
         }
       },
       "arm_front": {
-        "shoulderSocketX": 254.4,
-        "shoulderSocketY": 115.7,
-        "stageScale": 0.5339,
+        "shoulderSocketX": 221.6,
+        "shoulderSocketY": 139.7,
+        "stageScale": 0.4982,
         "opaqueBounds512": {
           "sx": 18,
-          "sy": 72,
+          "sy": 98,
           "sw": 476,
-          "sh": 368
+          "sh": 316
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
-        "rimTopY": 29.0,
-        "bowlBottomY": 66.0,
-        "waistSocketX": 259.5,
-        "waistSocketY": 60.0,
-        "waistSocketWidth": 147.0,
-        "hipSocketX": 259.5,
-        "hipSocketY": 60.0,
-        "cupOuterWidth": 147.0,
-        "naturalHipStageWidth": 94.6,
-        "legHeightBelowHip": 434.0,
-        "massMultiplier": 1.18,
+        "rimTopY": 30.0,
+        "bowlBottomY": 67.0,
+        "waistSocketX": 264.0,
+        "waistSocketY": 61.0,
+        "waistSocketWidth": 130.5,
+        "hipSocketX": 264.0,
+        "hipSocketY": 61.0,
+        "cupOuterWidth": 130.5,
+        "naturalHipStageWidth": 91.7,
+        "legHeightBelowHip": 433.0,
+        "massMultiplier": 1.113,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 124,
-          "sy": 28,
-          "sw": 264,
-          "sh": 466
+          "sx": 129,
+          "sy": 29,
+          "sw": 254,
+          "sh": 465
         }
       }
     },
@@ -3414,77 +3414,77 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 280.0,
-        "neckPlugY": 350.2,
-        "neckBaseWidth": 197.0,
-        "skullCoreH512": 170.2,
-        "skullCoreW512": 195.6,
-        "coreHeadScale": 0.25,
-        "stageScale": 0.272,
+        "neckPlugX": 269.4,
+        "neckPlugY": 319.1,
+        "neckBaseWidth": 144.0,
+        "skullCoreH512": 114.8,
+        "skullCoreW512": 128.0,
+        "coreHeadScale": 0.32,
+        "stageScale": 0.32,
         "opaqueBounds512": {
-          "sx": 108,
-          "sy": 102,
-          "sw": 296,
-          "sh": 308
+          "sx": 152,
+          "sy": 152,
+          "sw": 208,
+          "sh": 208
         },
         "stageBox": {
-          "dx": 186,
-          "dy": 86,
-          "dw": 128,
-          "dh": 128
+          "dx": 170,
+          "dy": 72,
+          "dw": 164,
+          "dh": 164
         },
         "isFloating": false,
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.4065,
+        "stageScale": 0.5268,
         "stageBox": {
-          "dx": 148,
-          "dy": 144,
-          "dw": 208,
-          "dh": 208
+          "dx": 115,
+          "dy": 114,
+          "dw": 270,
+          "dh": 270
         },
         "opaqueBounds512": {
-          "sx": 106,
-          "sy": 18,
-          "sw": 300,
-          "sh": 476
+          "sx": 139,
+          "sy": 84,
+          "sw": 234,
+          "sh": 344
         },
-        "anatomicalSpineH512": 254.7,
-        "coreShoulderWidth512": 264.0,
+        "anatomicalSpineH512": 193.8,
+        "coreShoulderWidth512": 217.0,
         "neckCollarSocket": {
-          "x": 265.7,
-          "y": 73.2,
+          "x": 267.8,
+          "y": 113.0,
           "width": 130.0
         },
         "headMountSocket": {
-          "x": 265.7,
-          "y": 73.2,
-          "backRimY": 67.2,
-          "frontLipY": 81.2,
+          "x": 267.8,
+          "y": 113.0,
+          "backRimY": 107.0,
+          "frontLipY": 121.0,
           "holeWidth": 97.5,
           "rimWidth": 130.0
         },
         "frontShoulderSocket": {
-          "x": 181.9,
-          "y": 111.3,
+          "x": 206.3,
+          "y": 138.8,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 369.0,
-          "y": 163.0
+          "x": 352.0,
+          "y": 175.5
         },
         "waistPlug": {
-          "x": 258.9,
-          "seatY": 328.0,
-          "tipY": 489.0,
-          "width": 219.0
+          "x": 264.8,
+          "seatY": 306.8,
+          "tipY": 423.0,
+          "width": 174.0
         }
       },
       "arm_back": {
         "shoulderSocketX": 198.0,
-        "shoulderSocketY": 148.0,
-        "stageScale": 0.4529,
+        "shoulderSocketY": 188.0,
+        "stageScale": 0.4541,
         "opaqueBounds512": {
           "sx": 179,
           "sy": 18,
@@ -3493,36 +3493,36 @@
         }
       },
       "arm_front": {
-        "shoulderSocketX": 246.3,
-        "shoulderSocketY": 71.2,
-        "stageScale": 0.4718,
+        "shoulderSocketX": 213.7,
+        "shoulderSocketY": 133.9,
+        "stageScale": 0.473,
         "opaqueBounds512": {
-          "sx": 133,
-          "sy": 18,
-          "sw": 246,
-          "sh": 476
+          "sx": 146,
+          "sy": 81,
+          "sw": 219,
+          "sh": 350
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
-        "rimTopY": 30.0,
-        "bowlBottomY": 67.0,
-        "waistSocketX": 261.0,
-        "waistSocketY": 61.0,
-        "waistSocketWidth": 170.0,
-        "hipSocketX": 261.0,
-        "hipSocketY": 61.0,
-        "cupOuterWidth": 170.0,
-        "naturalHipStageWidth": 85.4,
-        "legHeightBelowHip": 433.0,
-        "massMultiplier": 1.15,
+        "rimTopY": 55.0,
+        "bowlBottomY": 92.0,
+        "waistSocketX": 286.0,
+        "waistSocketY": 86.0,
+        "waistSocketWidth": 188.5,
+        "hipSocketX": 286.0,
+        "hipSocketY": 86.0,
+        "cupOuterWidth": 188.5,
+        "naturalHipStageWidth": 93.3,
+        "legHeightBelowHip": 382.0,
+        "massMultiplier": 1.16,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 101,
-          "sy": 29,
-          "sw": 310,
-          "sh": 465
+          "sx": 92,
+          "sy": 54,
+          "sw": 327,
+          "sh": 414
         }
       }
     },
@@ -3650,22 +3650,22 @@
       "isHeroFirstPure1to1": true,
       "spriteNativeSize": 1024,
       "head": {
-        "neckPlugX": 274.6,
-        "neckPlugY": 336.8,
-        "neckBaseWidth": 136.0,
-        "skullCoreH512": 111.7,
-        "skullCoreW512": 109.0,
+        "neckPlugX": 290.0,
+        "neckPlugY": 334.0,
+        "neckBaseWidth": 94.0,
+        "skullCoreH512": 137.9,
+        "skullCoreW512": 134.5,
         "coreHeadScale": 0.32,
-        "stageScale": 0.32,
+        "stageScale": 0.295,
         "opaqueBounds512": {
-          "sx": 160,
-          "sy": 122,
-          "sw": 191,
-          "sh": 267
+          "sx": 148,
+          "sy": 84,
+          "sw": 215,
+          "sh": 344
         },
         "stageBox": {
-          "dx": 168,
-          "dy": 66,
+          "dx": 165,
+          "dy": 58,
           "dw": 164,
           "dh": 164
         },
@@ -3673,91 +3673,91 @@
         "drapingFront": true
       },
       "torso": {
-        "stageScale": 0.675,
+        "stageScale": 0.485,
         "stageBox": {
-          "dx": 125,
-          "dy": 55,
-          "dw": 399,
-          "dh": 399
+          "dx": 82,
+          "dy": 81,
+          "dw": 310,
+          "dh": 310
         },
         "opaqueBounds512": {
-          "sx": 18,
-          "sy": 39,
-          "sw": 476,
-          "sh": 434
+          "sx": 36,
+          "sy": 49,
+          "sw": 439,
+          "sh": 413
         },
-        "anatomicalSpineH512": 174.0,
-        "coreShoulderWidth512": 152.0,
+        "anatomicalSpineH512": 228.0,
+        "coreShoulderWidth512": 170.0,
         "neckCollarSocket": {
-          "x": 316.0,
-          "y": 248.0,
-          "width": 64.0
+          "x": 296.0,
+          "y": 104.0,
+          "width": 74.0
         },
         "headMountSocket": {
-          "x": 316.0,
-          "y": 248.0,
-          "backRimY": 242.0,
-          "frontLipY": 256.0,
-          "holeWidth": 52.0,
-          "rimWidth": 64.0
+          "x": 296.0,
+          "y": 104.0,
+          "backRimY": 98.0,
+          "frontLipY": 112.0,
+          "holeWidth": 58.0,
+          "rimWidth": 74.0
         },
         "frontShoulderSocket": {
-          "x": 272.0,
-          "y": 286.0,
+          "x": 236.0,
+          "y": 158.0,
           "radius": 34.0
         },
         "backShoulderSocket": {
-          "x": 378.0,
-          "y": 282.0
+          "x": 362.0,
+          "y": 154.0
         },
         "waistPlug": {
-          "x": 328.0,
-          "seatY": 422.0,
-          "width": 138.0
+          "x": 310.0,
+          "seatY": 332.0,
+          "width": 148.0
         }
       },
       "arm_back": {
-        "shoulderSocketX": 281.5,
-        "shoulderSocketY": 186.2,
-        "stageScale": 0.4783,
+        "shoulderSocketX": 136.0,
+        "shoulderSocketY": 332.0,
+        "stageScale": 0.4827,
         "opaqueBounds512": {
-          "sx": 128,
-          "sy": 18,
-          "sw": 256,
-          "sh": 476
+          "sx": 87,
+          "sy": 23,
+          "sw": 338,
+          "sh": 466
         }
       },
       "arm_front": {
-        "shoulderSocketX": 175.5,
-        "shoulderSocketY": 59.7,
-        "stageScale": 0.4982,
+        "shoulderSocketX": 188.5,
+        "shoulderSocketY": 156.7,
+        "stageScale": 0.5029,
         "opaqueBounds512": {
-          "sx": 67,
-          "sy": 18,
-          "sw": 378,
-          "sh": 476
+          "sx": 18,
+          "sy": 116,
+          "sw": 476,
+          "sh": 280
         }
       },
       "lower_body": {
         "locomotion": "biped_34",
-        "rimTopY": 30.0,
-        "bowlBottomY": 67.0,
-        "waistSocketX": 264.0,
-        "waistSocketY": 61.0,
-        "waistSocketWidth": 122.0,
-        "hipSocketX": 264.0,
-        "hipSocketY": 61.0,
-        "cupOuterWidth": 122.0,
-        "naturalHipStageWidth": 78.0,
-        "legHeightBelowHip": 433.0,
-        "massMultiplier": 1.04,
+        "rimTopY": 29.0,
+        "bowlBottomY": 66.0,
+        "waistSocketX": 292.5,
+        "waistSocketY": 60.0,
+        "waistSocketWidth": 144.0,
+        "hipSocketX": 292.5,
+        "hipSocketY": 60.0,
+        "cupOuterWidth": 144.0,
+        "naturalHipStageWidth": 87.6,
+        "legHeightBelowHip": 434.0,
+        "massMultiplier": 1.15,
         "collarTaper": 1.0,
         "isHovering": false,
         "opaqueBounds512": {
-          "sx": 131,
-          "sy": 29,
-          "sw": 250,
-          "sh": 465
+          "sx": 85,
+          "sy": 28,
+          "sw": 342,
+          "sh": 466
         }
       }
     },
@@ -4352,5 +4352,5 @@
       }
     }
   },
-  "version": "ashfall-rig-v7.1-hero-first-b2"
+  "version": "ashfall-rig-v7.1-hero-first-b1b2-variety"
 }
