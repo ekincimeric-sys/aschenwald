@@ -1,67 +1,73 @@
-# HERO-FIRST REBUILD PROGRESS — ASHFALL: FALLEN SANCTUM (36/36 ALTAR-HELDEN)
+# HERO-FIRST REBUILD PROGRESS — ASHFALL: FALLEN SANCTUM (36/36 ALTAR-HELDEN · 100 % ASHFALL-TUSCHESTIL · 1:7,8 · STRENGE QUOTEN)
 
 Pipeline pro Held:
-- **Stufe A**: Ganzkörper-Master-Held via **Nano Banana** (`generate_image`) → `public/assets/master_heroes/master_{archetypeId}.webp`
+- **Stufe A**: Ganzkörper-Master-Held via **Nano Banana** (`generate_image`) im harten ASHFALL-Dark-Fantasy-Tuschestil (`1:7,8`) → `public/assets/master_heroes/master_{archetypeId}.webp`
 - **Stufe B**: 1:1-referenzgebundene 5-Layer-Zerlegung mit Verdeckungs-Ergänzung auf `#C8D0D8` via **Nano Banana** (`generate_image`)
 - **Stufe C**: `Rig-v7.1` HiDPI-Slicing (`1024×1024` `.webp` + `160×160` `_thumb.webp`), `#08090C` Dark-Ink-Defringing (`0px` Halo auf `#0A0C10`), abgedunkelter Taillen-Socket & Kalibrierung in `src/fusion/rigSockets34Config.json`
 
 ---
 
-## Batch 1 — `Himmlisch` (`himmlisch`, 8/8 Helden · 0 Laternen!)
-- [x] 01. `ophanimseraph` — **Thronwächter Ophaniel** (Frontal-zentrierter schwebender Reliquiar-/Thronrock-Seraph, Zweihand-Astrolabium-Kriegsglefe & Eisen-Heiligenscheinschild, 0 Laterne)
-- [x] 02. `lichthirsch` — **Kathedral-Monarch Aurelion** (Aufrechter Zweibeiner mit Bronze-Geweihkrone, Huf-Plattenstiefel, Richt-Großschwert & Eklipsenschild — KEIN Vierbeiner)
-- [x] 03. `alabastereinhorn` — **Astraea** (Aufrechte zweibeinige Astral-Richterin / Paladina mit Einhorn-Klingenvisier, Licht-Richtklinge & Kathedralschild — KEIN Pferdekörper)
-- [x] 04. `erzengelmonarch` — **Großinquisitor Eklipsion** (Aufrechter Großinquisitor mit eisernem Heiligenschein-Kragen, Richtaxt & Ketten-Grimoire auf schweren Kriegsbeinen — KEINE Spinnenbeine)
-- [x] 05. `porzellaneule` — **Inquisitorin Noctua** (Unheimliche Kathedral-Inquisitorin mit gesprungener Porzellan-Eulenmaske, Kriegssense & Eisen-Kodex auf Plattenbeinen — KEINE niedliche Eule, 0 Laterne)
-- [x] 06. `glockenwaechter` — **Bollwerk-Kantor Campaniel** (Schwer gepanzerter zweibeiniger Bußglocken-Champion mit Kriegshammer & gotischem Turmschild)
-- [x] 07. `marmorkoloss` — **Richterkoloss Praetor-Lux** (Rußgeschwärzter zweibeiniger Marmor-Richterkoloss mit Augenbinde, Zweihand-Richtschwert & Gesetzestafel — 0 Waage)
-- [x] 08. `sonnenphoenix` — **Asche-Seraph Solarius** (Verbrannter zweibeiniger Asche-Seraph-Kriegsfürst in verkohlter Goldfiligran-Rüstung mit Flammenklinge & Phönixschild)
-- [x] **Batch 1 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Härtetest-Tafel geprüft · `npm run lint && npm run build` grün · `git commit` & `git push` live!
+## Batch 1 — `Himmlisch` (`himmlisch`, 8/8 Helden · 4× Finster/Wuchtig + 3× Erhaben/Gotisch-Schön + 1× Kauzig · 0 Laternen!)
+### Finster / Wuchtig (4× — Grimdark-Kern)
+- [x] 01. `ophanimseraph` — **Thronwächter Ophaniel** (Finster/Wuchtig · Frontal-zentrierter schwebender Reliquiar-/Thronrock-Seraph)
+- [x] 04. `erzengelmonarch` — **Großinquisitor Eklipsion** (Finster/Wuchtig · Eiserner Heiligenschein, Richtaxt & Ketten-Grimoire auf Kriegsbeinen)
+- [x] 06. `glockenwaechter` — **Bollwerk-Kantor Campaniel** (Finster/Wuchtig · Bußglocken-Champion mit Kriegshammer & gotischem Turmschild)
+- [x] 07. `marmorkoloss` — **Richterkoloss Praetor-Lux** (Finster/Wuchtig · Zweibeiniger Marmor-Richterkoloss mit Zweihand-Richtschwert & Schildtafel mit Gold-Filigran/heiliger Geometrie statt KI-Text!)
+### Edel / Erhaben-Schön (3× — Ernst & Stolz im harten Tuschestil, KEIN Anime!)
+- [x] 02. `lichthirsch` — **Kathedral-Monarch Aurelion** (Edel/Erhaben · Königlicher, ernster 1:7,8-Kathedral-Monarch in verwittertem Elfenbein, Smaragd & Antik-Gold mit edlem Hirsch-Visier/Geweihkrone)
+- [x] 03. `alabastereinhorn` — **Richterin Astraea** (Edel/Gotisch-Schön · Stolze, vernarbte 1:7,8-Astral-Paladina in verwittertem Elfenbein, Königsblau & Antik-Gold mit eisernem Heiligenschein)
+- [x] 08. `sonnenphoenix` — **Seraphin Solaria** (Edel/Erhaben-Schön · Kampfgezeichnete, ernste 1:7,8-Sonnen-Seraphin in verwittertem Elfenbein, Karmesinrot & Antik-Gold mit scharf getuschten Flammenflügeln)
+### Sympathisch / Kauzig (NUR 1× — Volle 1:7,8-Größe im harten Tuschestil!)
+- [x] 05. `porzellaneule` — **Archivar Noctuin** (Sympathisch/Kauzig · Weiser, kauziger 1:7,8-Eulen-Inquisitor in schwerer verwitterter Königsblau-Gold-Kathedralrüstung mit Kettenbuch ohne Text & Sternenstab)
+- [x] **Batch 1 Upgrade Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
 
-## Batch 2 — `Aquatisch` (`aquatisch`, 8/8 Helden · Maximal `tiefseeanglerfisch` mit Köderlaterne!)
-- [ ] 09. `riesenkrake` — **Kraken-Admiral Charybdor** (Frontal-symmetrischer Tentakel-Unterkörper mit mittigem Ankergürtel, Harpunen-Kanone & Wrackschild — 0 Laterne)
-- [ ] 10. `qualle` — **Abyss-Kaiserin Aurelia** (Frontal-symmetrischer schwebender Tiefsee-Quallenschleier in dunkler Tusche, Korallen-Dreizack & Nesselklaue — 0 Laterne)
-- [ ] 11. `muraene` — **Tiefsee-Fürst Muraenor** (Mittig gewundener gepanzerter Muränen-Naga-Unterkörper, gezackte Tiefsee-Kriegsglefe & Hakenklaue — 0 Laterne)
-- [ ] 12. `koenigskrabbe` — **Festungsritter Krustallos** (Aufrechter Zweibeiner mit Krabbenpanzer-Gliedern, Chitin-Turmschild & Schiffsanker — KEIN 6-Bein-Krabbengestell)
-- [ ] 13. `panzerschildkroete` — **Tiefsee-Koloss Morla-Kai** (Aufrechter Zweibeiner in vernietetem Taucher-Messing & Ur-Schildpatt mit Wrack-Rammhammer & Bugholzschild)
-- [ ] 14. `weisserhai` — **Korsarenfürst Carcharos** (Vernarbter aufrechter Zweibeiner mit gezackter Zweihand-Ankerklinge & Enterhaken-Kette)
-- [ ] 15. `axolotl` — **Abyss-Duellant Vexolotl** (Düsterer aufrechter Zweibeiner-Seher/Duellant mit blutroten Kiemenhörnern & Doppel-Korallenklingen — KEINE brave Meerjungfrau)
-- [ ] 16. `tiefseeanglerfisch` — **Käpt'n Barnaby** (Aufrechter zweibeiniger Tiefsee-Korsarenkapitän mit Harpunen-Waffe & einziger erlaubter Tiefsee-Köderlaterne — KEIN Vierbeiner)
-- [ ] **Batch 2 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Härtetest-Tafel geprüft · `npm run lint && npm run build` grün · `git commit` & `git push` live!
+## Batch 2 — `Aquatisch` (`aquatisch`, 8/8 Helden · 5× Finster/Wuchtig + 1× Düster-Schön + 2× Niedlich/Schräg)
+### Finster / Wuchtig (5× — Stage A+B bereits im harten Tuschestil fertig -> Stage C schneiden!)
+- [ ] 09. `riesenkrake` — **Kraken-Admiral Charybdor** (Finster/Wuchtig · Frontal-symmetrische Tentakel, Harpunen-Hellebarde & Bullaugenschild)
+- [ ] 11. `muraene` — **Tiefsee-Fürst Muraenor** (Finster/Wuchtig · Mittig gewundener Muränen-Naga, Kriegsglefe & Haikieferschild)
+- [ ] 12. `koenigskrabbe` — **Festungsritter Krustallos** (Finster/Wuchtig · Aufrechter Zweibeiner mit Schiffsanker & Karapaxschild)
+- [ ] 13. `panzerschildkroete` — **Panzerkoloss Morla-Kai** (Finster/Wuchtig · Massiver, ernster Tiefsee-Panzerkoloss in Jade-Panzer & vernieteter Taucher-Bronze)
+- [ ] 14. `weisserhai` — **Korsarenfürst Carcharos** (Finster/Wuchtig · Aufrechter Zweibeiner mit Zweihand-Haizahnklinge & Enterhaken)
+### Edel / Düster-Schön (1× — Harter Tuschestil!)
+- [ ] 10. `qualle` — **Abyss-Kaiserin Aurelia** (Edel/Düster-Schön · Unheimlich-schöne, stolze 1:7,8-Tiefsee-Kaiserin mit edlem, ernstem Antlitz & leuchtend türkis-violettem Quallenschleier)
+### Niedlich / Schräg (NUR 2× — Volle 1:7,8-Größe im harten Tuschestil!)
+- [ ] 15. `axolotl` — **Korallen-Wächter Lotl** (1× Sympathisch-Niedlich · Hochgewachsener 1:7,8-Axolotl-Krieger mit freundlichem Axolotl-Gesicht, leuchtend rosa Kiemen & verwitterter Grünspan-Korallen-Rüstung)
+- [ ] 16. `tiefseeanglerfisch` — **Käpt'n Barnaby** (1× Schräg/Rauer Seebär · Aufrechter Korsaren-Kapitän mit Harpunen-Kanone & einziger erlaubter Köderlaterne — Stage A+B vorhanden)
+- [ ] **Batch 2 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
 
-## Batch 3 — `Natürlich` (`natuerlich`, 8/8 Helden · AFK-Mauler-Benchmark · 0 Vierbeiner, 0 Sättel, 0 Laternen!)
-- [ ] 17. `loewe` — **König Kavir** (Aufrechter zweibeiniger Wüstenlöwen-Kriegskönig in schwerer Kriegs- & Knochenrüstung mit Großsäbel & Löwenschild — KEIN Vierbeiner/Sattel)
-- [ ] 18. `elefant` — **Belagerungsherr Ganeshvara** (Kolossaler aufrechter Zweibeiner auf eisenbeschlagenen Säulenbeinen mit Belagerungshammer & Eisenschild — KEIN Vierbeiner/Sattel)
-- [ ] 19. `nashorn` — **Sturmbrecher Rokhar** (Aufrechter zweibeiniger Aschesteppen-Sturmbrecher in vernietetem Horn- & Eisenpanzer mit Belagerungs-Streitaxt)
-- [ ] 20. `gorilla` — **Kriegshäuptling Korgath** (Aufrechter zweibeiniger Silberrücken-Kriegshäuptling mit massiven Knochen-/Stahl-Brechern)
-- [ ] 21. `zebra` — **Klingenmeisterin Zafira** (Aufrechte zweibeinige Steppen-Klingenmeisterin in Kriegs-Ornamenten & Knochenplatten mit Doppel-Kriegsklingen — KEIN Zentaur/Sattel)
-- [ ] 22. `giraffe` — **Wächterfürst Kibo** (Hochgewachsener aufrechter zweibeiniger Ödland-Wächterfürst in schwerer Stammes-Plattenrüstung mit Großglefe & Langschild — KEIN Vierbeiner)
-- [ ] 23. `fuchs` — **Schattenklinge Akiko** (Aufrechte zweibeinige Schatten-Klingenmeisterin mit Doppelklingen & kompaktem Schweif dicht hinter den Beinen — 0 Laterne)
-- [ ] 24. `schlange` — **Schamanenfürst Naja-Kar** (Mittig gewundener gepanzerter Naga-Unterkörper mit Ritual-Kriegssense & Schädeltotem — 0 Rauchbecken/Laterne)
-- [ ] **Batch 3 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Härtetest-Tafel geprüft · `npm run lint && npm run build` grün · `git commit` & `git push` live!
+## Batch 3 — `Natürlich` (`natuerlich`, 8/8 Helden · 5× Finster/Wuchtig + 2× Edel/Anmutig + 1× Charmant · Alle 1:7,8 Zweibeiner/Naga!)
+- [ ] 17. `loewe` — **König Kavir** (Finster/Wuchtig · Stolzer, vernarbter 1:7,8-Wüstenlöwen-Kriegskönig in Sonnengold, Karmesinrot & Knochenplatte)
+- [ ] 18. `elefant` — **Kriegsherr Ganeshvara** (Finster/Wuchtig · Kolossaler zweibeiniger 1:7,8-Elfenbein-Belagerungskriegsherr in Gold, Karmesin & Jade)
+- [ ] 19. `nashorn` — **Sturmbrecher Rokhar** (Finster/Wuchtig · Schwer gepanzerter 1:7,8-Aschesteppen-Sturmbrecher in Eisen, Türkis & Bernstein-Glut)
+- [ ] 20. `gorilla` — **Häuptling Korgath** (Finster/Wuchtig · Aufrechter 1:7,8-Silberrücken-Kriegshäuptling mit Karmesin-Kriegsbemalung & Stahl-Knochen-Brechern)
+- [ ] 22. `giraffe` — **Wächterfürst Kibo** (Finster/Wuchtig · Ernster, hochgewachsener 1:7,8-Ödland-Wächterfürst in schwerer Stammes-Plattenrüstung)
+- [ ] 23. `fuchs` — **Meisterin Akiko** (Edel/Anmutig-Schön · Scharfsinnige, ernste 1:7,8-Fuchs-Schwertmeisterin in Karmesinrot & Gold mit kompaktem Schweif)
+- [ ] 24. `schlange` — **Priesterin Naja-Kali** (Edel/Mystisch-Ernst · Mystisch-ernste 1:7,8-Schlangen-Priesterin in Smaragd & Gold auf mittig gewundenem Naga-Leib)
+- [ ] 21. `zebra` — **Klingenmeister Zafiro** (1× Charmant/Witzig · Verschmitzter, draufgängerischer 1:7,8-Steppen-Klingenmeister mit charismatischem Grinsen & buntem Türkis-Gold-Stammesschmuck)
+- [ ] **Batch 3 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
 
-## Batch 4 — `Biohacked` (`biohacked`, 8/8 Helden · Chirurgische Fleisch-Alchemie · 0 Sattel-Kröten, 0 Spinnenbeine, 0 Laternen!)
-- [ ] 25. `seuchentanktraeger` — **Dr. Moros** (Aufrechter Seuchen-Großchirurg mit Messing-Serumpumpen, Pestmaske, Knochensäge & Injektor-Werfer — 0 Räucherfass)
-- [ ] 26. `aetzgiftmutant` — **Alchemisten-Lord Bufonidas** (Aufrechter zweibeiniger Mutagen-Alchemisten-Lord in verätztem Messing-Panzer mit Ätz-Streitkolben & Messingschild — KEINE Sattel-Kröte)
-- [ ] 27. `elektrohirnexperiment` — **Biopunk-Archont Cortex** (Aufrechter zweibeiniger Biopunk-Archont mit Panzerglas-Hirnkuppel & paarigen Lichtbogen-Kriegshandschuhen)
-- [ ] 28. `knochenklingensubjekt` — **Vivisektorin Vivisectra** (Aufrechter zweibeiniger Vivisektions-Champion mit verschmolzenen Knochen-Großklingen — KEINE Spinnenbeine, 0 Laterne)
-- [ ] 29. `saeurebluthybride` — **Säureblut-Henkerin Seraphina** (Aufrechte zweibeinige Säureblut-Henkerin mit leuchtenden Serum-Schläuchen, Ätz-Kettenflegel & Injektorschild)
-- [ ] 30. `fleischamalgam` — **Juggernaut Goliath-09** (Aufrechter zweibeiniger Fleisch-Alchemie-Juggernaut in genietetem Messing-Harnisch mit Defibrillator-Kriegshammer & Kettenhaken)
-- [ ] 31. `vielaugenhomunkulus` — **Bio-Inquisitor Okulus-VII** (Okkulter Bio-Inquisitor mit 7-äugigem Messinghelm, Zangen-Kriegssense & Ketten-Grimoire auf frontal-symmetrischem Serum-/Tentakel-Unterbau)
-- [ ] 32. `stimmberserker` — **Resonanzfürst Zerberus** (Aufrechter zweibeiniger Resonanz-Berserkerfürst mit Messing-Schallkragen & Belagerungs-Fäusten)
-- [ ] **Batch 4 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Härtetest-Tafel geprüft · `npm run lint && npm run build` grün · `git commit` & `git push` live!
+## Batch 4 — `Biohacked` (`biohacked`, 8/8 Helden · 5× Finster/Wuchtig + 1× Düster-Elegant + 2× Sympathisch/Exzentrisch)
+- [ ] 25. `seuchentanktraeger` — **Dr. Moros** (Finster/Wuchtig · Seuchen-Großchirurg in Smaragd-Leder & Messing mit leuchtend giftgrünen Serumpumpen, Knochensäge & Injektor)
+- [ ] 28. `knochenklingensubjekt` — **Klingenfürst Malphas** (Finster/Wuchtig · Zweibeiniger Vivisektions-Champion mit Knochen-Großklingen & leuchtend violetten Serum-Schläuchen)
+- [ ] 29. `saeurebluthybride` — **Henker Vexor** (Finster/Wuchtig · Zweibeiniger Säureblut-Henker mit leuchtend giftgrünen Serum-Schläuchen & Ätz-Flegel)
+- [ ] 30. `fleischamalgam` — **Juggernaut Goliath-IX** (Finster/Wuchtig · Massiver 1:7,8-Messing-Alchemie-Juggernaut in genietetem Kupfer-Harnisch mit leuchtenden Bernstein-/Smaragd-Seren)
+- [ ] 32. `stimmberserker` — **Resonanzfürst Zerberus** (Finster/Wuchtig · Zweibeiniger Resonanz-Berserker mit Messing-Schallkragen, Violett-Seren & Belagerungsfäusten)
+- [ ] 31. `vielaugenhomunkulus` — **Alchemistin Lyra-VII** (1× Edel/Düster-Elegant · Kühle, unheimlich-elegante 1:7,8-Arkan-Alchemistin in Smaragd-Leder & Kupfer auf frontalem Schweberock)
+- [ ] 26. `aetzgiftmutant` — **Alchemie-Bomber Pippo** (1× Sympathisch/Frech · Aufrechter 1:7,8-Alchemie-Amphibien-Bomber mit Trankgürtel, verwitterter Kupfer-Rüstung & verschmitztem Ausdruck)
+- [ ] 27. `elektrohirnexperiment` — **Archont Volt-IX** (1× Exzentrisch/Witzig · Exzentrisch-witziges 1:7,8-Labor-Genie mit leuchtender Panzerglas-Hirnkuppel & Lichtbogen-Handschuhen)
+- [ ] **Batch 4 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
 
-## Batch 5 — `Preview-Helden` (`untot` / `daemonisch` / `drakonisch` / `insekt`, 4/4 Helden · 0 Laternen!)
-- [ ] 33. `phylakteriumlich` (`untot`) — **Erz-Prälat Vesperon** (Seelen-Inquisitor auf frontal-zentriertem schwebendem Geisternebel- & Prälaten-Roben-Unterkörper mit Beinhaus-Kriegssense & Ketten-Grimoire — 0 Laterne)
-- [ ] 34. `scharlachmarquis` (`daemonisch`) — **Marquis Malakor** (Maskierter Höllen-Adliger auf aufrechten Obsidian-Kriegsstiefeln in dunklem Prunk mit Scharlach-Blutklinge & Klauen-Handschuh — 0 Kandelaber)
-- [ ] 35. `wyverndrache` (`drakonisch`) — **Großfürst Igniszar** (Aufrechter zweibeiniger Drachen-Kriegsherr mit glühendem Brustkern, schweren Drachenplatten, Großschwert, Turmschild & kompaktem Schweif)
-- [ ] 36. `gottesanbeterin` (`insekt`) — **Kaiserin Vespira** (Aufrechte zweibeinige Orchideen-Mantis-Schwarmkaiserin in edlem Klingen-Chitin mit Doppel-Sichelklingen — KEIN Mehrbein-Gestell)
-- [ ] **Batch 5 Gate (36/36 FINALE)**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` komplett · Finale 36/36 `#0A0C10` Cross-Rig-Härtetest-Tafel geprüft · `npm run lint && npm run build` grün · `git commit` & `git push` live!
+## Batch 5 — `Preview-Helden` (`untot` / `daemonisch` / `drakonisch` / `insekt`, 4/4 Helden · 0× Niedlich · 2× Finster/Wuchtig + 2× Gefährlich-Schön!)
+- [ ] 33. `phylakteriumlich` (`untot`) — **Erz-Prälat Vesperon** (Finster/Wuchtig · Grab-Violett & knalliges Smaragd-Seelenfeuer auf frontalem Geisternebel-Rock)
+- [ ] 35. `wyverndrache` (`drakonisch`) — **Großfürst Igniszar** (Finster/Wuchtig · Aufrechter 1:7,8-Drachen-Kriegsherr in dunkler Schuppenplatte mit glühendem Rubin-Magma-Brustkern)
+- [ ] 34. `scharlachmarquis` (`daemonisch`) — **Marquis Malakor** (Edel/Gefährlich-Schön · Verführerisch-edler 1:7,8-Höllen-Aristokrat in Obsidian, Karmesinrot & Gold mit Blutklinge)
+- [ ] 36. `gottesanbeterin` (`insekt`) — **Kaiserin Vespira** (Edel/Gefährlich-Schön · Tödlich-elegante 1:7,8-Orchideen-Mantis-Kaiserin in schillerndem Violett-Rosa-Gold-Chitin mit Doppel-Sichelklingen)
+- [ ] **Batch 5 Gate (36/36 FINALE)**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` komplett · Finale 36/36 `#0A0C10` Cross-Rig-Härtetest-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!

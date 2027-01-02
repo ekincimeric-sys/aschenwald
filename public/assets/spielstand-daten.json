@@ -662,7 +662,7 @@
     "part_aquatisch_head_tiefseeanglerfisch": {
       "file": "parts/part_aquatisch_head_tiefseeanglerfisch.webp",
       "partName": "Laternen-Korsarenhaupt",
-      "archetypeName": "Käpt",
+      "archetypeName": "Käpt'n Barnaby",
       "race": "Aquatisch",
       "zone": "head",
       "stars": 5,
@@ -671,7 +671,7 @@
     "part_aquatisch_torso_tiefseeanglerfisch": {
       "file": "parts/part_aquatisch_torso_tiefseeanglerfisch.webp",
       "partName": "Korallen-Kapitänsmantel",
-      "archetypeName": "Käpt",
+      "archetypeName": "Käpt'n Barnaby",
       "race": "Aquatisch",
       "zone": "torso",
       "stars": 5,
@@ -680,7 +680,7 @@
     "part_aquatisch_arms_tiefseeanglerfisch": {
       "file": "parts/part_aquatisch_arm_front_tiefseeanglerfisch.webp",
       "partName": "Abgrund-Harpune & Krabbenschere",
-      "archetypeName": "Käpt",
+      "archetypeName": "Käpt'n Barnaby",
       "race": "Aquatisch",
       "zone": "arms",
       "stars": 5,
@@ -689,7 +689,7 @@
     "part_aquatisch_legs_tiefseeanglerfisch": {
       "file": "parts/part_aquatisch_lower_body_tiefseeanglerfisch.webp",
       "partName": "Tiefsee-Haibestien-Unterkörper",
-      "archetypeName": "Käpt",
+      "archetypeName": "Käpt'n Barnaby",
       "race": "Aquatisch",
       "zone": "legs",
       "stars": 5,
@@ -949,8 +949,8 @@
     },
     "part_himmlisch_head_alabastereinhorn": {
       "file": "parts/part_himmlisch_head_alabastereinhorn.webp",
-      "partName": "Einhornklingen-Richtervisier",
-      "archetypeName": "Astraea",
+      "partName": "Einhornkrone & Eiserner Heiligenschein",
+      "archetypeName": "Richterin Astraea",
       "race": "Himmlisch",
       "zone": "head",
       "stars": 5,
@@ -958,8 +958,8 @@
     },
     "part_himmlisch_torso_alabastereinhorn": {
       "file": "parts/part_himmlisch_torso_alabastereinhorn.webp",
-      "partName": "Rußgeschwärzter Astral-Paladinakürass",
-      "archetypeName": "Astraea",
+      "partName": "Bußketten-Astralkürass",
+      "archetypeName": "Richterin Astraea",
       "race": "Himmlisch",
       "zone": "torso",
       "stars": 5,
@@ -967,8 +967,8 @@
     },
     "part_himmlisch_arms_alabastereinhorn": {
       "file": "parts/part_himmlisch_arm_front_alabastereinhorn.webp",
-      "partName": "Sternen-Richtschwert & Kathedralschild",
-      "archetypeName": "Astraea",
+      "partName": "Sternenklinge & Königsblauer Kathedralschild",
+      "archetypeName": "Richterin Astraea",
       "race": "Himmlisch",
       "zone": "arms",
       "stars": 5,
@@ -976,8 +976,8 @@
     },
     "part_himmlisch_legs_alabastereinhorn": {
       "file": "parts/part_himmlisch_lower_body_alabastereinhorn.webp",
-      "partName": "Gepanzerte Astral-Richterstiefel",
-      "archetypeName": "Astraea",
+      "partName": "Königsblaue Astral-Richterschienen",
+      "archetypeName": "Richterin Astraea",
       "race": "Himmlisch",
       "zone": "legs",
       "stars": 5,
@@ -1057,7 +1057,7 @@
     },
     "part_himmlisch_head_lichthirsch": {
       "file": "parts/part_himmlisch_head_lichthirsch.webp",
-      "partName": "Dornengeweih-Schädelkrone",
+      "partName": "Smaragdgeweih-Monarchenvisier",
       "archetypeName": "Kathedral-Monarch Aurelion",
       "race": "Himmlisch",
       "zone": "head",
@@ -1066,7 +1066,7 @@
     },
     "part_himmlisch_torso_lichthirsch": {
       "file": "parts/part_himmlisch_torso_lichthirsch.webp",
-      "partName": "Eklipsen-Kathedralharnisch",
+      "partName": "Smaragdsonnen-Kathedralharnisch",
       "archetypeName": "Kathedral-Monarch Aurelion",
       "race": "Himmlisch",
       "zone": "torso",
@@ -1075,7 +1075,7 @@
     },
     "part_himmlisch_arms_lichthirsch": {
       "file": "parts/part_himmlisch_arm_front_lichthirsch.webp",
-      "partName": "Runen-Richtfalchion & Eklipsen-Turmschild",
+      "partName": "Monarchen-Kriegsglefe & Hirschwappen-Turmschild",
       "archetypeName": "Kathedral-Monarch Aurelion",
       "race": "Himmlisch",
       "zone": "arms",
@@ -1084,7 +1084,7 @@
     },
     "part_himmlisch_legs_lichthirsch": {
       "file": "parts/part_himmlisch_lower_body_lichthirsch.webp",
-      "partName": "Eisenbeschlagene Huf-Plattenstiefel",
+      "partName": "Smaragd-Hufplattenstiefel",
       "archetypeName": "Kathedral-Monarch Aurelion",
       "race": "Himmlisch",
       "zone": "legs",
@@ -1093,8 +1093,8 @@
     },
     "part_himmlisch_head_porzellaneule": {
       "file": "parts/part_himmlisch_head_porzellaneule.webp",
-      "partName": "Gesprungene Porzellan-Eulenmaske",
-      "archetypeName": "Inquisitorin Noctua",
+      "partName": "Monokel-Schleiereulenhaupt",
+      "archetypeName": "Archivar Noctuin",
       "race": "Himmlisch",
       "zone": "head",
       "stars": 4,
@@ -1102,8 +1102,8 @@
     },
     "part_himmlisch_torso_porzellaneule": {
       "file": "parts/part_himmlisch_torso_porzellaneule.webp",
-      "partName": "Stundenglas-Inquisitionsmieder",
-      "archetypeName": "Inquisitorin Noctua",
+      "partName": "Reinheitssiegel-Archivarkürass",
+      "archetypeName": "Archivar Noctuin",
       "race": "Himmlisch",
       "zone": "torso",
       "stars": 4,
@@ -1111,8 +1111,8 @@
     },
     "part_himmlisch_arms_porzellaneule": {
       "file": "parts/part_himmlisch_arm_front_porzellaneule.webp",
-      "partName": "Kathedral-Kriegssense & Kettenkodex",
-      "archetypeName": "Inquisitorin Noctua",
+      "partName": "Ketten-Sternenkodex & Astrolabium-Stab",
+      "archetypeName": "Archivar Noctuin",
       "race": "Himmlisch",
       "zone": "arms",
       "stars": 4,
@@ -1120,8 +1120,8 @@
     },
     "part_himmlisch_legs_porzellaneule": {
       "file": "parts/part_himmlisch_lower_body_porzellaneule.webp",
-      "partName": "Aschige Inquisitoren-Plattenbeine",
-      "archetypeName": "Inquisitorin Noctua",
+      "partName": "Königsblaue Klauen-Plattenschienen",
+      "archetypeName": "Archivar Noctuin",
       "race": "Himmlisch",
       "zone": "legs",
       "stars": 4,
@@ -1147,7 +1147,7 @@
     },
     "part_himmlisch_arms_marmorkoloss": {
       "file": "parts/part_himmlisch_arm_front_marmorkoloss.webp",
-      "partName": "Zweihand-Richtschwert & Gesetzestafel",
+      "partName": "Zweihand-Richtschwert & Rosetten-Schildtafel",
       "archetypeName": "Richterkoloss Praetor-Lux",
       "race": "Himmlisch",
       "zone": "arms",
@@ -1165,8 +1165,8 @@
     },
     "part_himmlisch_head_sonnenphoenix": {
       "file": "parts/part_himmlisch_head_sonnenphoenix.webp",
-      "partName": "Verkohlter Phönixschwingen-Visierhelm",
-      "archetypeName": "Asche-Seraph Solarius",
+      "partName": "Goldener Phönixschwingen-Valkyrenhelm",
+      "archetypeName": "Seraphin Solaria",
       "race": "Himmlisch",
       "zone": "head",
       "stars": 5,
@@ -1174,8 +1174,8 @@
     },
     "part_himmlisch_torso_sonnenphoenix": {
       "file": "parts/part_himmlisch_torso_sonnenphoenix.webp",
-      "partName": "Glutriss-Ascheseraph-Brustpanzer",
-      "archetypeName": "Asche-Seraph Solarius",
+      "partName": "Karmesinschwingen-Seraphinkürass",
+      "archetypeName": "Seraphin Solaria",
       "race": "Himmlisch",
       "zone": "torso",
       "stars": 5,
@@ -1183,8 +1183,8 @@
     },
     "part_himmlisch_arms_sonnenphoenix": {
       "file": "parts/part_himmlisch_arm_front_sonnenphoenix.webp",
-      "partName": "Versengte Flammenklinge & Phönixflügelschild",
-      "archetypeName": "Asche-Seraph Solarius",
+      "partName": "Loderndes Sonnenschwert & Karmesin-Phönixschild",
+      "archetypeName": "Seraphin Solaria",
       "race": "Himmlisch",
       "zone": "arms",
       "stars": 5,
@@ -1192,8 +1192,8 @@
     },
     "part_himmlisch_legs_sonnenphoenix": {
       "file": "parts/part_himmlisch_lower_body_sonnenphoenix.webp",
-      "partName": "Geschwärzte Greifenklauen-Plattenstiefel",
-      "archetypeName": "Asche-Seraph Solarius",
+      "partName": "Karmesin-Elfenbein-Seraphinschienen",
+      "archetypeName": "Seraphin Solaria",
       "race": "Himmlisch",
       "zone": "legs",
       "stars": 5,
