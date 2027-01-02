@@ -7,34 +7,28 @@ Pipeline pro Held:
 
 ---
 
-## Batch 1 — `Himmlisch` (`himmlisch`, 8/8 Helden · 4× Finster/Wuchtig + 3× Erhaben/Gotisch-Schön + 1× Kauzig · 0 Laternen!)
-### Finster / Wuchtig (4× — Grimdark-Kern)
-- [x] 01. `ophanimseraph` — **Thronwächter Ophaniel** (Finster/Wuchtig · Frontal-zentrierter schwebender Reliquiar-/Thronrock-Seraph)
-- [x] 04. `erzengelmonarch` — **Großinquisitor Eklipsion** (Finster/Wuchtig · Eiserner Heiligenschein, Richtaxt & Ketten-Grimoire auf Kriegsbeinen)
-- [x] 06. `glockenwaechter` — **Bollwerk-Kantor Campaniel** (Finster/Wuchtig · Bußglocken-Champion mit Kriegshammer & gotischem Turmschild)
-- [x] 07. `marmorkoloss` — **Richterkoloss Praetor-Lux** (Finster/Wuchtig · Zweibeiniger Marmor-Richterkoloss mit Zweihand-Richtschwert & Schildtafel mit Gold-Filigran/heiliger Geometrie statt KI-Text!)
-### Edel / Erhaben-Schön (3× — Ernst & Stolz im harten Tuschestil, KEIN Anime!)
-- [x] 02. `lichthirsch` — **Kathedral-Monarch Aurelion** (Edel/Erhaben · Königlicher, ernster 1:7,8-Kathedral-Monarch in verwittertem Elfenbein, Smaragd & Antik-Gold mit edlem Hirsch-Visier/Geweihkrone)
-- [x] 03. `alabastereinhorn` — **Richterin Astraea** (Edel/Gotisch-Schön · Stolze, vernarbte 1:7,8-Astral-Paladina in verwittertem Elfenbein, Königsblau & Antik-Gold mit eisernem Heiligenschein)
-- [x] 08. `sonnenphoenix` — **Seraphin Solaria** (Edel/Erhaben-Schön · Kampfgezeichnete, ernste 1:7,8-Sonnen-Seraphin in verwittertem Elfenbein, Karmesinrot & Antik-Gold mit scharf getuschten Flammenflügeln)
-### Sympathisch / Kauzig (NUR 1× — Volle 1:7,8-Größe im harten Tuschestil!)
-- [x] 05. `porzellaneule` — **Archivar Noctuin** (Sympathisch/Kauzig · Weiser, kauziger 1:7,8-Eulen-Inquisitor in schwerer verwitterter Königsblau-Gold-Kathedralrüstung mit Kettenbuch ohne Text & Sternenstab)
-- [x] **Batch 1 Upgrade Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
+## Batch 1 — `Himmlisch` (`himmlisch`, 8/8 Helden · 6× Grimdark/Düster-Erhaben + 2× Charmant/Kauzig · 8 Rollen/Silhouetten · 0 Laternen!)
+- [x] 01. `ophanimseraph` — **Thronwächter Ophaniel** (Grimdark · Frontal-zentrierter schwebender Reliquiar-/Thronrock-Seraph mit Astrolabium-Ringen)
+- [x] 04. `erzengelmonarch` — **Großinquisitor Eklipsion** (Grimdark · Eiserner Heiligenschein, Eklipsenmaske, Richtaxt & Ketten-Grimoire)
+- [x] 06. `glockenwaechter` — **Bollwerk-Kantor Campaniel** (Grimdark · Schwerer Bußglocken-Tank mit Kriegshammer & gotischem Turmschild)
+- [x] 07. `marmorkoloss` — **Richterkoloss Praetor-Lux** (Grimdark · Zweibeiniger Marmor-Richterkoloss mit Zweihand-Richtschwert & Rosetten-Schildtafel ohne KI-Text)
+- [x] 03. `alabastereinhorn` — **Richterin Astraea** (Düster-Erhaben · Flinke 1:7,8-Astral-Fechterin in Königsblau-Elfenbein-Brokatweste mit Sternenlicht-Stoßdegen & Parierdolch)
+- [x] 08. `sonnenphoenix` — **Flammen-Orakel Solaria** (Düster-Erhaben · 1:7,8-Kathedral-Pyromantin in Karmesinseiden-Federkragengewand mit Phönixszepter & lebendigem Feuerphönix)
+- [x] 05. `porzellaneule` — **Archivar Noctuin** (1/2 Kauzig/Charmant · Weiser 1:7,8-Schleiereulen-Gelehrter mit Messingmonokel in gesteppter Königsblau-Samtrobe mit Kettenkodex & Sternenstab)
+- [x] 02. `lichthirsch` — **Sternenjäger Aurelion** (2/2 Sympathisch/Charmant · Geweihtragender 1:7,8-Sternen-Bogenschütze in Smaragdtuch-Köchertunika mit Langbogen & leuchtendem Sternenpfeil)
+- [x] **Batch 1 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
 
-## Batch 2 — `Aquatisch` (`aquatisch`, 8/8 Helden · 5× Finster/Wuchtig + 1× Düster-Schön + 2× Niedlich/Schräg)
-### Finster / Wuchtig (5× — Stage A+B bereits im harten Tuschestil fertig -> Stage C schneiden!)
-- [x] 09. `riesenkrake` — **Kraken-Admiral Charybdor** (Finster/Wuchtig · Frontal-symmetrische Tentakel, Harpunen-Hellebarde & Bullaugenschild)
-- [x] 11. `muraene` — **Tiefsee-Fürst Muraenor** (Finster/Wuchtig · Mittig gewundener Muränen-Naga, Kriegsglefe & Haikieferschild)
-- [x] 12. `koenigskrabbe` — **Festungsritter Krustallos** (Finster/Wuchtig · Aufrechter Zweibeiner mit Schiffsanker & Karapaxschild)
-- [x] 13. `panzerschildkroete` — **Panzerkoloss Morla-Kai** (Finster/Wuchtig · Massiver, ernster Tiefsee-Panzerkoloss in Jade-Panzer & vernieteter Taucher-Bronze)
-- [x] 14. `weisserhai` — **Korsarenfürst Carcharos** (Finster/Wuchtig · Aufrechter Zweibeiner mit Zweihand-Haizahnklinge & Enterhaken)
-### Edel / Düster-Schön (1× — Harter Tuschestil!)
-- [x] 10. `qualle` — **Abyss-Kaiserin Aurelia** (Edel/Düster-Schön · Unheimlich-schöne, stolze 1:7,8-Tiefsee-Kaiserin mit edlem, ernstem Antlitz & leuchtend türkis-violettem Quallenschleier)
-### Niedlich / Schräg (NUR 2× — Volle 1:7,8-Größe im harten Tuschestil!)
-- [x] 15. `axolotl` — **Korallen-Wächter Lotl** (1× Sympathisch-Niedlich · Hochgewachsener 1:7,8-Axolotl-Krieger mit freundlichem Axolotl-Gesicht, leuchtend rosa Kiemen & verwitterter Grünspan-Korallen-Rüstung)
-- [x] 16. `tiefseeanglerfisch` — **Käpt'n Barnaby** (1× Schräg/Rauer Seebär · Aufrechter Korsaren-Kapitän mit Harpunen-Kanone & einziger erlaubter Köderlaterne — Stage A+B vorhanden)
+## Batch 2 — `Aquatisch` (`aquatisch`, 8/8 Helden · 6× Grimdark/Düster + 2× Charmant/Skurril · 8 Rollen/Silhouetten!)
+- [x] 09. `riesenkrake` — **Kraken-Admiral Charybdor** (Grimdark · Frontal-symmetrische Tentakel, Harpunen-Hellebarde & Bullaugenschild)
+- [x] 10. `qualle` — **Abyss-Kaiserin Aurelia** (Grimdark · Dunkle gesprungene Porzellanmaske, leuchtende Cyan-Quallenkuppel & zerschlissener Tiefsee-Schleierrock mit Dreizack & Blitzklaue)
+- [x] 11. `muraene` — **Tiefsee-Fürst Muraenor** (Grimdark · Mittig gewundener Muränen-Naga, Knochen-Kriegsglefe & Haikieferschild)
+- [x] 12. `koenigskrabbe` — **Festungsritter Krustallos** (Grimdark · Aufrechter Zweibeiner in rotem Krabben-Chitin mit Schiffsanker & Karapaxschild)
+- [x] 13. `panzerschildkroete` — **Panzerkoloss Morla-Kai** (Grimdark · Massiver Tiefsee-Panzerkoloss in Jade-Panzer & vernieteter Taucher-Bronze)
+- [x] 14. `weisserhai` — **Korsarenfürst Carcharos** (Grimdark · Vernarbter Zweibeiner in Korsaren-Lederweste mit Zweihand-Haizahnklinge & Enterhaken)
+- [x] 16. `tiefseeanglerfisch` — **Käpt'n Barnaby** (1/2 Skurril/Rauer Seebär · Aufrechter Korsaren-Kapitän im Mantel mit Harpunen-Kanone & einziger erlaubter Köderlaterne)
+- [x] 15. `axolotl` — **Riff-Schamane Lotl** (2/2 Charmant/Niedlicher · Ungepanzerter 1:7,8-Axolotl-Gezeitenschamane in Türkis-Seetuch mit Korallenperlenstab & Wasserstrudel)
 - [x] **Batch 2 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
@@ -52,16 +46,16 @@ Pipeline pro Held:
 
 ---
 
-## Batch 4 — `Biohacked` (`biohacked`, 8/8 Helden · 5× Finster/Wuchtig + 1× Düster-Elegant + 2× Sympathisch/Exzentrisch)
-- [ ] 25. `seuchentanktraeger` — **Dr. Moros** (Finster/Wuchtig · Seuchen-Großchirurg in Smaragd-Leder & Messing mit leuchtend giftgrünen Serumpumpen, Knochensäge & Injektor)
-- [ ] 28. `knochenklingensubjekt` — **Klingenfürst Malphas** (Finster/Wuchtig · Zweibeiniger Vivisektions-Champion mit Knochen-Großklingen & leuchtend violetten Serum-Schläuchen)
-- [ ] 29. `saeurebluthybride` — **Henker Vexor** (Finster/Wuchtig · Zweibeiniger Säureblut-Henker mit leuchtend giftgrünen Serum-Schläuchen & Ätz-Flegel)
-- [ ] 30. `fleischamalgam` — **Juggernaut Goliath-IX** (Finster/Wuchtig · Massiver 1:7,8-Messing-Alchemie-Juggernaut in genietetem Kupfer-Harnisch mit leuchtenden Bernstein-/Smaragd-Seren)
-- [ ] 32. `stimmberserker` — **Resonanzfürst Zerberus** (Finster/Wuchtig · Zweibeiniger Resonanz-Berserker mit Messing-Schallkragen, Violett-Seren & Belagerungsfäusten)
-- [ ] 31. `vielaugenhomunkulus` — **Alchemistin Lyra-VII** (1× Edel/Düster-Elegant · Kühle, unheimlich-elegante 1:7,8-Arkan-Alchemistin in Smaragd-Leder & Kupfer auf frontalem Schweberock)
-- [ ] 26. `aetzgiftmutant` — **Alchemie-Bomber Pippo** (1× Sympathisch/Frech · Aufrechter 1:7,8-Alchemie-Amphibien-Bomber mit Trankgürtel, verwitterter Kupfer-Rüstung & verschmitztem Ausdruck)
-- [ ] 27. `elektrohirnexperiment` — **Archont Volt-IX** (1× Exzentrisch/Witzig · Exzentrisch-witziges 1:7,8-Labor-Genie mit leuchtender Panzerglas-Hirnkuppel & Lichtbogen-Handschuhen)
-- [ ] **Batch 4 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
+## Batch 4 — `Biohacked` (`biohacked`, 8/8 Helden · 6× Grimdark/Düster-Elegant + 2× Charmant/Verrückt-Witzig · Neon-Seren!)
+- [x] 25. `seuchentanktraeger` — **Dr. Moros** (Finster/Wuchtig · Seuchen-Großchirurg in Smaragd-Leder & Messing mit leuchtend giftgrünen Serumpumpen, Knochensäge & Injektor)
+- [x] 28. `knochenklingensubjekt` — **Klingenfürst Malphas** (Finster/Wuchtig · Zweibeiniger Vivisektions-Champion mit Knochen-Großklinge & leuchtend violetten Serum-Schläuchen)
+- [x] 29. `saeurebluthybride` — **Henker Vexor** (Finster/Wuchtig · Zweibeiniger Säureblut-Henker mit leuchtend giftgrünen Serum-Schläuchen & Säurekern-Kolben)
+- [x] 30. `fleischamalgam` — **Juggernaut Goliath-IX** (Finster/Wuchtig · Massiver 1:7,8-Kupferkessel-Alchemie-Juggernaut mit leuchtendem Bernstein-Smaragd-Brustreaktor)
+- [x] 32. `stimmberserker` — **Resonanzfürst Zerberus** (Finster/Wuchtig · Zweibeiniger Resonanz-Berserker mit Kupferorgel-Schallkragen, Violett-Seren & Kolben-Panzerfäusten)
+- [x] 31. `vielaugenhomunkulus` — **Alchemistin Lyra-VII** (1× Düster-Elegant · Kühle, unheimlich-elegante 1:7,8-Arkan-Alchemistin in Smaragd-Leder & Violett-Schweberock mit Homunkulus-Sphäre)
+- [x] 26. `aetzgiftmutant` — **Alchemie-Bomber Pippo** (1× Sympathisch/Frech · Aufrechter 1:7,8-Alchemie-Amphibien-Bomber mit Laborbrille & buntem Neon-Trankbandelier)
+- [x] 27. `elektrohirnexperiment` — **Archont Volt-IX** (1× Exzentrisch/Witzig · Durchgeknalltes 1:7,8-Labor-Genie mit leuchtender Cyan-Violett-Gehirnkuppel & Tesla-Stimmgabellanze)
+- [x] **Batch 4 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
 

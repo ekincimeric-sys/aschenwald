@@ -44,24 +44,40 @@ def segment_5_islands_with_optional_boxes(
     sheet_rgba: np.ndarray,
     archetype_id: str,
     zone_boxes_frac: Optional[Dict[str, Tuple[float, float, float, float]]] = None,
+    zone_polys_frac: Optional[Dict[str, List[Tuple[float, float]]]] = None,
 ) -> Dict[str, np.ndarray]:
     """
-    Uses `rv7.segment_5_islands_hidpi_1024` by default, or explicit fractional bounding boxes
-    `(x0_f, y0_f, x1_f, y1_f)` when a multi-piece floating ring/ornament needs explicit region grouping.
+    Uses `rv7.segment_5_islands_hidpi_1024` by default, or explicit fractional bounding boxes / polygons
+    when a multi-piece floating ring/ornament or touching contour needs explicit region grouping.
     """
-    if not zone_boxes_frac:
+    if not zone_boxes_frac and not zone_polys_frac:
         return rv7.segment_5_islands_hidpi_1024(sheet_rgba, archetype_id)
 
     H, W = sheet_rgba.shape[:2]
     framed_1024: Dict[str, np.ndarray] = {}
-    for z, (fx0, fy0, fx1, fy1) in zone_boxes_frac.items():
-        bx0 = max(0, int(round(fx0 * W)))
-        by0 = max(0, int(round(fy0 * H)))
-        bx1 = min(W, int(round(fx1 * W)))
-        by1 = min(H, int(round(fy1 * H)))
-        sub = sheet_rgba[by0:by1, bx0:bx1].copy()
+    all_zones = ("head", "torso", "arm_back", "arm_front", "lower_body")
+    for z in all_zones:
+        if zone_polys_frac and z in zone_polys_frac:
+            pts = np.array(
+                [[int(round(px * W)), int(round(py * H))] for px, py in zone_polys_frac[z]],
+                dtype=np.int32,
+            )
+            pmask = np.zeros((H, W), dtype=np.uint8)
+            cv2.fillPoly(pmask, [pts], 255)
+            sub = sheet_rgba.copy()
+            sub[pmask == 0] = 0
+        elif zone_boxes_frac and z in zone_boxes_frac:
+            fx0, fy0, fx1, fy1 = zone_boxes_frac[z]
+            bx0 = max(0, int(round(fx0 * W)))
+            by0 = max(0, int(round(fy0 * H)))
+            bx1 = min(W, int(round(fx1 * W)))
+            by1 = min(H, int(round(fy1 * H)))
+            sub = sheet_rgba[by0:by1, bx0:bx1].copy()
+        else:
+            raise ValueError(f"[{archetype_id}] Missing zone specification for {z}!")
+
         ys, xs = np.where(sub[:, :, 3] > 14)
-        assert len(ys) > 0, f"[{archetype_id}] Empty explicit zone box for {z}!"
+        assert len(ys) > 0, f"[{archetype_id}] Empty explicit zone region for {z}!"
         crop = sub[int(ys.min()) : int(ys.max()) + 1, int(xs.min()) : int(xs.max()) + 1].copy()
         ch, cw = crop.shape[:2]
         s = min(float(rv7.HIDPI_MAX_CONTENT) / float(max(1, max(cw, ch))), 1.85)
@@ -123,7 +139,7 @@ def process_single_hero_stage_c(
 
     sheet_rgba = rv7.extract_full_sheet_clean_rgba_v7(np.array(sheet_im), session)
     sprites_1024 = segment_5_islands_with_optional_boxes(
-        sheet_rgba, aid, entry.get("zoneBoxesFrac")
+        sheet_rgba, aid, entry.get("zoneBoxesFrac"), entry.get("zonePolysFrac")
     )
 
     # Temporarily apply head scale override if provided in entry
