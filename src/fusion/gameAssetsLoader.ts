@@ -92,8 +92,8 @@ export type RenderLayer5Id =
   | 'head'
   | 'arm_front';
 
-/** Version tag for Ashfall Hero-First Rig-v7.1 Crisp HiDPI WebP Catalog (36 Heroes / Factions 1-4 Complete). */
-export const PART_SPRITE_ASSET_VERSION = 'ashfall-hero-first-rigv71-factions34-v1';
+/** Version tag for Ashfall Hero-First Rig-v7.1 Crisp HiDPI WebP Catalog (Sockets, Centaur Scale & Grimdark Defringe v2). */
+export const PART_SPRITE_ASSET_VERSION = 'ashfall-rigv71-sockets-defringe-v2';
 
 export const MASTER_RIG_V2_COMPLETE_ARCHETYPES: ReadonlySet<string> = new Set(
   Object.keys(rigSockets34Config.active5LayerArchetypes)

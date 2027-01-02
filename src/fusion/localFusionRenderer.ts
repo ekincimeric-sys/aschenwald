@@ -53,6 +53,9 @@ export interface LegRigConfig {
   locomotion: LegLocomotionType;
   rimTopY?: number;
   bowlBottomY?: number;
+  waistSocketX?: number;
+  waistSocketY?: number;
+  waistSocketWidth?: number;
   hipSocketX: number;
   hipSocketY: number;
   cupOuterWidth: number;
@@ -139,6 +142,9 @@ interface ArchetypeSocketEntry34 {
     locomotion: LegLocomotionType;
     rimTopY?: number;
     bowlBottomY?: number;
+    waistSocketX?: number;
+    waistSocketY?: number;
+    waistSocketWidth?: number;
     hipSocketX: number;
     hipSocketY: number;
     cupOuterWidth: number;
@@ -168,11 +174,11 @@ const BASE_PELVIS_COLLAR_STAGE_WIDTH =
   rigSockets34Config.stageReceivers34.basePelvisCollarStageWidth;
 
 function computeCollarNormalizedLegScale(
-  cupOuterWidth512: number,
+  waistSocketWidth512: number,
   massMultiplier: number,
   targetWaistStageWidth = BASE_PELVIS_COLLAR_STAGE_WIDTH
 ): number {
-  return (targetWaistStageWidth / Math.max(54, cupOuterWidth512)) * massMultiplier;
+  return (targetWaistStageWidth / Math.max(54, waistSocketWidth512)) * massMultiplier;
 }
 
 export function getArchetypeSocketEntry34(
@@ -186,17 +192,23 @@ export function getMasterRigLegConfig(partId: string): LegRigConfig | undefined 
   const entry = getArchetypeSocketEntry34(partId);
   if (entry?.lower_body) {
     const lb = entry.lower_body;
+    const sockX = lb.waistSocketX ?? lb.hipSocketX;
+    const sockY = lb.waistSocketY ?? lb.hipSocketY;
+    const sockW = lb.waistSocketWidth ?? lb.cupOuterWidth;
     return {
       locomotion: lb.locomotion,
       rimTopY: lb.rimTopY,
       bowlBottomY: lb.bowlBottomY,
-      hipSocketX: lb.hipSocketX,
-      hipSocketY: lb.hipSocketY,
-      cupOuterWidth: lb.cupOuterWidth,
+      waistSocketX: sockX,
+      waistSocketY: sockY,
+      waistSocketWidth: sockW,
+      hipSocketX: sockX,
+      hipSocketY: sockY,
+      cupOuterWidth: sockW,
       naturalHipStageWidth: lb.naturalHipStageWidth,
       legHeightBelowHip: lb.legHeightBelowHip,
       massMultiplier: lb.massMultiplier,
-      stageScale: computeCollarNormalizedLegScale(lb.cupOuterWidth, lb.massMultiplier),
+      stageScale: computeCollarNormalizedLegScale(sockW, lb.massMultiplier),
       collarTaper: lb.collarTaper,
       isHovering: Boolean(lb.isHovering),
     };
@@ -205,9 +217,12 @@ export function getMasterRigLegConfig(partId: string): LegRigConfig | undefined 
     rigSockets34Config.stageBoxes34.lower_body_biped.dw / FUSION_CANVAS_SIZE;
   return {
     locomotion: 'biped_34',
+    waistSocketX: 254,
+    waistSocketY: 116,
+    waistSocketWidth: 164,
     hipSocketX: 254,
     hipSocketY: 116,
-    cupOuterWidth: 188,
+    cupOuterWidth: 164,
     naturalHipStageWidth: BASE_PELVIS_COLLAR_STAGE_WIDTH,
     massMultiplier: 1.0,
     stageScale: fallbackScale,
@@ -216,41 +231,61 @@ export function getMasterRigLegConfig(partId: string): LegRigConfig | undefined 
 
 export function computeLegRigPlacement(
   cfg: LegRigConfig,
-  waistReceiver?: { x: number; seatY: number; width: number }
+  waistReceiver?: { x: number; seatY: number; width: number },
+  upperArmSpanStageW?: number
 ): StageBoxRect {
-  const isQuadOrWideMount =
+  const isCentaurQuad =
     cfg.locomotion === 'quadruped_centaur_34' ||
-    cfg.locomotion === 'quadruped_centaur' ||
+    cfg.locomotion === 'quadruped_centaur';
+  const isQuadOrWideMount =
+    isCentaurQuad ||
     cfg.locomotion === 'arachnid_walker_34' ||
     cfg.locomotion === 'arachnid_insect' ||
     cfg.locomotion === 'tracked_crawler_34' ||
     cfg.locomotion === 'tracked_mech';
-  const targetWaistW = waistReceiver
+
+  const socketW512 = Math.max(54, cfg.waistSocketWidth ?? cfg.cupOuterWidth);
+
+  let targetWaistW = waistReceiver
     ? isQuadOrWideMount
-      ? 0.6 * waistReceiver.width + 0.4 * BASE_PELVIS_COLLAR_STAGE_WIDTH
+      ? 0.62 * waistReceiver.width + 0.38 * BASE_PELVIS_COLLAR_STAGE_WIDTH
       : 0.45 * waistReceiver.width + 0.55 * BASE_PELVIS_COLLAR_STAGE_WIDTH
     : BASE_PELVIS_COLLAR_STAGE_WIDTH;
-  let scale = waistReceiver
-    ? computeCollarNormalizedLegScale(cfg.cupOuterWidth, cfg.massMultiplier, targetWaistW)
-    : cfg.stageScale;
 
-  if (
-    (cfg.locomotion === 'quadruped_centaur_34' || cfg.locomotion === 'quadruped_centaur') &&
-    cfg.legHeightBelowHip &&
-    cfg.legHeightBelowHip > 80
-  ) {
-    const minQuadStandH = waistReceiver
-      ? Math.max(216, 1.84 * waistReceiver.width)
-      : 216;
-    scale = Math.max(scale, minQuadStandH / cfg.legHeightBelowHip);
+  // When massive wide arms (e.g. Silberrücken Korgath) sit on a narrower torso, couple up to +14%
+  // extra centaur/walker stance mass so quadrupeds never shrink into ponies beneath giant arms.
+  if (isQuadOrWideMount && upperArmSpanStageW && upperArmSpanStageW > 235) {
+    const armMassBoost = Math.max(
+      1.0,
+      Math.min(1.15, Math.pow(upperArmSpanStageW / 235, 0.42))
+    );
+    targetWaistW *= armMassBoost;
   }
 
+  let scale = waistReceiver
+    ? computeCollarNormalizedLegScale(socketW512, cfg.massMultiplier, targetWaistW)
+    : cfg.stageScale;
+
+  if (isCentaurQuad && cfg.legHeightBelowHip && cfg.legHeightBelowHip > 80) {
+    const minQuadStandH = waistReceiver
+      ? Math.max(244, 2.12 * targetWaistW)
+      : 244;
+    const maxQuadStandH = 372;
+    const minScaleByH = minQuadStandH / cfg.legHeightBelowHip;
+    const maxScaleByH = maxQuadStandH / cfg.legHeightBelowHip;
+    scale = Math.max(scale, Math.min(minScaleByH, scale * 1.34));
+    scale = Math.min(scale, maxScaleByH);
+  }
+
+  const sockX = cfg.waistSocketX ?? cfg.hipSocketX;
+  const sockY = cfg.waistSocketY ?? cfg.hipSocketY;
   const rx = waistReceiver ? waistReceiver.x : TARGET_HIP_SOCKET_STAGE_X;
-  const ry = waistReceiver ? waistReceiver.seatY : TARGET_HIP_SOCKET_STAGE_Y;
+  // Subtle +3.5 stage-unit Y immersion seats the torso belt cleanly past the darkened socket rim
+  const ry = (waistReceiver ? waistReceiver.seatY : TARGET_HIP_SOCKET_STAGE_Y) + 3.5;
   const dw = Math.round(FUSION_CANVAS_SIZE * scale);
   const dh = dw;
-  const dx = Math.round(rx - cfg.hipSocketX * scale);
-  const dy = Math.round(ry - cfg.hipSocketY * scale);
+  const dx = Math.round(rx - sockX * scale);
+  const dy = Math.round(ry - sockY * scale);
   return { dx, dy, dw, dh };
 }
 
@@ -719,6 +754,36 @@ function resolvePure1to1StageAssembly(
     };
   }
 
+  let upperArmSpanStageW: number | undefined;
+  if (sprites.arms) {
+    const afBox = computeArmSocketPlacement34(
+      sprites.arms.partId,
+      'arm_front',
+      equippedTorsoCfg ? frontShoulderWorld : undefined,
+      upperBodyScale
+    );
+    const afS = afBox.dw / FUSION_CANVAS_SIZE;
+    let armLeft = afBox.dx + sprites.arms.opaqueBounds.sx * afS;
+    let armRight =
+      afBox.dx + (sprites.arms.opaqueBounds.sx + sprites.arms.opaqueBounds.sw) * afS;
+    if (sprites.arms.backArmOpaqueBounds) {
+      const abBox = computeArmSocketPlacement34(
+        sprites.arms.partId,
+        'arm_back',
+        equippedTorsoCfg ? backShoulderWorld : undefined,
+        upperBodyScale
+      );
+      const abS = abBox.dw / FUSION_CANVAS_SIZE;
+      const abL = abBox.dx + sprites.arms.backArmOpaqueBounds.sx * abS;
+      const abR =
+        abBox.dx +
+        (sprites.arms.backArmOpaqueBounds.sx + sprites.arms.backArmOpaqueBounds.sw) * abS;
+      if (abL < armLeft) armLeft = abL;
+      if (abR > armRight) armRight = abR;
+    }
+    upperArmSpanStageW = armRight - armLeft;
+  }
+
   const byZone: Partial<Record<BodyZoneId, ResolvedPureLayerPlacement>> = {};
   let backArmLayer: ResolvedPureLayerPlacement | null = null;
 
@@ -761,9 +826,11 @@ function resolvePure1to1StageAssembly(
     } else if (zone === 'legs' && sprite.legRigConfig) {
       box = computeLegRigPlacement(
         sprite.legRigConfig,
-        equippedTorsoCfg ? waistWorld : undefined
+        equippedTorsoCfg ? waistWorld : undefined,
+        upperArmSpanStageW
       );
-      originXPct = (sprite.legRigConfig.hipSocketX / FUSION_CANVAS_SIZE) * 100;
+      const sockX = sprite.legRigConfig.waistSocketX ?? sprite.legRigConfig.hipSocketX;
+      originXPct = (sockX / FUSION_CANVAS_SIZE) * 100;
       originYPct = 96;
     } else if (zone === 'arms') {
       box = computeArmSocketPlacement34(
@@ -847,7 +914,7 @@ function resolvePure1to1StageAssembly(
   if (byZone.arms) ordered.push(byZone.arms);
 
   const isHovering = Boolean(sprites.legs?.legRigConfig?.isHovering);
-  const comboKey = `pure1to1_v71|${sprites.head?.partId ?? '-'}|${sprites.torso?.partId ?? '-'}|${sprites.arms?.partId ?? '-'}|${sprites.legs?.partId ?? '-'}`;
+  const comboKey = `pure1to1_v71_sock2|${sprites.head?.partId ?? '-'}|${sprites.torso?.partId ?? '-'}|${sprites.arms?.partId ?? '-'}|${sprites.legs?.partId ?? '-'}`;
   let autoFit = autoFitCache.get(comboKey);
   if (!autoFit) {
     if (ordered.length === 0) {
@@ -871,10 +938,10 @@ function resolvePure1to1StageAssembly(
         if (zb > maxBottom) maxBottom = zb;
       }
 
-      const SAFE_LEFT = 22;
-      const SAFE_RIGHT = 490;
-      const SAFE_TOP = 22;
-      const SAFE_BOTTOM = isHovering ? 454 : 486;
+      const SAFE_LEFT = 16;
+      const SAFE_RIGHT = 496;
+      const SAFE_TOP = 18;
+      const SAFE_BOTTOM = isHovering ? 456 : 488;
       const SAFE_W = SAFE_RIGHT - SAFE_LEFT;
       const SAFE_H = SAFE_BOTTOM - SAFE_TOP;
 
