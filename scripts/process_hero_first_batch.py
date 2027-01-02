@@ -102,8 +102,24 @@ def process_single_hero_stage_c(
         print(f"[STAGE A] Saved {m_out}")
 
     sheet_im = Image.open(entry["partsSheet"]).convert("RGB")
-    if sheet_im.size != (1872, 1248):
-        sheet_im = sheet_im.resize((1872, 1248), Image.LANCZOS)
+    sw, sh = sheet_im.size
+    target_w, target_h = 1872, 1248
+    if abs((sw / float(sh)) - (target_w / float(target_h))) > 0.04:
+        # Preserve exact 1:1 pixel aspect ratio by padding horizontally/vertically with sheet corner gray
+        arr_rgb = np.array(sheet_im)
+        bg_col = tuple(int(x) for x in np.median(arr_rgb[:24, :24], axis=(0, 1)))
+        if (sw / float(sh)) < (target_w / float(target_h)):
+            new_w = int(round(sh * (target_w / float(target_h))))
+            padded = Image.new("RGB", (new_w, sh), bg_col)
+            padded.paste(sheet_im, ((new_w - sw) // 2, 0))
+            sheet_im = padded
+        else:
+            new_h = int(round(sw * (target_h / float(target_w))))
+            padded = Image.new("RGB", (sw, new_h), bg_col)
+            padded.paste(sheet_im, (0, (new_h - sh) // 2))
+            sheet_im = padded
+    if sheet_im.size != (target_w, target_h):
+        sheet_im = sheet_im.resize((target_w, target_h), Image.LANCZOS)
 
     sheet_rgba = rv7.extract_full_sheet_clean_rgba_v7(np.array(sheet_im), session)
     sprites_1024 = segment_5_islands_with_optional_boxes(

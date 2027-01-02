@@ -25,17 +25,17 @@ Pipeline pro Held:
 
 ## Batch 2 — `Aquatisch` (`aquatisch`, 8/8 Helden · 5× Finster/Wuchtig + 1× Düster-Schön + 2× Niedlich/Schräg)
 ### Finster / Wuchtig (5× — Stage A+B bereits im harten Tuschestil fertig -> Stage C schneiden!)
-- [ ] 09. `riesenkrake` — **Kraken-Admiral Charybdor** (Finster/Wuchtig · Frontal-symmetrische Tentakel, Harpunen-Hellebarde & Bullaugenschild)
-- [ ] 11. `muraene` — **Tiefsee-Fürst Muraenor** (Finster/Wuchtig · Mittig gewundener Muränen-Naga, Kriegsglefe & Haikieferschild)
-- [ ] 12. `koenigskrabbe` — **Festungsritter Krustallos** (Finster/Wuchtig · Aufrechter Zweibeiner mit Schiffsanker & Karapaxschild)
-- [ ] 13. `panzerschildkroete` — **Panzerkoloss Morla-Kai** (Finster/Wuchtig · Massiver, ernster Tiefsee-Panzerkoloss in Jade-Panzer & vernieteter Taucher-Bronze)
-- [ ] 14. `weisserhai` — **Korsarenfürst Carcharos** (Finster/Wuchtig · Aufrechter Zweibeiner mit Zweihand-Haizahnklinge & Enterhaken)
+- [x] 09. `riesenkrake` — **Kraken-Admiral Charybdor** (Finster/Wuchtig · Frontal-symmetrische Tentakel, Harpunen-Hellebarde & Bullaugenschild)
+- [x] 11. `muraene` — **Tiefsee-Fürst Muraenor** (Finster/Wuchtig · Mittig gewundener Muränen-Naga, Kriegsglefe & Haikieferschild)
+- [x] 12. `koenigskrabbe` — **Festungsritter Krustallos** (Finster/Wuchtig · Aufrechter Zweibeiner mit Schiffsanker & Karapaxschild)
+- [x] 13. `panzerschildkroete` — **Panzerkoloss Morla-Kai** (Finster/Wuchtig · Massiver, ernster Tiefsee-Panzerkoloss in Jade-Panzer & vernieteter Taucher-Bronze)
+- [x] 14. `weisserhai` — **Korsarenfürst Carcharos** (Finster/Wuchtig · Aufrechter Zweibeiner mit Zweihand-Haizahnklinge & Enterhaken)
 ### Edel / Düster-Schön (1× — Harter Tuschestil!)
-- [ ] 10. `qualle` — **Abyss-Kaiserin Aurelia** (Edel/Düster-Schön · Unheimlich-schöne, stolze 1:7,8-Tiefsee-Kaiserin mit edlem, ernstem Antlitz & leuchtend türkis-violettem Quallenschleier)
+- [x] 10. `qualle` — **Abyss-Kaiserin Aurelia** (Edel/Düster-Schön · Unheimlich-schöne, stolze 1:7,8-Tiefsee-Kaiserin mit edlem, ernstem Antlitz & leuchtend türkis-violettem Quallenschleier)
 ### Niedlich / Schräg (NUR 2× — Volle 1:7,8-Größe im harten Tuschestil!)
-- [ ] 15. `axolotl` — **Korallen-Wächter Lotl** (1× Sympathisch-Niedlich · Hochgewachsener 1:7,8-Axolotl-Krieger mit freundlichem Axolotl-Gesicht, leuchtend rosa Kiemen & verwitterter Grünspan-Korallen-Rüstung)
-- [ ] 16. `tiefseeanglerfisch` — **Käpt'n Barnaby** (1× Schräg/Rauer Seebär · Aufrechter Korsaren-Kapitän mit Harpunen-Kanone & einziger erlaubter Köderlaterne — Stage A+B vorhanden)
-- [ ] **Batch 2 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
+- [x] 15. `axolotl` — **Korallen-Wächter Lotl** (1× Sympathisch-Niedlich · Hochgewachsener 1:7,8-Axolotl-Krieger mit freundlichem Axolotl-Gesicht, leuchtend rosa Kiemen & verwitterter Grünspan-Korallen-Rüstung)
+- [x] 16. `tiefseeanglerfisch` — **Käpt'n Barnaby** (1× Schräg/Rauer Seebär · Aufrechter Korsaren-Kapitän mit Harpunen-Kanone & einziger erlaubter Köderlaterne — Stage A+B vorhanden)
+- [x] **Batch 2 Gate**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` aktualisiert · `#0A0C10` Cross-Rig-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
 
 ---
 
