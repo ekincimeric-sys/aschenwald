@@ -178,12 +178,13 @@ def recess_and_darken_stump_cap_hidpi(
 
 
 def purge_enclosed_gray_ring_holes_hidpi(arr: np.ndarray) -> np.ndarray:
-    """Clears enclosed flat studio-gray islands inside chains, rings, loops, and handles while protecting white fur/porcelain."""
+    """Clears enclosed flat `#C8D0D8` studio-gray islands inside chains, antler wires, rings, loops, and handles while protecting white fur/porcelain."""
     out = arr.copy()
     rgb = out[:, :, :3].astype(np.float32)
     alpha = out[:, :, 3]
     luma = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
     chroma = np.max(rgb, axis=2) - np.min(rgb, axis=2)
+    cool_shift = rgb[:, :, 2] - rgb[:, :, 0]  # #C8D0D8 has B - R ≈ +16
 
     gx = cv2.Sobel(luma, cv2.CV_32F, 1, 0, ksize=3)
     gy = cv2.Sobel(luma, cv2.CV_32F, 0, 1, ksize=3)
@@ -195,29 +196,34 @@ def purge_enclosed_gray_ring_holes_hidpi(arr: np.ndarray) -> np.ndarray:
 
     studio_gray = (
         (alpha > 15)
-        & (luma >= 204.0)
-        & (luma <= 231.0)
-        & (chroma <= 16.0)
+        & (luma >= 194.0)
+        & (luma <= 232.0)
+        & (chroma <= 24.0)
         & (rgb[:, :, 1] >= rgb[:, :, 0] - 2.5)
+        & (rgb[:, :, 2] >= rgb[:, :, 1] - 2.0)
     )
     nl, lab, st, _ = cv2.connectedComponentsWithStats(studio_gray.astype(np.uint8), connectivity=8)
 
     total_cleared = np.zeros(alpha.shape, dtype=bool)
     for cid in range(1, nl):
         area = int(st[cid, cv2.CC_STAT_AREA])
-        if area < 28 or area > 36000:
+        if area < 24 or area > 180000:
             continue
         comp = lab == cid
-        comp_lumas = luma[comp]
-        luma_span = float(np.percentile(comp_lumas, 92) - np.percentile(comp_lumas, 8))
-        if luma_span >= 7.5:
+        comp_er = cv2.erode(comp.astype(np.uint8), k3) > 0
+        sample_mask = comp_er if int(np.count_nonzero(comp_er)) >= 16 else comp
+        comp_lumas = luma[sample_mask]
+        iqr_span = float(np.percentile(comp_lumas, 84) - np.percentile(comp_lumas, 16))
+        if iqr_span >= 6.5:
             continue
 
+        med_cool = float(np.median(cool_shift[sample_mask]))
+
         imm2 = (cv2.dilate(comp.astype(np.uint8), k5) > 0) & (~comp) & (alpha > 170)
-        smooth_white_or_shade = imm2 & (grad < 11.5) & (chroma <= 26.0) & (
-            (luma > 231.0) | ((luma >= 142.0) & (luma < 203.5))
+        smooth_white_or_shade = imm2 & (grad < 10.5) & (chroma <= 24.0) & (
+            (luma > 233.0) | ((luma >= 148.0) & (luma < 192.0))
         )
-        if int(np.count_nonzero(smooth_white_or_shade)) >= 5:
+        if int(np.count_nonzero(smooth_white_or_shade)) >= 8 and med_cool < 11.0:
             continue
 
         ring9_3 = (cv2.dilate(comp.astype(np.uint8), k9) > 0) & (~(cv2.dilate(comp.astype(np.uint8), k3) > 0))
@@ -228,12 +234,16 @@ def purge_enclosed_gray_ring_holes_hidpi(arr: np.ndarray) -> np.ndarray:
         ) / op9_n
         bright_white_neighbor = float(np.count_nonzero(op_9_3 & (luma > 233.0) & (chroma < 20.0))) / op9_n
 
-        if enclosing_wall_frac >= 0.70 and bright_white_neighbor < 0.08:
+        is_inked_studio_hole = (
+            (enclosing_wall_frac >= 0.68 and bright_white_neighbor < 0.08)
+            or (med_cool >= 11.5 and iqr_span < 4.8 and enclosing_wall_frac >= 0.55)
+        )
+        if is_inked_studio_hole:
             clear_mask = comp | (
                 (cv2.dilate(comp.astype(np.uint8), k3) > 0)
-                & (luma >= 188.0)
-                & (luma <= 232.0)
-                & (chroma <= 19.5)
+                & (luma >= 184.0)
+                & (luma <= 233.0)
+                & (chroma <= 24.0)
             )
             total_cleared |= clear_mask
 
@@ -245,12 +255,12 @@ def purge_enclosed_gray_ring_holes_hidpi(arr: np.ndarray) -> np.ndarray:
 
 def apply_grimdark_ink_defringe_hidpi(arr_1024: np.ndarray) -> np.ndarray:
     """
-    Universal offline outer-boundary alpha-defringing + darkened Grimdark black-ink contour pass:
-    1. Strictly protects all interior opaque surfaces (100% preserving translucent ribbons, white fur & porcelain).
-    2. Strips pale neutral studio-gray semi-transparent outer fringes (`0` gray halo on `#000000`).
-    3. Color-decontaminates semi-transparent outer AA pixels against `#CAD2DB` studio gray.
-    4. Pulls inked silhouette borders (`dist <= 2.8px` from transparency, excluding un-inked bright magic/vapor FX)
-       into a crisp, dark Grimdark charcoal-ink contour (`#121017`).
+    Universal offline outer-boundary alpha-defringing + 1.5px-2px `#08090C` Grimdark black-ink contour pass:
+    1. Strictly protects all interior opaque surfaces (100% preserving interior highlights, white porcelain & details).
+    2. Strips pale neutral `#C8D0D8` studio-gray semi-transparent outer fringes (`0px` gray/white halo on `#0A0C10`).
+    3. Color-decontaminates semi-transparent outer AA pixels against `#C8D0D8` studio gray without blur.
+    4. Pulls inked silhouette borders (`dist <= 2.4px` from transparency, excluding un-inked bright magic/fire FX)
+       into a crisp `1.5px-2px` Grimdark black-ink contour (`#08090C` -> RGB `[8, 9, 12]`).
     """
     out = arr_1024.copy()
     rgb = out[:, :, :3].astype(np.float32)
@@ -263,27 +273,27 @@ def apply_grimdark_ink_defringe_hidpi(arr_1024: np.ndarray) -> np.ndarray:
     k7 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     k9 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
 
-    # 1. Strip pale gray outer fuzz (`dist <= 2.5px`, neutral studio-gray tint)
+    # 1. Strip pale gray outer fuzz (`dist <= 2.6px`, neutral `#C8D0D8` studio-gray tint)
     dist = cv2.distanceTransform(fg.astype(np.uint8), cv2.DIST_L2, 3)
     luma = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
     chroma = np.max(rgb, axis=2) - np.min(rgb, axis=2)
 
     pale_gray_fringe = (
         fg
-        & (dist <= 2.5)
-        & (luma >= 152.0)
-        & (chroma <= 24.0)
-        & (alpha < 238.0)
+        & (dist <= 2.6)
+        & (luma >= 138.0)
+        & (chroma <= 28.0)
+        & (alpha < 245.0)
     )
     if np.any(pale_gray_fringe):
         tight_a = np.where(
-            dist[pale_gray_fringe] <= 1.45,
-            np.clip((alpha[pale_gray_fringe] - 185.0) * 1.8, 0.0, 255.0),
-            np.clip((alpha[pale_gray_fringe] - 110.0) * 1.45, 0.0, 255.0),
+            dist[pale_gray_fringe] <= 1.55,
+            np.clip((alpha[pale_gray_fringe] - 195.0) * 1.9, 0.0, 255.0),
+            np.clip((alpha[pale_gray_fringe] - 120.0) * 1.5, 0.0, 255.0),
         )
         alpha[pale_gray_fringe] = tight_a
 
-    alpha[alpha < 14.0] = 0.0
+    alpha[alpha < 16.0] = 0.0
     fg = alpha > 0
     if not np.any(fg):
         out[:] = 0
@@ -299,34 +309,35 @@ def apply_grimdark_ink_defringe_hidpi(arr_1024: np.ndarray) -> np.ndarray:
     max_chroma9 = cv2.dilate(np.where(fg, chroma, 0.0).astype(np.float32), k9)
 
     is_glow_or_vapor = (
-        ((min_luma7 > 132.0) & (max_chroma9 > 52.0))
-        | ((alpha < 185.0) & (dist > 2.6))
+        ((min_luma7 > 142.0) & (max_chroma9 > 64.0))
+        | ((alpha < 175.0) & (dist > 2.6))
     )
 
-    bg_studio = np.array([202.0, 210.0, 219.0], dtype=np.float32)[None, None, :]
+    bg_studio = np.array([200.0, 208.0, 216.0], dtype=np.float32)[None, None, :]
     semi_edge = fg & (alpha < 252.0) & (dist <= 4.2)
     if np.any(semi_edge):
-        a01 = np.clip(alpha[semi_edge] / 255.0, 0.20, 1.0)[:, None]
+        a01 = np.clip(alpha[semi_edge] / 255.0, 0.22, 1.0)[:, None]
         unmixed = (rgb[semi_edge] - (1.0 - a01) * bg_studio[0, 0][None, :]) / a01
         min_c = np.min(np.clip(unmixed, 0.0, 255.0), axis=1, keepdims=True)
-        haze_pull = np.clip((0.88 - a01) * 0.78, 0.0, 0.72)
+        haze_pull = np.clip((0.90 - a01) * 0.82, 0.0, 0.76)
         unmixed = unmixed - min_c * haze_pull
         rgb[semi_edge] = np.clip(unmixed, 0.0, 255.0)
 
-    ink_rim = fg & (~is_glow_or_vapor) & (dist <= 2.8)
+    # 1.5px-2px `#08090C` Grimdark outer ink contour (`0px` gray halo on `#0A0C10`)
+    ink_rim = fg & (~is_glow_or_vapor) & (dist <= 2.4)
     if np.any(ink_rim):
-        clamped_to_inner = np.minimum(rgb[ink_rim], min_rgb7[ink_rim] + 10.0)
+        clamped_to_inner = np.minimum(rgb[ink_rim], min_rgb7[ink_rim] + 8.0)
         d_rim = dist[ink_rim][:, None]
-        ink_pull = np.clip((2.8 - d_rim) / 1.9, 0.0, 1.0) * 0.62
-        ink_target = np.array([16.0, 15.0, 21.0], dtype=np.float32)[None, :]
+        ink_pull = np.clip((2.45 - d_rim) / 1.55, 0.0, 1.0) * 0.86
+        ink_target = np.array([8.0, 9.0, 12.0], dtype=np.float32)[None, :]
         rgb[ink_rim] = np.clip(
             clamped_to_inner * (1.0 - ink_pull) + ink_target * ink_pull,
             0.0,
             255.0,
         )
         boost_a = np.where(
-            (dist[ink_rim] <= 1.8) & (alpha[ink_rim] >= 85.0),
-            np.minimum(255.0, alpha[ink_rim] * 1.18),
+            (dist[ink_rim] <= 1.85) & (alpha[ink_rim] >= 78.0),
+            np.minimum(255.0, alpha[ink_rim] * 1.24),
             alpha[ink_rim],
         )
         alpha[ink_rim] = boost_a
@@ -425,39 +436,10 @@ def compose_hidpi_1024_stage_v71_fixed(
 
     af_ob = afc["opaqueBounds512"]
     ab_ob = abc["opaqueBounds512"]
-    af_s = af_dw / 512.0
-    ab_s = ab_dw / 512.0
-    arm_left = min(af_dx + af_ob["sx"] * af_s, ab_dx + ab_ob["sx"] * ab_s)
-    arm_right = max(
-        af_dx + (af_ob["sx"] + af_ob["sw"]) * af_s,
-        ab_dx + (ab_ob["sx"] + ab_ob["sw"]) * ab_s,
-    )
-    upper_arm_span_w = arm_right - arm_left
 
-    is_centaur_quad = lc["locomotion"] in ("quadruped_centaur_34", "quadruped_centaur")
-    is_quad_or_wide = is_centaur_quad or lc["locomotion"] in (
-        "arachnid_walker_34",
-        "arachnid_insect",
-        "tracked_crawler_34",
-        "tracked_mech",
-    )
     sock_w = max(54.0, float(lc.get("waistSocketWidth", lc["cupOuterWidth"])))
-    target_ww = (
-        0.62 * waist_ww + 0.38 * BASE_PELVIS_COLLAR_STAGE_W
-        if is_quad_or_wide
-        else 0.45 * waist_ww + 0.55 * BASE_PELVIS_COLLAR_STAGE_W
-    )
-    if is_quad_or_wide and upper_arm_span_w > 235.0:
-        arm_boost = float(np.clip((upper_arm_span_w / 235.0) ** 0.42, 1.0, 1.15))
-        target_ww *= arm_boost
-
+    target_ww = 0.45 * waist_ww + 0.55 * BASE_PELVIS_COLLAR_STAGE_W
     l_scale = (target_ww / sock_w) * float(lc["massMultiplier"])
-    if is_centaur_quad and float(lc.get("legHeightBelowHip", 0)) > 80.0:
-        min_qh = max(244.0, 2.12 * target_ww)
-        max_qh = 372.0
-        leg_h = float(lc["legHeightBelowHip"])
-        l_scale = max(l_scale, min(min_qh / leg_h, l_scale * 1.34))
-        l_scale = min(l_scale, max_qh / leg_h)
 
     sock_x = float(lc.get("waistSocketX", lc["hipSocketX"]))
     sock_y = float(lc.get("waistSocketY", lc["hipSocketY"]))
@@ -514,7 +496,7 @@ def compose_hidpi_1024_stage_v71_fixed(
         bg_rgba = np.dstack([bg_rgb, np.full((STAGE, STAGE), 255, dtype=np.uint8)])
         stage = Image.fromarray(bg_rgba, mode="RGBA")
     else:
-        stage = Image.new("RGBA", (STAGE, STAGE), (0, 0, 0, 255))
+        stage = Image.new("RGBA", (STAGE, STAGE), (10, 12, 16, 255))
 
     for lid, im, dx, dy, dw, _ in layers:
         fdx = int(round((dx * fit_s + off_x) * U))

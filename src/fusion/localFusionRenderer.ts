@@ -36,14 +36,7 @@ export interface StageBoxRect {
 export type LegLocomotionType =
   | 'biped'
   | 'biped_34'
-  | 'arachnid_insect'
-  | 'arachnid_walker_34'
-  | 'hover_insect'
   | 'hover_rings_smoke_34'
-  | 'quadruped_centaur'
-  | 'quadruped_centaur_34'
-  | 'tracked_mech'
-  | 'tracked_crawler_34'
   | 'serpentine_tailed'
   | 'serpentine_naga_34'
   | 'root_canopy_34'
@@ -231,51 +224,17 @@ export function getMasterRigLegConfig(partId: string): LegRigConfig | undefined 
 
 export function computeLegRigPlacement(
   cfg: LegRigConfig,
-  waistReceiver?: { x: number; seatY: number; width: number },
-  upperArmSpanStageW?: number
+  waistReceiver?: { x: number; seatY: number; width: number }
 ): StageBoxRect {
-  const isCentaurQuad =
-    cfg.locomotion === 'quadruped_centaur_34' ||
-    cfg.locomotion === 'quadruped_centaur';
-  const isQuadOrWideMount =
-    isCentaurQuad ||
-    cfg.locomotion === 'arachnid_walker_34' ||
-    cfg.locomotion === 'arachnid_insect' ||
-    cfg.locomotion === 'tracked_crawler_34' ||
-    cfg.locomotion === 'tracked_mech';
-
   const socketW512 = Math.max(54, cfg.waistSocketWidth ?? cfg.cupOuterWidth);
 
-  let targetWaistW = waistReceiver
-    ? isQuadOrWideMount
-      ? 0.62 * waistReceiver.width + 0.38 * BASE_PELVIS_COLLAR_STAGE_WIDTH
-      : 0.45 * waistReceiver.width + 0.55 * BASE_PELVIS_COLLAR_STAGE_WIDTH
+  const targetWaistW = waistReceiver
+    ? 0.45 * waistReceiver.width + 0.55 * BASE_PELVIS_COLLAR_STAGE_WIDTH
     : BASE_PELVIS_COLLAR_STAGE_WIDTH;
 
-  // When massive wide arms (e.g. Silberrücken Korgath) sit on a narrower torso, couple up to +14%
-  // extra centaur/walker stance mass so quadrupeds never shrink into ponies beneath giant arms.
-  if (isQuadOrWideMount && upperArmSpanStageW && upperArmSpanStageW > 235) {
-    const armMassBoost = Math.max(
-      1.0,
-      Math.min(1.15, Math.pow(upperArmSpanStageW / 235, 0.42))
-    );
-    targetWaistW *= armMassBoost;
-  }
-
-  let scale = waistReceiver
+  const scale = waistReceiver
     ? computeCollarNormalizedLegScale(socketW512, cfg.massMultiplier, targetWaistW)
     : cfg.stageScale;
-
-  if (isCentaurQuad && cfg.legHeightBelowHip && cfg.legHeightBelowHip > 80) {
-    const minQuadStandH = waistReceiver
-      ? Math.max(244, 2.12 * targetWaistW)
-      : 244;
-    const maxQuadStandH = 372;
-    const minScaleByH = minQuadStandH / cfg.legHeightBelowHip;
-    const maxScaleByH = maxQuadStandH / cfg.legHeightBelowHip;
-    scale = Math.max(scale, Math.min(minScaleByH, scale * 1.34));
-    scale = Math.min(scale, maxScaleByH);
-  }
 
   const sockX = cfg.waistSocketX ?? cfg.hipSocketX;
   const sockY = cfg.waistSocketY ?? cfg.hipSocketY;
@@ -754,36 +713,6 @@ function resolvePure1to1StageAssembly(
     };
   }
 
-  let upperArmSpanStageW: number | undefined;
-  if (sprites.arms) {
-    const afBox = computeArmSocketPlacement34(
-      sprites.arms.partId,
-      'arm_front',
-      equippedTorsoCfg ? frontShoulderWorld : undefined,
-      upperBodyScale
-    );
-    const afS = afBox.dw / FUSION_CANVAS_SIZE;
-    let armLeft = afBox.dx + sprites.arms.opaqueBounds.sx * afS;
-    let armRight =
-      afBox.dx + (sprites.arms.opaqueBounds.sx + sprites.arms.opaqueBounds.sw) * afS;
-    if (sprites.arms.backArmOpaqueBounds) {
-      const abBox = computeArmSocketPlacement34(
-        sprites.arms.partId,
-        'arm_back',
-        equippedTorsoCfg ? backShoulderWorld : undefined,
-        upperBodyScale
-      );
-      const abS = abBox.dw / FUSION_CANVAS_SIZE;
-      const abL = abBox.dx + sprites.arms.backArmOpaqueBounds.sx * abS;
-      const abR =
-        abBox.dx +
-        (sprites.arms.backArmOpaqueBounds.sx + sprites.arms.backArmOpaqueBounds.sw) * abS;
-      if (abL < armLeft) armLeft = abL;
-      if (abR > armRight) armRight = abR;
-    }
-    upperArmSpanStageW = armRight - armLeft;
-  }
-
   const byZone: Partial<Record<BodyZoneId, ResolvedPureLayerPlacement>> = {};
   let backArmLayer: ResolvedPureLayerPlacement | null = null;
 
@@ -826,8 +755,7 @@ function resolvePure1to1StageAssembly(
     } else if (zone === 'legs' && sprite.legRigConfig) {
       box = computeLegRigPlacement(
         sprite.legRigConfig,
-        equippedTorsoCfg ? waistWorld : undefined,
-        upperArmSpanStageW
+        equippedTorsoCfg ? waistWorld : undefined
       );
       const sockX = sprite.legRigConfig.waistSocketX ?? sprite.legRigConfig.hipSocketX;
       originXPct = (sockX / FUSION_CANVAS_SIZE) * 100;

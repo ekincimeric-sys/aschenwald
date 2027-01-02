@@ -536,7 +536,7 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
             and comp_luma_span < 6.8
             and interior_med_grad < 4.0
             and distinct_mat_frac >= 0.60
-            and area <= 22000
+            and area <= 95000
             and (
                 (med_isnet < 0.85 and med_diff < 13.5)
                 or (rim_sharp_frac >= 0.76 and med_diff < 9.5)
@@ -558,7 +558,7 @@ def extract_full_sheet_clean_rgba_v7(rgb_u8: np.ndarray, session: Any) -> np.nda
     enclosed_chain_unmix = np.zeros((H, W), dtype=bool)
     for cid in range(1, nl_ch):
         area = int(st_ch[cid, cv2.CC_STAT_AREA])
-        if area < 4 or area > 22000:
+        if area < 4 or area > 95000:
             continue
         x0 = max(0, int(st_ch[cid, cv2.CC_STAT_LEFT]) - 6)
         y0 = max(0, int(st_ch[cid, cv2.CC_STAT_TOP]) - 6)
@@ -881,14 +881,6 @@ def segment_5_islands_hidpi_1024(sheet_rgba: np.ndarray, archetype_id: str = "")
         crop = sheet_rgba[y0 : y1 + 1, x0 : x1 + 1].copy()
         crop[~zm[y0 : y1 + 1, x0 : x1 + 1]] = 0
 
-        # Trim redundant wide lower V-gorget flange off Ophaniel's rings head while keeping 100% of rings intact
-        if archetype_id == "ophanimseraph" and z == "head":
-            trim_h = int(round(0.83 * crop.shape[0]))
-            crop = crop[:trim_h, :]
-            ys_c, xs_c = np.where(crop[:, :, 3] > 14)
-            if len(ys_c) > 0:
-                crop = crop[int(ys_c.min()) : int(ys_c.max()) + 1, int(xs_c.min()) : int(xs_c.max()) + 1]
-
         ch, cw = crop.shape[:2]
         # Scale up/down uniformly to fill `HIDPI_MAX_CONTENT = 952` inside `1024x1024`
         # (exact 2.0x of `476` inside `512x512`!) so smaller parts like heads/torsos also render at crisp 1024 HiDPI!
@@ -993,7 +985,17 @@ def compute_hero_sockets_v7(
         chest_band = t_dist
     by_t, bx_t = np.unravel_index(int(np.argmax(chest_band)), chest_band.shape)
     bulk_cx, bulk_cy = float(bx_t), float(by_t)
-    r_chest = float(max(52.0, t_dist[by_t, bx_t]))
+    r_chest = float(max(36.0, t_dist[by_t, bx_t]))
+
+    # Measure central anatomical spine vertical span so wide dorsal wings/mantles never pull waist_seat_y down
+    c_col_x0 = max(0, int(round(bulk_cx - 0.55 * r_chest)))
+    c_col_x1 = min(512, int(round(bulk_cx + 0.55 * r_chest)) + 1)
+    central_ys, _ = np.where(t_core[:, c_col_x0:c_col_x1] > 0)
+    if len(central_ys) > 20:
+        spine_y0, spine_y1 = int(central_ys.min()), int(central_ys.max())
+    else:
+        spine_y0, spine_y1 = core_y0, core_y1
+    spine_core_h = float(max(85, spine_y1 - spine_y0 + 1))
 
     probe_neck_x = bulk_cx + 0.14 * r_chest
     col_tops = []
@@ -1001,56 +1003,57 @@ def compute_hero_sockets_v7(
         ys_col = np.where(t_solid[:, xx] > 0)[0]
         if len(ys_col) > 0:
             col_tops.append(int(ys_col.min()))
-    raw_top_at_neck = float(np.median(col_tops)) if col_tops else float(core_y0)
+    raw_top_at_neck = float(np.median(col_tops)) if col_tops else float(spine_y0)
 
     collar_y = TORSO_COLLAR_Y_OVERRIDES.get(
-        archetype_id, max(raw_top_at_neck + 24.0, bulk_cy - 0.84 * r_chest)
+        archetype_id, max(raw_top_at_neck + 22.0, bulk_cy - 0.84 * r_chest)
     )
     y_nb = min(511, max(0, int(round(collar_y))))
     n_row = np.where(t_solid[y_nb] > 0)[0]
     n_row = n_row[(n_row >= bulk_cx - 0.70 * r_chest) & (n_row <= bulk_cx + 0.82 * r_chest)]
-    if len(n_row) >= 12:
+    if len(n_row) >= 10:
         collar_x = 0.55 * probe_neck_x + 0.45 * (0.5 * float(n_row.min() + n_row.max()))
-        collar_w = float(min(130.0, max(68.0, n_row.max() - n_row.min() + 1)))
+        collar_w = float(min(130.0, max(56.0, n_row.max() - n_row.min() + 1)))
     else:
         collar_x = probe_neck_x
-        collar_w = 84.0
+        collar_w = max(56.0, 1.15 * r_chest)
 
-    sh_band_y0 = max(0, int(round(core_y0 + 0.08 * core_h)))
-    sh_band_y1 = min(512, int(round(core_y0 + 0.34 * core_h)))
-    _, sh_band_xs = np.where(t_core[sh_band_y0:sh_band_y1, :] > 0)
-    if len(sh_band_xs) >= 40:
+    sh_band_y0 = max(0, int(round(spine_y0 + 0.08 * spine_core_h)))
+    sh_band_y1 = min(512, int(round(spine_y0 + 0.36 * spine_core_h)))
+    _, sh_band_xs_all = np.where(t_core[sh_band_y0:sh_band_y1, :] > 0)
+    sh_band_xs = sh_band_xs_all[
+        (sh_band_xs_all >= bulk_cx - 1.32 * r_chest) & (sh_band_xs_all <= bulk_cx + 1.32 * r_chest)
+    ]
+    if len(sh_band_xs) >= 30:
         sh_xl = float(np.percentile(sh_band_xs, 1.5)) - 7.0
         sh_xr = float(np.percentile(sh_band_xs, 98.5)) + 7.0
     else:
         sh_xl = bulk_cx - 1.05 * r_chest
         sh_xr = bulk_cx + 0.95 * r_chest
 
-    front_sh_x = min(bulk_cx - 0.50 * r_chest, sh_xl + 54.0)
+    front_sh_x = min(bulk_cx - 0.50 * r_chest, sh_xl + 0.58 * r_chest)
     sh_col_tops = []
-    for xx in range(max(0, int(round(front_sh_x - 16))), min(512, int(round(front_sh_x + 17)))):
+    for xx in range(max(0, int(round(front_sh_x - 14))), min(512, int(round(front_sh_x + 15)))):
         ys_sc = np.where(t_core[:, xx] > 0)[0]
         if len(ys_sc) > 0:
             sh_col_tops.append(int(ys_sc.min()) - 7)
     sh_crest_y = max(collar_y - 16.0, float(np.median(sh_col_tops))) if sh_col_tops else (bulk_cy - 0.62 * r_chest)
 
-    # Position `back_sh_x` 12px inside the torso's right shoulder contour so `1_arm_back`'s upper shoulder ball
-    # hides cleanly behind the shoulder while vertical back arms remain clearly visible outside the ribcage!
     back_sh_x = max(bulk_cx + 0.56 * r_chest, sh_xr - 12.0)
     back_col_tops = []
-    for xx in range(max(0, int(round(back_sh_x - 22))), min(512, int(round(back_sh_x + 8)))):
+    for xx in range(max(0, int(round(back_sh_x - 20))), min(512, int(round(back_sh_x + 8)))):
         ys_bc = np.where(t_core[:, xx] > 0)[0]
         if len(ys_bc) > 0:
             back_col_tops.append(int(ys_bc.min()) - 7)
     back_crest_y = max(collar_y - 14.0, float(np.median(back_col_tops))) if back_col_tops else (bulk_cy - 0.60 * r_chest)
 
-    waist_seat_y = min(float(core_y1) - 18.0, max(core_y0 + 0.66 * core_h, bulk_cy + 0.86 * r_chest))
-    waist_tip_y = float(core_y1) + 7.0
+    waist_seat_y = min(float(spine_y1) - 16.0, max(spine_y0 + 0.66 * spine_core_h, bulk_cy + 0.84 * r_chest))
+    waist_tip_y = float(spine_y1) + 7.0
     w_xs_all = np.where(t_core[min(511, max(0, int(round(waist_seat_y - 6))))] > 0)[0]
-    w_xs = w_xs_all[(w_xs_all >= bulk_cx - 0.92 * r_chest) & (w_xs_all <= bulk_cx + 0.92 * r_chest)]
-    if len(w_xs) < 16:
+    w_xs = w_xs_all[(w_xs_all >= bulk_cx - 0.96 * r_chest) & (w_xs_all <= bulk_cx + 0.96 * r_chest)]
+    if len(w_xs) < 12:
         w_xs = w_xs_all
-    if len(w_xs) >= 16:
+    if len(w_xs) >= 12:
         raw_wx = 0.5 * float(w_xs.min() + w_xs.max())
         waist_x = 0.60 * raw_wx + 0.40 * bulk_cx
         waist_w = float(w_xs.max() - w_xs.min() + 14.0)
@@ -1058,21 +1061,21 @@ def compute_hero_sockets_v7(
         waist_x = bulk_cx
         waist_w = 1.45 * r_chest
 
-    pure_spine_h512 = float(max(120.0, waist_seat_y - collar_y))
+    pure_spine_h512 = float(max(95.0, waist_seat_y - collar_y))
     core_sh_w512 = float(np.clip(sh_xr - sh_xl, 1.75 * r_chest, 2.35 * r_chest))
 
-    anat_spine_h = max(130.0, (waist_seat_y + 18.0) - collar_y)
+    anat_spine_h = max(105.0, (waist_seat_y + 16.0) - collar_y)
     s_h = CANONICAL_TORSO_STAGE_H / anat_spine_h
-    s_w = CANONICAL_TORSO_STAGE_W / max(110.0, 2.05 * r_chest)
-    torso_scale = float(np.clip(0.62 * s_h + 0.38 * s_w, 0.38, 0.50))
+    s_w = CANONICAL_TORSO_STAGE_W / max(82.0, 2.05 * r_chest)
+    torso_scale = float(np.clip(0.62 * s_h + 0.38 * s_w, 0.38, 0.78))
 
-    front_sh_y = min(bulk_cy - 0.22 * r_chest, sh_crest_y + 22.0 / torso_scale)
-    back_sh_y = min(bulk_cy - 0.22 * r_chest, back_crest_y + 24.0 / torso_scale)
+    front_sh_y = min(bulk_cy - 0.20 * r_chest, sh_crest_y + 22.0 / torso_scale)
+    back_sh_y = min(bulk_cy - 0.20 * r_chest, back_crest_y + 24.0 / torso_scale)
 
     t_dw = round(512.0 * torso_scale)
     t_dx = round(CANONICAL_COLLAR_STAGE_X - collar_x * torso_scale)
     t_dy = round(CANONICAL_COLLAR_STAGE_Y - collar_y * torso_scale)
-    clamped_waist_w512 = float(np.clip(waist_w, 96.0, 230.0))
+    clamped_waist_w512 = float(np.clip(waist_w, 72.0, 230.0))
 
     torso_cfg = {
         "stageScale": round(torso_scale, 4),
@@ -1223,7 +1226,7 @@ def compute_hero_sockets_v7(
         "opaqueBounds512": bounds_512["arm_front"],
     }
 
-    # --- 4) LOWER BODY (`2_lower_body`, striding 3/4-RIGHT!) ---
+    # --- 4) LOWER BODY (`2_lower_body`: upright biped, frontal tentacles, frontal hover skirt, or central coiled naga) ---
     l_fg = (sprites_512["lower_body"][:, :, 3] > 80).astype(np.uint8)
     lys, lxs = np.where(l_fg > 0)
     ly0, ly1 = int(lys.min()), int(lys.max())
@@ -1236,138 +1239,74 @@ def compute_hero_sockets_v7(
     if l_core.sum() < 200:
         l_core = l_solid
 
-    if locomotion in ("quadruped_centaur_34", "quadruped_centaur"):
-        x_apex_min = max(0, int(round(lx0 + 0.71 * lw)))
-        x_apex_max = min(512, int(round(lx0 + 0.96 * lw)))
-        dome_ys, dome_xs = np.where(l_core[:, x_apex_min:x_apex_max] > 0)
-        if len(dome_ys) > 0:
-            dome_top_y = int(dome_ys.min())
-            top_band_xs = dome_xs[dome_ys <= dome_top_y + 10] + x_apex_min
-            dome_apex_x = int(round(float(np.median(top_band_xs))))
-        else:
-            dome_top_y = ly0
-            dome_apex_x = int(round(lx0 + 0.76 * lw))
+    # Measure true anatomical upper waist ring (central band [0.20*lw .. 0.80*lw], 0 lateral quadruped/arachnid hacks!)
+    x_ap_min = max(0, int(round(lx0 + 0.20 * lw)))
+    x_ap_max = min(512, int(round(lx0 + 0.80 * lw)))
+    dome_ys, dome_xs = np.where(l_core[:, x_ap_min:x_ap_max] > 0)
+    if len(dome_ys) > 0:
+        dome_top_y = int(dome_ys.min())
+        top_band_xs = dome_xs[dome_ys <= dome_top_y + 14] + x_ap_min
+        dome_apex_x = int(round(float(np.median(top_band_xs))))
+    else:
+        dome_top_y = ly0
+        dome_apex_x = int(round(lx0 + 0.50 * lw))
 
-        x_chord_min = max(0, dome_apex_x - 115)
-        x_chord_max = min(512, dome_apex_x + 115)
-        mound_mids = []
-        mound_ws = []
-        prev_w = None
-        for dy in range(10, 56, 4):
-            yy = min(511, dome_top_y + dy)
-            row_m = l_core[yy, x_chord_min:x_chord_max]
-            padded_r = np.concatenate([[0], row_m, [0]])
-            starts = np.where((padded_r[1:] == 1) & (padded_r[:-1] == 0))[0]
-            ends = np.where((padded_r[1:] == 0) & (padded_r[:-1] == 1))[0] - 1
-            if len(starts) == 0:
-                continue
-            rel_apex = dome_apex_x - x_chord_min
-            containing = [se for se in zip(starts, ends) if se[0] - 12 <= rel_apex <= se[1] + 12]
+    x_scan_min = max(0, dome_apex_x - 140)
+    x_scan_max = min(512, dome_apex_x + 140)
+
+    mound_mids: List[float] = []
+    mound_ws: List[float] = []
+    for dy in (10, 16, 22, 28, 36):
+        yy = min(511, dome_top_y + dy)
+        row_m = l_core[yy, x_scan_min:x_scan_max]
+        padded_r = np.concatenate([[0], row_m, [0]])
+        starts = np.where((padded_r[1:] == 1) & (padded_r[:-1] == 0))[0]
+        ends = np.where((padded_r[1:] == 0) & (padded_r[:-1] == 1))[0] - 1
+        if len(starts) > 0:
+            rel_apex = dome_apex_x - x_scan_min
+            containing = [se for se in zip(starts, ends) if se[0] - 16 <= rel_apex <= se[1] + 16]
             s, e = max(containing if containing else zip(starts, ends), key=lambda se: se[1] - se[0])
             w_seg = float(e - s + 1) + 14.0
-            if w_seg < 34.0:
-                continue
-            if prev_w is not None and dy >= 18 and w_seg > prev_w + 18.0:
-                break
-            mound_mids.append(float(x_chord_min) + 0.5 * float(s + e))
-            mound_ws.append(w_seg)
-            prev_w = w_seg
+            if w_seg >= 34.0:
+                mound_mids.append(float(x_scan_min) + 0.5 * float(s + e))
+                mound_ws.append(w_seg)
 
-        hip_x = float(np.median(mound_mids[-4:])) if mound_mids else float(dome_apex_x)
-        cup_w = float(np.clip(max(mound_ws) if mound_ws else 142.0, 118.0, 174.0))
-        hip_depth = float(np.clip(0.35 * cup_w, 36.0, 60.0))
-        hip_y = float(dome_top_y) + hip_depth
-    else:
-        if locomotion in ("arachnid_walker_34", "arachnid_insect"):
-            x_scan_min = max(0, int(round(lx0 + 0.46 * lw)))
-            x_scan_max = min(512, int(round(lx0 + 0.82 * lw)))
-            dome_ys, _ = np.where(l_core[:, x_scan_min:x_scan_max] > 0)
-            raw_top_y = int(dome_ys.min()) if len(dome_ys) > 0 else ly0
-            dome_top_y = raw_top_y
-            for probe_y in range(raw_top_y, min(511, raw_top_y + 180)):
-                row_p = l_core[probe_y, x_scan_min:x_scan_max]
-                pad_p = np.concatenate([[0], row_p, [0]])
-                st_p = np.where((pad_p[1:] == 1) & (pad_p[:-1] == 0))[0]
-                en_p = np.where((pad_p[1:] == 0) & (pad_p[:-1] == 1))[0] - 1
-                if len(st_p) > 0 and max(en_p[i] - st_p[i] + 1 for i in range(len(st_p))) >= 40:
-                    dome_top_y = max(raw_top_y, probe_y - 10)
-                    break
-        elif locomotion == "biped_34":
-            # Locate upper pelvis dome apex in [0.30*lw .. 0.92*lw] (ignoring low left tails),
-            # then scan a symmetric ±135px chord window around `dome_apex_x` so wide-stance
-            # symmetric bipeds (Praetor-Lux, Morla-Kai, Campaniel) never clip their left waist dome!
-            x_ap_min = max(0, int(round(lx0 + 0.30 * lw)))
-            x_ap_max = min(512, int(round(lx0 + 0.92 * lw)))
-            dome_ys, dome_xs = np.where(l_core[:, x_ap_min:x_ap_max] > 0)
-            if len(dome_ys) > 0:
-                dome_top_y = int(dome_ys.min())
-                top_band_xs = dome_xs[dome_ys <= dome_top_y + 14] + x_ap_min
-                dome_apex_x = int(round(float(np.median(top_band_xs))))
-            else:
-                dome_top_y = ly0
-                dome_apex_x = int(round(lx0 + 0.56 * lw))
-            x_scan_min = max(0, dome_apex_x - 135)
-            x_scan_max = min(512, dome_apex_x + 135)
-        else:
-            x_scan_min = max(0, int(round(lx0 + 0.24 * lw)))
-            x_scan_max = min(512, int(round(lx0 + 0.88 * lw)))
-            dome_ys, _ = np.where(l_core[:, x_scan_min:x_scan_max] > 0)
-            raw_top_y = int(dome_ys.min()) if len(dome_ys) > 0 else ly0
-            dome_top_y = raw_top_y
-            for probe_y in range(raw_top_y, min(511, raw_top_y + 180)):
-                row_p = l_core[probe_y, x_scan_min:x_scan_max]
-                pad_p = np.concatenate([[0], row_p, [0]])
-                st_p = np.where((pad_p[1:] == 1) & (pad_p[:-1] == 0))[0]
-                en_p = np.where((pad_p[1:] == 0) & (pad_p[:-1] == 1))[0] - 1
-                if len(st_p) > 0 and max(en_p[i] - st_p[i] + 1 for i in range(len(st_p))) >= 40:
-                    dome_top_y = max(raw_top_y, probe_y - 10)
-                    break
+    hip_x = float(np.median(mound_mids)) if mound_mids else float(dome_apex_x)
+    cup_w = float(np.clip(np.median(mound_ws[:4]) if mound_ws else 148.0, 92.0, 198.0))
+    hip_depth = 34.0 if locomotion == "biped_34" else 26.0
+    hip_y = float(dome_top_y) + hip_depth
 
-        mound_mids = []
-        mound_ws = []
-        probe_dys = (12, 20, 28, 36) if locomotion != "biped_34" else (14, 24, 38, 52)
-        for dy in probe_dys:
-            yy = min(511, dome_top_y + dy)
-            row_m = l_core[yy, x_scan_min:x_scan_max]
-            padded_r = np.concatenate([[0], row_m, [0]])
-            starts = np.where((padded_r[1:] == 1) & (padded_r[:-1] == 0))[0]
-            ends = np.where((padded_r[1:] == 0) & (padded_r[:-1] == 1))[0] - 1
-            if len(starts) > 0:
-                s, e = max(zip(starts, ends), key=lambda se: se[1] - se[0])
-                w_seg = float(e - s + 1) + 14.0
-                if w_seg >= 34.0:
-                    mound_mids.append(float(x_scan_min) + 0.5 * float(s + e))
-                    mound_ws.append(w_seg)
+    leg_h_below_hip = float(max(95.0, float(ly1) - hip_y))
+    # Heroic 1:7.8 leg-height guard so wide tassets never shrink biped legs and narrow rings never over-magnify robes
+    canon_leg_stage_h = leg_h_below_hip * (BASE_PELVIS_COLLAR_STAGE_W / cup_w) * mass_mult
+    min_target_leg_h = 226.0 if locomotion == "biped_34" else 236.0
+    max_target_leg_h = 308.0
+    eff_mass_mult = mass_mult
+    if canon_leg_stage_h < min_target_leg_h:
+        eff_mass_mult = round(mass_mult * (min_target_leg_h / max(80.0, canon_leg_stage_h)), 3)
+    elif canon_leg_stage_h > max_target_leg_h:
+        eff_mass_mult = round(mass_mult * (max_target_leg_h / canon_leg_stage_h), 3)
+    eff_mass_mult = float(np.clip(eff_mass_mult, 0.92, 1.44))
 
-        hip_x = float(np.median(mound_mids[:4])) if mound_mids else (lx0 + 0.68 * lw)
-        if locomotion in ("arachnid_walker_34", "arachnid_insect"):
-            cup_w = float(np.clip(np.median(mound_ws) if mound_ws else 112.0, 92.0, 205.0))
-            hip_depth = 40.0
-        elif locomotion == "biped_34" and len(mound_ws) >= 3 and (max(mound_ws) - mound_ws[0] >= 16.0):
-            cup_w = float(np.clip(np.percentile(mound_ws, 88), 118.0, 184.0))
-            hip_depth = float(np.clip(0.47 * cup_w, 48.0, 86.0))
-        else:
-            cup_w = float(np.clip(np.median(mound_ws[:4]) if mound_ws else 132.0, 96.0, 205.0))
-            hip_depth = 30.0
-        hip_y = float(dome_top_y) + hip_depth
-
-    leg_h_below_hip = float(max(90.0, float(ly1) - hip_y))
     own_waist_stage_w = clamped_waist_w512 * torso_scale
-    mass_hip_w = BASE_PELVIS_COLLAR_STAGE_W * float(np.clip(mass_mult / 1.20, 0.86, 1.16))
-    natural_hip_stage_w = float(np.clip(0.50 * own_waist_stage_w + 0.50 * mass_hip_w, 66.0, 98.0))
+    mass_hip_w = BASE_PELVIS_COLLAR_STAGE_W * float(np.clip(eff_mass_mult / 1.18, 0.88, 1.14))
+    natural_hip_stage_w = float(np.clip(0.50 * own_waist_stage_w + 0.50 * mass_hip_w, 74.0, 98.0))
 
     lb_cfg = {
         "locomotion": locomotion,
         "rimTopY": round(float(dome_top_y), 1),
-        "bowlBottomY": round(float(dome_top_y + 20.0), 1),
+        "bowlBottomY": round(float(hip_y + 6.0), 1),
+        "waistSocketX": round(hip_x, 1),
+        "waistSocketY": round(hip_y, 1),
+        "waistSocketWidth": round(cup_w, 1),
         "hipSocketX": round(hip_x, 1),
         "hipSocketY": round(hip_y, 1),
         "cupOuterWidth": round(cup_w, 1),
         "naturalHipStageWidth": round(natural_hip_stage_w, 1),
         "legHeightBelowHip": round(leg_h_below_hip, 1),
-        "massMultiplier": mass_mult,
+        "massMultiplier": round(eff_mass_mult, 3),
         "collarTaper": 1.0,
-        "isHovering": locomotion in ("hover_rings_smoke_34", "hover_insect"),
+        "isHovering": locomotion == "hover_rings_smoke_34",
         "opaqueBounds512": bounds_512["lower_body"],
     }
 
@@ -1464,28 +1403,16 @@ def compose_hidpi_1024_stage(
     waist_wy = t_dy + tc["waistPlug"]["seatY"] * ts
     waist_ww = tc["waistPlug"]["width"] * ts
 
-    # Leg placement (512 stage units)
-    is_quad = lc["locomotion"] in (
-        "quadruped_centaur_34",
-        "quadruped_centaur",
-        "arachnid_walker_34",
-        "arachnid_insect",
-        "tracked_crawler_34",
-        "tracked_mech",
-    )
-    target_ww = (
-        0.60 * waist_ww + 0.40 * BASE_PELVIS_COLLAR_STAGE_W
-        if is_quad
-        else 0.45 * waist_ww + 0.55 * BASE_PELVIS_COLLAR_STAGE_W
-    )
-    l_scale = (target_ww / max(54.0, float(lc["cupOuterWidth"]))) * float(lc["massMultiplier"])
-    if lc["locomotion"] in ("quadruped_centaur_34", "quadruped_centaur") and lc.get("legHeightBelowHip", 0) > 80:
-        min_qh = max(216.0, 1.84 * waist_ww)
-        l_scale = max(l_scale, min_qh / float(lc["legHeightBelowHip"]))
+    # Leg placement (512 stage units — pure upper-waist-ring calibration, 0 quadruped hacks!)
+    target_ww = 0.45 * waist_ww + 0.55 * BASE_PELVIS_COLLAR_STAGE_W
+    sock_w = max(54.0, float(lc.get("waistSocketWidth", lc["cupOuterWidth"])))
+    sock_x = float(lc.get("waistSocketX", lc["hipSocketX"]))
+    sock_y = float(lc.get("waistSocketY", lc["hipSocketY"]))
+    l_scale = (target_ww / sock_w) * float(lc["massMultiplier"])
 
     l_dw = round(512.0 * l_scale)
-    l_dx = round(waist_wx - lc["hipSocketX"] * l_scale)
-    l_dy = round(waist_wy - lc["hipSocketY"] * l_scale)
+    l_dx = round(waist_wx - sock_x * l_scale)
+    l_dy = round((waist_wy + 3.5) - sock_y * l_scale)
 
     # Head placement (Rig-v7.1 1:7.8 Hard Torso Clamp * Hip-Coupled upperBodyScale!)
     base_hs = compute_clamped_head_scale_v71(hc, tc, base_ts)
