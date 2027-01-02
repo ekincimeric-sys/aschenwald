@@ -60,8 +60,8 @@ Pipeline pro Held:
 ---
 
 ## Batch 5 — `Preview-Helden` (`untot` / `daemonisch` / `drakonisch` / `insekt`, 4/4 Helden · 0× Niedlich · 2× Finster/Wuchtig + 2× Gefährlich-Schön!)
-- [ ] 33. `phylakteriumlich` (`untot`) — **Erz-Prälat Vesperon** (Finster/Wuchtig · Grab-Violett & knalliges Smaragd-Seelenfeuer auf frontalem Geisternebel-Rock)
-- [ ] 35. `wyverndrache` (`drakonisch`) — **Großfürst Igniszar** (Finster/Wuchtig · Aufrechter 1:7,8-Drachen-Kriegsherr in dunkler Schuppenplatte mit glühendem Rubin-Magma-Brustkern)
-- [ ] 34. `scharlachmarquis` (`daemonisch`) — **Marquis Malakor** (Edel/Gefährlich-Schön · Verführerisch-edler 1:7,8-Höllen-Aristokrat in Obsidian, Karmesinrot & Gold mit Blutklinge)
-- [ ] 36. `gottesanbeterin` (`insekt`) — **Kaiserin Vespira** (Edel/Gefährlich-Schön · Tödlich-elegante 1:7,8-Orchideen-Mantis-Kaiserin in schillerndem Violett-Rosa-Gold-Chitin mit Doppel-Sichelklingen)
-- [ ] **Batch 5 Gate (36/36 FINALE)**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` komplett · Finale 36/36 `#0A0C10` Cross-Rig-Härtetest-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!
+- [x] 33. `phylakteriumlich` (`untot`) — **Erz-Prälat Vesperon** (Finster/Wuchtig · Phylakterium-Mitra, Silber-Totenmaske, Grab-Violett & leuchtend smaragdgrüner Seelenrippen-Ofen mit Kathedral-Seelensense & Schädel-Reliquiar auf frontalem Geisternebel-Rock)
+- [x] 35. `wyverndrache` (`drakonisch`) — **Großfürst Igniszar** (Finster/Wuchtig · Aufrechter zweibeiniger 1:7,8-Ältester-Drachen-Kriegsherr in Vulkanschuppen mit Rubin-Magma-Brustkern, Magma-Drachenknochenklinge & Schmelzklauenfaust)
+- [x] 34. `scharlachmarquis` (`daemonisch`) — **Marquis Malakor** (Edel/Gefährlich-Schön · Verführerisch-edler zweibeiniger 1:7,8-Höllen-Kavalier in Karmesinsamt, Obsidian & Antik-Gold mit Dornen-Blutrosendegen & Höllenblut-Kelchsiegel)
+- [x] 36. `gottesanbeterin` (`insekt`) — **Kaiserin Vespira** (Edel/Gefährlich-Schön · Tödlich-elegante zweibeinige 1:7,8-Orchideen-Mantis-Kaiserin in schillerndem Orchideen-Rosa/Violett/Smaragd/Gold-Blütenklingen-Chitin mit gefalteten Flügeln & Doppel-Sichelklingen)
+- [x] **Batch 5 Gate (36/36 FINALE)**: `rigSockets34Config.json` + `spielstand-daten.json` + `partCatalog.ts` komplett · Finale 36/36 `#0A0C10` Cross-Rig-Härtetest-Tafel geprüft · `npm run lint && npm run build` · `git commit` & `git push` live!

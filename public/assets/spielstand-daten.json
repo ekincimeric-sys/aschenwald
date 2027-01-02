@@ -1237,7 +1237,7 @@
     },
     "part_daemonisch_head_scharlachmarquis": {
       "file": "parts/part_daemonisch_head_scharlachmarquis.webp",
-      "partName": "Goldmasken-Marquishaupt",
+      "partName": "Obsidianhorn-Goldmaskenhaupt",
       "archetypeName": "Marquis Malakor",
       "race": "Dämonisch",
       "zone": "head",
@@ -1246,7 +1246,7 @@
     },
     "part_daemonisch_torso_scharlachmarquis": {
       "file": "parts/part_daemonisch_torso_scharlachmarquis.webp",
-      "partName": "Scharlachsamt-Paktwams",
+      "partName": "Karmesinsamt-Blutpaktmantel",
       "archetypeName": "Marquis Malakor",
       "race": "Dämonisch",
       "zone": "torso",
@@ -1255,7 +1255,7 @@
     },
     "part_daemonisch_arms_scharlachmarquis": {
       "file": "parts/part_daemonisch_arm_front_scharlachmarquis.webp",
-      "partName": "Blutrubin-Degen & Kandelaber",
+      "partName": "Dornen-Blutrosendegen & Höllenblut-Kelchsiegel",
       "archetypeName": "Marquis Malakor",
       "race": "Dämonisch",
       "zone": "arms",
@@ -1264,7 +1264,7 @@
     },
     "part_daemonisch_legs_scharlachmarquis": {
       "file": "parts/part_daemonisch_lower_body_scharlachmarquis.webp",
-      "partName": "Gepanzerter Scharlach-Nagaschweif",
+      "partName": "Barocke Obsidian-Kavalierstiefel",
       "archetypeName": "Marquis Malakor",
       "race": "Dämonisch",
       "zone": "legs",
@@ -1273,7 +1273,7 @@
     },
     "part_drakonisch_head_wyverndrache": {
       "file": "parts/part_drakonisch_head_wyverndrache.webp",
-      "partName": "Kronenhorn-Drachenhaupt",
+      "partName": "Obsidiankronen-Drachenfürstenhaupt",
       "archetypeName": "Großfürst Igniszar",
       "race": "Drakonisch",
       "zone": "head",
@@ -1282,7 +1282,7 @@
     },
     "part_drakonisch_torso_wyverndrache": {
       "file": "parts/part_drakonisch_torso_wyverndrache.webp",
-      "partName": "Drachenherz-Schuppenkürass",
+      "partName": "Rubinmagma-Drachenherzkürass",
       "archetypeName": "Großfürst Igniszar",
       "race": "Drakonisch",
       "zone": "torso",
@@ -1291,7 +1291,7 @@
     },
     "part_drakonisch_arms_wyverndrache": {
       "file": "parts/part_drakonisch_arm_front_wyverndrache.webp",
-      "partName": "Glutrunen-Helebarde & Kriegshorn",
+      "partName": "Magma-Drachenknochenklinge & Schmelzklauenfaust",
       "archetypeName": "Großfürst Igniszar",
       "race": "Drakonisch",
       "zone": "arms",
@@ -1300,7 +1300,7 @@
     },
     "part_drakonisch_legs_wyverndrache": {
       "file": "parts/part_drakonisch_lower_body_wyverndrache.webp",
-      "partName": "Streitkolben-Drachenläufe",
+      "partName": "Vulkanschuppen-Drachenkriegsbeine",
       "archetypeName": "Großfürst Igniszar",
       "race": "Drakonisch",
       "zone": "legs",
@@ -1309,7 +1309,7 @@
     },
     "part_untot_head_phylakteriumlich": {
       "file": "parts/part_untot_head_phylakteriumlich.webp",
-      "partName": "Silbermitra-Inquisitorenhaupt",
+      "partName": "Phylakterium-Mitra & Silbertotenmaske",
       "archetypeName": "Erz-Prälat Vesperon",
       "race": "Untot",
       "zone": "head",
@@ -1318,7 +1318,7 @@
     },
     "part_untot_torso_phylakteriumlich": {
       "file": "parts/part_untot_torso_phylakteriumlich.webp",
-      "partName": "Seelenrippen-Prälatenrobe",
+      "partName": "Grabviolettes Seelenrippen-Prälatengewand",
       "archetypeName": "Erz-Prälat Vesperon",
       "race": "Untot",
       "zone": "torso",
@@ -1327,7 +1327,7 @@
     },
     "part_untot_arms_phylakteriumlich": {
       "file": "parts/part_untot_arm_front_phylakteriumlich.webp",
-      "partName": "Seelenlaternen-Stab & Totenglocke",
+      "partName": "Kathedral-Seelensense & Schädel-Reliquiar",
       "archetypeName": "Erz-Prälat Vesperon",
       "race": "Untot",
       "zone": "arms",
@@ -1336,7 +1336,7 @@
     },
     "part_untot_legs_phylakteriumlich": {
       "file": "parts/part_untot_lower_body_phylakteriumlich.webp",
-      "partName": "Schwebender Geisterschleier",
+      "partName": "Schwebender Smaragdgeister-Prälatenschleier",
       "archetypeName": "Erz-Prälat Vesperon",
       "race": "Untot",
       "zone": "legs",
@@ -1345,7 +1345,7 @@
     },
     "part_insekt_head_gottesanbeterin": {
       "file": "parts/part_insekt_head_gottesanbeterin.webp",
-      "partName": "Jadediadem-Mantishaupt",
+      "partName": "Orchideendiadem-Mantiskaiserinnenhaupt",
       "archetypeName": "Kaiserin Vespira",
       "race": "Insekt",
       "zone": "head",
@@ -1354,7 +1354,7 @@
     },
     "part_insekt_torso_gottesanbeterin": {
       "file": "parts/part_insekt_torso_gottesanbeterin.webp",
-      "partName": "Orchideen-Chitinkorsett",
+      "partName": "Schillerndes Blütenchitin-Flügelkorsett",
       "archetypeName": "Kaiserin Vespira",
       "race": "Insekt",
       "zone": "torso",
@@ -1363,7 +1363,7 @@
     },
     "part_insekt_arms_gottesanbeterin": {
       "file": "parts/part_insekt_arm_front_gottesanbeterin.webp",
-      "partName": "Jade-Sichelschwert & Klingfächer",
+      "partName": "Doppelte Orchideen-Mantis-Sichelklingen",
       "archetypeName": "Kaiserin Vespira",
       "race": "Insekt",
       "zone": "arms",
@@ -1372,7 +1372,7 @@
     },
     "part_insekt_legs_gottesanbeterin": {
       "file": "parts/part_insekt_lower_body_gottesanbeterin.webp",
-      "partName": "Vierbeiniger Orchideen-Mantisleib",
+      "partName": "Zweibeinige Blütenklingen-Chitinläufe",
       "archetypeName": "Kaiserin Vespira",
       "race": "Insekt",
       "zone": "legs",
